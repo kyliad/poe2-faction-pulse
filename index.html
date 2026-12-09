@@ -1,1 +1,402 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 1.0 — Faction War Pulse</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background-color: #090b10; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; }
+    .panel { background-color: #111520; border: 1px solid #1f2738; }
+    .gold { color: #e2b857; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-6">
+  <div class="max-w-7xl mx-auto space-y-5">
 
+    <!-- Header -->
+    <header class="panel rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-xl md:text-2xl font-bold tracking-tight gold">⚔️ PoE 2 1.0 — Faction War Pulse</h1>
+        <p id="metaSub" class="text-xs text-slate-400 mt-1">Loading latest daily intelligence briefing...</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span id="lastParsedPill" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300">
+          Last Parsed: —
+        </span>
+        <button onclick="loadData()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold transition">
+          ↻ Reload View
+        </button>
+      </div>
+    </header>
+
+    <!-- 3-Second KPI Strip -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="panel rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Current Leader</div>
+          <div id="kpiLeader" class="text-2xl font-bold text-sky-400 mt-0.5">—</div>
+        </div>
+        <div id="kpiLeaderDelta" class="text-sm font-semibold px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800">—</div>
+      </div>
+
+      <div class="panel rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Tracked Creators Committed</div>
+          <div id="kpiCreators" class="text-2xl font-bold text-slate-100 mt-0.5">—</div>
+        </div>
+        <div id="kpiSplitMini" class="text-xs text-right text-slate-400 leading-relaxed">—</div>
+      </div>
+
+      <!-- Personal LocalStorage 8h Swap Cooldown Widget -->
+      <div class="panel rounded-xl p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Your 8h Swap Timer</div>
+          <div id="swapTimerText" class="text-xl font-mono font-bold text-emerald-400 mt-0.5">READY</div>
+        </div>
+        <div class="flex flex-col items-end gap-1.5">
+          <div class="flex gap-1 text-[11px]">
+            <button onclick="startSwapTimer('Ezomyte')" class="px-2 py-1 rounded bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-700/40">Ez</button>
+            <button onclick="startSwapTimer('Maraketh')" class="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/40">Mk</button>
+            <button onclick="startSwapTimer('Karui')" class="px-2 py-1 rounded bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/40">Ka</button>
+          </div>
+          <div id="mySideLabel" class="text-[10px] text-slate-500">Click faction when you swap</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Two-Column Body: Pie + Trend (Left) & 3-Column Creator Board (Right) -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Left: Pie Chart & Rolling History (5 cols) -->
+      <section class="lg:col-span-5 panel rounded-xl p-5 flex flex-col justify-between space-y-5">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">Faction Distribution</h2>
+            <span id="modeBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300">Daily Model</span>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-around gap-5">
+            <svg id="pieSvg" viewBox="-1.12 -1.12 2.24 2.24" class="w-48 h-48 -rotate-90 shrink-0"></svg>
+
+            <div class="w-full space-y-2.5 text-sm">
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-sky-500/30 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-sky-400">🛡️ Ezomyte</div>
+                  <div class="text-[11px] text-slate-400">River Keep</div>
+                </div>
+                <div class="text-right">
+                  <div id="pctEzomyte" class="text-lg font-bold text-white">—</div>
+                  <div id="deltaEzomyte" class="text-[11px]">—</div>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-rose-500/30 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-rose-400">🔥 Maraketh</div>
+                  <div class="text-[11px] text-slate-400">Desert Rampart</div>
+                </div>
+                <div class="text-right">
+                  <div id="pctMaraketh" class="text-lg font-bold text-white">—</div>
+                  <div id="deltaMaraketh" class="text-[11px]">—</div>
+                </div>
+              </div>
+
+              <div class="p-2.5 rounded-lg bg-slate-950/80 border border-emerald-500/30 flex items-center justify-between">
+                <div>
+                  <div class="font-semibold text-emerald-400">🌊 Karui</div>
+                  <div class="text-[11px] text-slate-400">Island Stronghold</div>
+                </div>
+                <div class="text-right">
+                  <div id="pctKarui" class="text-lg font-bold text-white">—</div>
+                  <div id="deltaKarui" class="text-[11px]">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Rolling History Stacked Trend Bars -->
+        <div class="pt-4 border-t border-slate-800/80">
+          <div class="flex items-center justify-between mb-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Tracking Trajectory (History)</h3>
+            <span class="text-[11px] text-slate-500">Ezomyte / Maraketh / Karui</span>
+          </div>
+          <div id="historyBars" class="space-y-2"></div>
+        </div>
+      </section>
+
+      <!-- Right: 3-Column Creator Coalition Board (7 cols) -->
+      <section class="lg:col-span-7 panel rounded-xl p-5 flex flex-col justify-between space-y-4">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">🎙️ Creator Coalition Board</h2>
+            <span class="text-[11px] text-slate-400">Updated daily via YouTube RSS & community pulse</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Ezomyte Column -->
+            <div class="rounded-lg bg-slate-950/70 border border-sky-500/25 p-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+                <span class="text-xs font-bold text-sky-400">🛡️ EZOMYTE</span>
+                <span id="colCntEzomyte" class="text-[11px] text-slate-400">0</span>
+              </div>
+              <div id="colEzomyte" class="space-y-2"></div>
+            </div>
+
+            <!-- Maraketh Column -->
+            <div class="rounded-lg bg-slate-950/70 border border-rose-500/25 p-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+                <span class="text-xs font-bold text-rose-400">🔥 MARAKETH</span>
+                <span id="colCntMaraketh" class="text-[11px] text-slate-400">0</span>
+              </div>
+              <div id="colMaraketh" class="space-y-2"></div>
+            </div>
+
+            <!-- Karui Column -->
+            <div class="rounded-lg bg-slate-950/70 border border-emerald-500/25 p-3">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-2 mb-2.5">
+                <span class="text-xs font-bold text-emerald-400">🌊 KARUI</span>
+                <span id="colCntKarui" class="text-[11px] text-slate-400">0</span>
+              </div>
+              <div id="colKarui" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Collapsible Undecided Watchlist -->
+        <details class="rounded-lg bg-slate-950/60 border border-slate-800 p-3">
+          <summary id="undecidedSummary" class="cursor-pointer text-xs font-semibold text-slate-300 select-none">
+            ⏳ Undecided Creator Watchlist (0)
+          </summary>
+          <div id="undecidedGrid" class="mt-3 flex flex-wrap gap-1.5"></div>
+        </details>
+      </section>
+    </div>
+
+    <!-- Bottom Section: Daily Community Signals + GGG API Telemetry Status -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <section class="lg:col-span-8 panel rounded-xl p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">📡 Top Daily Community Signals</h2>
+          <span class="text-[11px] text-slate-500">Auto-parsed from r/PathOfExile2 & YouTube</span>
+        </div>
+        <div id="signalsList" class="divide-y divide-slate-800/70 text-xs"></div>
+      </section>
+
+      <section class="lg:col-span-4 panel rounded-xl p-5 flex flex-col justify-between">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 mb-3">🛰️ GGG 1.0 API Telemetry</h2>
+          <p class="text-xs text-slate-400 mb-3">
+            Checked automatically each morning to detect if GGG exposes live Atlas castle ownership or global faction JSON feeds.
+          </p>
+          <div id="apiProbeList" class="space-y-2 text-xs"></div>
+        </div>
+        <div id="parseStatusFooter" class="text-[11px] text-slate-500 pt-3 mt-3 border-t border-slate-800"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function fmtDelta(n) {
+      if (n > 0) return `<span class="text-emerald-400">▲ +${n}%</span>`;
+      if (n < 0) return `<span class="text-rose-400">▼ ${n}%</span>`;
+      return `<span class="text-slate-500">— 0%</span>`;
+    }
+
+    function factionPill(f) {
+      if (f === 'Ezomyte') return '<span class="px-1.5 py-0.5 rounded bg-sky-950 text-sky-300 border border-sky-700/40">Ezomyte</span>';
+      if (f === 'Maraketh') return '<span class="px-1.5 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-700/40">Maraketh</span>';
+      if (f === 'Karui') return '<span class="px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-700/40">Karui</span>';
+      return '<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">All Factions</span>';
+    }
+
+    function renderPie(dist) {
+      const svg = document.getElementById('pieSvg');
+      const slices = [
+        { pct: dist.Ezomyte || 0, color: '#38bdf8' },
+        { pct: dist.Maraketh || 0, color: '#f43f5e' },
+        { pct: dist.Karui || 0, color: '#10b981' },
+      ];
+      let cum = 0;
+      let out = '';
+      for (const s of slices) {
+        if (s.pct <= 0) continue;
+        const a1 = cum * 2 * Math.PI;
+        const a2 = (cum + s.pct / 100) * 2 * Math.PI;
+        const x1 = Math.cos(a1), y1 = Math.sin(a1);
+        const x2 = Math.cos(a2), y2 = Math.sin(a2);
+        const big = s.pct > 50 ? 1 : 0;
+        out += `<path d="M 0 0 L ${x1} ${y1} A 1 1 0 ${big} 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#090b10" stroke-width="0.035"></path>`;
+        cum += s.pct / 100;
+      }
+      out += `<circle cx="0" cy="0" r="0.46" fill="#111520"></circle>`;
+      svg.innerHTML = out;
+    }
+
+    function renderCreatorCard(c) {
+      const flipped = c.previous_faction
+        ? `<span class="ml-1 text-[10px] px-1 py-0.2 rounded bg-amber-900/60 text-amber-300">FLIP</span>`
+        : '';
+      return `
+        <div class="p-2 rounded bg-slate-900/90 border border-slate-800/80">
+          <div class="text-xs font-semibold text-slate-100 flex items-center justify-between">
+            <span>${esc(c.name)}${flipped}</span>
+          </div>
+          <div class="text-[10px] text-slate-400 mt-0.5">${esc(c.role)}</div>
+          <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${esc(c.notes)}</div>
+        </div>
+      `;
+    }
+
+    async function loadData() {
+      try {
+        const res = await fetch(`./data.json?t=${Date.now()}`);
+        const data = await res.json();
+
+        const meta = data.meta || {};
+        const dist = data.distribution || { Ezomyte: 48, Maraketh: 33, Karui: 19 };
+        const delta = data.delta_24h || { Ezomyte: 0, Maraketh: 0, Karui: 0 };
+        const creators = data.creators || [];
+        const history = data.history || [];
+
+        const dt = meta.last_updated_utc ? new Date(meta.last_updated_utc).toLocaleString() : '—';
+        document.getElementById('metaSub').textContent = `${meta.league || 'PoE 2 1.0'} • Automated Once-a-Day Community & Creator Tracker`;
+        document.getElementById('lastParsedPill').textContent = `Last Parsed: ${dt}`;
+        document.getElementById('modeBadge').textContent = meta.data_mode || 'Daily Model';
+        document.getElementById('parseStatusFooter').textContent = meta.last_parse_status || '';
+
+        // Leader KPI
+        const ranked = Object.entries(dist).sort((a, b) => b[1] - a[1]);
+        const [leadName, leadPct] = ranked[0];
+        const leaderEl = document.getElementById('kpiLeader');
+        leaderEl.textContent = `${leadName} (${leadPct}%)`;
+        leaderEl.className = 'text-2xl font-bold mt-0.5 ' + (
+          leadName === 'Ezomyte' ? 'text-sky-400' : leadName === 'Maraketh' ? 'text-rose-400' : 'text-emerald-400'
+        );
+        document.getElementById('kpiLeaderDelta').innerHTML = `${fmtDelta(delta[leadName] || 0)} <span class="text-slate-500 text-xs">24h</span>`;
+
+        // Pie & Breakdown
+        renderPie(dist);
+        ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
+          document.getElementById('pct' + f).textContent = `${dist[f]}%`;
+          document.getElementById('delta' + f).innerHTML = fmtDelta(delta[f] || 0);
+        });
+
+        // History Bars (last 7 entries)
+        const recent = history.slice(-7);
+        document.getElementById('historyBars').innerHTML = recent.map(h => `
+          <div class="flex items-center gap-2 text-[11px]">
+            <div class="w-20 text-slate-400 truncate">${esc(h.label || h.date)}</div>
+            <div class="flex-1 h-3 rounded-full overflow-hidden flex bg-slate-900">
+              <div style="width:${h.Ezomyte}%" class="bg-sky-400" title="Ezomyte ${h.Ezomyte}%"></div>
+              <div style="width:${h.Maraketh}%" class="bg-rose-500" title="Maraketh ${h.Maraketh}%"></div>
+              <div style="width:${h.Karui}%" class="bg-emerald-500" title="Karui ${h.Karui}%"></div>
+            </div>
+            <div class="w-20 text-right font-mono text-[10px] text-slate-400">${h.Ezomyte}/${h.Maraketh}/${h.Karui}</div>
+          </div>
+        `).join('');
+
+        // Creator Columns
+        const groups = { Ezomyte: [], Maraketh: [], Karui: [], Undecided: [] };
+        creators.forEach(c => (groups[c.faction] || groups.Undecided).push(c));
+
+        const committed = groups.Ezomyte.length + groups.Maraketh.length + groups.Karui.length;
+        document.getElementById('kpiCreators').textContent = `${committed} / ${creators.length}`;
+        document.getElementById('kpiSplitMini').innerHTML =
+          `<span class="text-sky-400">${groups.Ezomyte.length} Ez</span> • ` +
+          `<span class="text-rose-400">${groups.Maraketh.length} Mk</span> • ` +
+          `<span class="text-emerald-400">${groups.Karui.length} Ka</span>`;
+
+        ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
+          document.getElementById('colCnt' + f).textContent = groups[f].length;
+          document.getElementById('col' + f).innerHTML = groups[f].map(renderCreatorCard).join('') ||
+            '<div class="text-[11px] text-slate-500">None locked yet.</div>';
+        });
+
+        document.getElementById('undecidedSummary').textContent =
+          `⏳ Undecided Creator Watchlist (${groups.Undecided.length} tracked — click to expand)`;
+        document.getElementById('undecidedGrid').innerHTML = groups.Undecided.map(c =>
+          `<span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300" title="${esc(c.notes)}">${esc(c.name)}</span>`
+        ).join('');
+
+        // Top Signals
+        const sigs = data.signals || [];
+        document.getElementById('signalsList').innerHTML = sigs.length
+          ? sigs.map(s => `
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-0.5 text-[10px]">
+                    <span class="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 font-semibold">${esc(s.source)}</span>
+                    ${factionPill(s.faction)}
+                    <span class="text-slate-500">${esc(s.date)}</span>
+                  </div>
+                  <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-200 hover:text-amber-300 font-medium block truncate">
+                    ${esc(s.title)}
+                  </a>
+                </div>
+                <span class="shrink-0 text-[11px] text-slate-400 font-mono">${esc(s.score_label)}</span>
+              </div>
+            `).join('')
+          : '<div class="py-6 text-center text-slate-500">No signals parsed yet.</div>';
+
+        // GGG API Probe
+        const probe = data.api_probe || {};
+        const eps = probe.endpoints || [];
+        document.getElementById('apiProbeList').innerHTML = eps.length
+          ? eps.map(ep => `
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-300">${esc(ep.name)}</span>
+                <span class="font-mono text-[11px] ${ep.faction_keys_detected ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+                  ${ep.faction_keys_detected ? 'LIVE DATA FOUND!' : `HTTP ${ep.status || 'ERR'} • None`}
+                </span>
+              </div>
+            `).join('')
+          : '<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">Waiting for first scheduled Action run.</div>';
+      } catch (err) {
+        document.getElementById('metaSub').textContent = `Could not load data.json (${err.message})`;
+      }
+    }
+
+    // Personal 8-Hour Swap Cooldown (stored per visitor in localStorage)
+    function startSwapTimer(faction) {
+      const until = Math.floor(Date.now() / 1000) + 8 * 3600;
+      localStorage.setItem('poe2_my_faction', faction);
+      localStorage.setItem('poe2_swap_until', String(until));
+      tickTimer();
+    }
+
+    function tickTimer() {
+      const side = localStorage.getItem('poe2_my_faction');
+      const until = parseInt(localStorage.getItem('poe2_swap_until') || '0', 10);
+      const diff = until - Math.floor(Date.now() / 1000);
+      const timerEl = document.getElementById('swapTimerText');
+      const labelEl = document.getElementById('mySideLabel');
+
+      if (side) labelEl.textContent = `Current side: ${side}`;
+      if (diff <= 0) {
+        timerEl.textContent = 'READY';
+        timerEl.className = 'text-xl font-mono font-bold text-emerald-400 mt-0.5';
+      } else {
+        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
+        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+        const s = String(diff % 60).padStart(2, '0');
+        timerEl.textContent = `${h}:${m}:${s}`;
+        timerEl.className = 'text-xl font-mono font-bold text-amber-400 mt-0.5';
+      }
+    }
+
+    loadData();
+    tickTimer();
+    setInterval(tickTimer, 1000);
+  </script>
+</body>
+</html>
