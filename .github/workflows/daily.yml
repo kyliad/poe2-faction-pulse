@@ -1,9 +1,9 @@
-name: Daily PoE 2 Faction Parse
+name: PoE 2 Faction Parse (Every 8 Hours)
 
 on:
   schedule:
-    # Runs once daily at 21:00 UTC (8:00 AM AEDT in Sydney)
-    - cron: "0 21 * * *"
+    # Runs 3x daily every 8 hours: 05:00, 13:00, 21:00 UTC (4:00 PM, 12:00 AM & 8:00 AM AEDT)
+    - cron: "0 5,13,21 * * *"
   workflow_dispatch:
 
 permissions:
@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run daily faction parser
+      - name: Run 8-hour faction parser
         env:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TWITCH_CLIENT_ID: ${{ secrets.TWITCH_CLIENT_ID }}
@@ -36,6 +36,6 @@ jobs:
             echo "No changes to data.json."
           else
             git add data.json
-            git commit -m "chore: daily faction & reach update ($(date -u +'%Y-%m-%d'))"
+            git commit -m "chore: 8h faction & reach update ($(date -u +'%Y-%m-%d %H:%MZ'))"
             git push
           fi
