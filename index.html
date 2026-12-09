@@ -14,17 +14,17 @@
 <body class="min-h-screen p-4 md:p-6">
   <div class="max-w-7xl mx-auto space-y-5">
 
-    <!-- Public Read-Only Header (No Reload Button) -->
+    <!-- Public Read-Only Header (CDN-Cached, No Reload Button) -->
     <header class="panel rounded-xl px-5 py-4 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="text-xl md:text-2xl font-bold tracking-tight gold">⚔️ PoE 2 1.0 — Faction War Pulse</h1>
-        <p id="metaSub" class="text-xs text-slate-400 mt-1">Conquerors of Wraeclast • Daily Community, Twitch & YouTube Faction Tracker</p>
+        <p id="metaSub" class="text-xs text-slate-400 mt-1">Conquerors of Wraeclast • Automated Community, Twitch & YouTube Faction Tracker</p>
       </div>
       <div class="flex flex-col sm:items-end gap-1 text-xs">
         <span id="lastParsedPill" class="px-3 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-200 font-medium">
-          Snapshot: Loading...
+          Latest Snapshot: Loading...
         </span>
-        <span id="nextUpdateNote" class="text-[11px] text-slate-500">Auto-parsed once daily at 08:00 AEDT</span>
+        <span id="nextUpdateNote" class="text-[11px] text-slate-500">Auto-parsed every 8 hours (00:00, 08:00 & 16:00 AEDT)</span>
       </div>
     </header>
 
@@ -46,20 +46,12 @@
         <div id="kpiTotalReach" class="text-xs text-right text-slate-400 leading-relaxed">—</div>
       </div>
 
-      <!-- Personal Client-Only 8h Swap Cooldown Widget (localStorage only, zero server traffic) -->
-      <div class="panel rounded-xl p-4 flex items-center justify-between gap-3">
+      <div class="panel rounded-xl p-4 flex items-center justify-between">
         <div>
-          <div class="text-[11px] uppercase tracking-wider text-slate-400">Personal 8h Swap Timer</div>
-          <div id="swapTimerText" class="text-xl font-mono font-bold text-emerald-400 mt-0.5">READY</div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">Committed Creators</div>
+          <div id="kpiCreators" class="text-2xl font-bold text-slate-100 mt-0.5">—</div>
         </div>
-        <div class="flex flex-col items-end gap-1.5">
-          <div class="flex gap-1 text-[11px]">
-            <button onclick="startSwapTimer('Ezomyte')" class="px-2 py-1 rounded bg-sky-950 hover:bg-sky-900 text-sky-300 border border-sky-700/40">Ez</button>
-            <button onclick="startSwapTimer('Maraketh')" class="px-2 py-1 rounded bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/40">Mk</button>
-            <button onclick="startSwapTimer('Karui')" class="px-2 py-1 rounded bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/40">Ka</button>
-          </div>
-          <div id="mySideLabel" class="text-[10px] text-slate-500">Saved locally in your browser</div>
-        </div>
+        <div id="kpiSplitMini" class="text-xs text-right text-slate-400 leading-relaxed">—</div>
       </div>
     </section>
 
@@ -74,7 +66,7 @@
               <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">1. Projected Global Player Split</h2>
               <p class="text-[11px] text-slate-400 mt-0.5">Blends F2P default bias (50%), creator gravity (30%), & Reddit pulse (20%)</p>
             </div>
-            <span id="modeBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 shrink-0">Daily Model</span>
+            <span id="modeBadge" class="text-[11px] px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-amber-300 shrink-0">8h Model</span>
           </div>
 
           <div class="flex flex-col sm:flex-row items-center justify-around gap-5">
@@ -195,7 +187,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">🎙️ Creator Coalition Board (Sorted by Audience Size)</h2>
-          <p class="text-[11px] text-slate-400 mt-0.5">Shows combined Twitch followers & YouTube subscribers parsed daily</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Shows combined Twitch followers & YouTube subscribers parsed every 8 hours</p>
         </div>
         <span id="committedSummary" class="text-xs text-slate-400">—</span>
       </div>
@@ -235,12 +227,12 @@
       </details>
     </section>
 
-    <!-- Bottom Section: Daily Community Signals + GGG API Telemetry Status -->
+    <!-- Bottom Section: Latest Community Signals + GGG API Telemetry Status -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
       <section class="lg:col-span-8 panel rounded-xl p-5">
         <div class="flex items-center justify-between mb-3">
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">📡 Top Daily Signals (Twitch, YouTube & Reddit)</h2>
-          <span class="text-[11px] text-slate-500">Auto-collected during daily run</span>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200">📡 Latest Community Signals (Twitch, YouTube & Reddit)</h2>
+          <span class="text-[11px] text-slate-500">Auto-collected every 8 hours</span>
         </div>
         <div id="signalsList" class="divide-y divide-slate-800/70 text-xs"></div>
       </section>
@@ -249,7 +241,7 @@
         <div>
           <h2 class="text-sm font-bold uppercase tracking-wider text-slate-200 mb-3">🛰️ GGG 1.0 API Telemetry</h2>
           <p class="text-xs text-slate-400 mb-3">
-            Checked once per day to detect whether GGG exposes live Atlas castle control or official global faction feeds.
+            Checked every 8 hours to detect whether GGG exposes live Atlas castle control or official global faction feeds.
           </p>
           <div id="apiProbeList" class="space-y-2 text-xs"></div>
         </div>
@@ -322,7 +314,7 @@
         const x1 = Math.cos(a1), y1 = Math.sin(a1);
         const x2 = Math.cos(a2), y2 = Math.sin(a2);
         const big = frac > 0.5 ? 1 : 0;
-        out += `<path d="M 0 0 L ${x1} ${y1} A 1 1 0 ${big} 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#090b10" stroke-width="0.035"></path>`;
+        out += `<path d="M 0 0 L ${x1}${y1} A 1 1 0 ${big} 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#090b10" stroke-width="0.035"></path>`;
         cum += frac;
       }
       out += `<circle cx="0" cy="0" r="0.48" fill="#111520"></circle>`;
@@ -353,19 +345,10 @@
       ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
         document.getElementById('reachPct' + f).textContent = `${pcts[f]}%`;
         document.getElementById('reachTot' + f).textContent =
-          tots[f] > 0 ? `${fmtShort(tots[f])} audience` : 'Pending parse';
-      });
-
-      const grand = (tots.Ezomyte || 0) + (tots.Maraketh || 0) + (tots.Karui || 0);
-      const label = currentReachTab === 'combined' ? 'Combined Twitch + YouTube'
-        : currentReachTab === 'twitch' ? 'Twitch Follower' : 'YouTube Subscriber';
-      const box = document.getElementById('reachInsightBox');
-
-      if (grand <= 0) {
-        box.textContent = `No ${label} counts populated yet. Run the GitHub Action once to scrape live counts.`;
+          tots[f] > 0 ? `${fmtShort(tots[f])} audience` : 'Pending parse'; });  const grand = (tots.Ezomyte \vert{}\vert{} 0) + (tots.Maraketh \vert{}\vert{} 0) + (tots.Karui \vert{}\vert{} 0); const label = currentReachTab === 'combined' ? 'Combined Twitch + YouTube' : currentReachTab === 'twitch' ? 'Twitch Follower' : 'YouTube Subscriber'; const box = document.getElementById('reachInsightBox');  if (grand <= 0) { box.textContent = `No ${label} counts populated yet. Run the GitHub Action once to scrape live counts.`;
       } else {
         const top = Object.entries(tots).sort((a, b) => b[1] - a[1])[0];
-        box.innerHTML = `<strong class="text-slate-200">${esc(top[0])}</strong> currently commands the largest ${label} presence with <strong class="text-amber-300">${fmtShort(top[1])}</strong> out of <strong class="text-slate-200">${fmtShort(grand)}</strong> total tracked creator reach.`;
+        box.innerHTML = `<strong class="text-slate-200">${esc(top[0])}</strong> currently commands the largest${label} presence with <strong class="text-amber-300">${fmtShort(top[1])}</strong> out of <strong class="text-slate-200">${fmtShort(grand)}</strong> total tracked creator reach.`;
       }
     }
 
@@ -379,10 +362,7 @@
       const badges = [];
       if (tw > 0) {
         const twUrl = c.twitch_handle ? `https://www.twitch.tv/${encodeURIComponent(c.twitch_handle)}` : '#';
-        badges.push(`<a href="${twUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-700/40 text-purple-300 hover:text-white">🟣 ${fmtShort(tw)}</a>`);
-      }
-      if (yt > 0) {
-        const ytUrl = c.youtube_handle ? `https://www.youtube.com/@${encodeURIComponent(c.youtube_handle)}` : '#';
+        badges.push(`<a href="${twUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-700/40 text-purple-300 hover:text-white">🟣 ${fmtShort(tw)}</a>`); } if (yt > 0) { const ytUrl = c.youtube_handle ? `https://www.youtube.com/@${encodeURIComponent(c.youtube_handle)}` : '#';
         badges.push(`<a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-red-950/80 border border-red-700/40 text-red-300 hover:text-white">🔴 ${fmtShort(yt)}</a>`);
       }
 
@@ -414,154 +394,12 @@
         const history = data.history || [];
 
         const dt = meta.last_updated_utc ? new Date(meta.last_updated_utc).toLocaleString() : '—';
-        document.getElementById('lastParsedPill').textContent = `Daily Snapshot: ${dt}`;
+        document.getElementById('lastParsedPill').textContent = `Latest Snapshot: ${dt}`;
         if (meta.next_update_note) document.getElementById('nextUpdateNote').textContent = meta.next_update_note;
-        document.getElementById('modeBadge').textContent = meta.data_mode || 'Daily Model';
+        document.getElementById('modeBadge').textContent = meta.data_mode || '8h Model';
         document.getElementById('parseStatusFooter').textContent = meta.last_parse_status || '';
 
         // KPI 1: Projected Leader
         const [leadName, leadPct] = Object.entries(dist).sort((a, b) => b[1] - a[1])[0];
         const leaderEl = document.getElementById('kpiLeader');
-        leaderEl.textContent = `${leadName} (${leadPct}%)`;
-        leaderEl.className = 'text-2xl font-bold mt-0.5 ' + (
-          leadName === 'Ezomyte' ? 'text-sky-400' : leadName === 'Maraketh' ? 'text-rose-400' : 'text-emerald-400'
-        );
-        document.getElementById('kpiLeaderDelta').innerHTML = `${fmtDelta(delta[leadName] || 0)} <span class="text-slate-500 text-xs">24h</span>`;
-
-        // KPI 2: Combined Reach Leader
-        const combReach = data.reach_distribution?.combined || {
-          totals: { Ezomyte: 0, Maraketh: 0, Karui: 0 },
-          percentages: { Ezomyte: 0, Maraketh: 0, Karui: 0 },
-        };
-        const reachTotalAll = combReach.totals.Ezomyte + combReach.totals.Maraketh + combReach.totals.Karui;
-        const [rLeadName, rLeadPct] = Object.entries(combReach.percentages).sort((a, b) => b[1] - a[1])[0];
-        const rLeadEl = document.getElementById('kpiReachLeader');
-        rLeadEl.textContent = reachTotalAll > 0 ? `${rLeadName} (${rLeadPct}%)` : 'Pending Parse';
-        rLeadEl.className = 'text-2xl font-bold mt-0.5 ' + (
-          rLeadName === 'Ezomyte' ? 'text-sky-400' : rLeadName === 'Maraketh' ? 'text-rose-400' : 'text-emerald-400'
-        );
-        document.getElementById('kpiTotalReach').innerHTML =
-          `Tracked Presence<br><span class="text-slate-200 font-semibold font-mono">${fmtShort(reachTotalAll)}</span>`;
-
-        // Pie 1: Global Projected Split
-        renderPie('piePlayerSvg', dist);
-        ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
-          document.getElementById('pct' + f).textContent = `${dist[f]}%`;
-          document.getElementById('delta' + f).innerHTML = fmtDelta(delta[f] || 0);
-        });
-
-        // History Bars
-        document.getElementById('historyBars').innerHTML = history.slice(-6).map(h => `
-          <div class="flex items-center gap-2 text-[11px]">
-            <div class="w-20 text-slate-400 truncate">${esc(h.label || h.date)}</div>
-            <div class="flex-1 h-2.5 rounded-full overflow-hidden flex bg-slate-900">
-              <div style="width:${h.Ezomyte}%" class="bg-sky-400" title="Ezomyte ${h.Ezomyte}%"></div>
-              <div style="width:${h.Maraketh}%" class="bg-rose-500" title="Maraketh ${h.Maraketh}%"></div>
-              <div style="width:${h.Karui}%" class="bg-emerald-500" title="Karui ${h.Karui}%"></div>
-            </div>
-            <div class="w-16 text-right font-mono text-[10px] text-slate-400">${h.Ezomyte}/${h.Maraketh}/${h.Karui}</div>
-          </div>
-        `).join('');
-
-        // Group & sort creators by total reach descending
-        const groups = { Ezomyte: [], Maraketh: [], Karui: [], Undecided: [] };
-        creators.forEach(c => (groups[c.faction] || groups.Undecided).push(c));
-        Object.values(groups).forEach(arr =>
-          arr.sort((a, b) =>
-            ((b.twitch_followers || 0) + (b.youtube_subscribers || 0)) -
-            ((a.twitch_followers || 0) + (a.youtube_subscribers || 0))
-          )
-        );
-
-        const committed = groups.Ezomyte.length + groups.Maraketh.length + groups.Karui.length;
-        document.getElementById('committedSummary').textContent = `${committed} of ${creators.length} tracked creators committed`;
-
-        ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
-          document.getElementById('colCnt' + f).textContent = `${groups[f].length} creators`;
-          document.getElementById('reachCnt' + f).textContent = `${groups[f].length} committed creators`;
-          document.getElementById('col' + f).innerHTML = groups[f].map(renderCreatorCard).join('') ||
-            '<div class="text-[11px] text-slate-500">None locked yet.</div>';
-        });
-
-        // Pie 2: Reach Section
-        renderReachSection();
-
-        // Undecided Watchlist
-        document.getElementById('undecidedSummary').textContent =
-          `⏳ Undecided Creator Watchlist (${groups.Undecided.length} tracked — click to expand)`;
-        document.getElementById('undecidedGrid').innerHTML = groups.Undecided.map(c => {
-          const tot = (c.twitch_followers || 0) + (c.youtube_subscribers || 0);
-          const tag = tot > 0 ? ` <span class="text-slate-500 font-mono">${fmtShort(tot)}</span>` : '';
-          return `<span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300" title="${esc(c.notes)}">${esc(c.name)}${tag}</span>`;
-        }).join('');
-
-        // Signals Feed
-        const sigs = data.signals || [];
-        document.getElementById('signalsList').innerHTML = sigs.length
-          ? sigs.map(s => `
-              <div class="py-2.5 flex items-center justify-between gap-3">
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 mb-0.5 text-[10px]">
-                    ${sourcePill(s.source)}
-                    ${factionPill(s.faction)}
-                    <span class="text-slate-500">${esc(s.date)}</span>
-                  </div>
-                  <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-200 hover:text-amber-300 font-medium block truncate">
-                    ${esc(s.title)}
-                  </a>
-                </div>
-                <span class="shrink-0 text-[11px] text-slate-400 font-mono">${esc(s.score_label)}</span>
-              </div>
-            `).join('')
-          : '<div class="py-6 text-center text-slate-500">No signals parsed yet.</div>';
-
-        // GGG API Probe
-        const eps = data.api_probe?.endpoints || [];
-        document.getElementById('apiProbeList').innerHTML = eps.length
-          ? eps.map(ep => `
-              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
-                <span class="text-slate-300">${esc(ep.name)}</span>
-                <span class="font-mono text-[11px] ${ep.faction_keys_detected ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
-                  ${ep.faction_keys_detected ? 'LIVE DATA FOUND!' : `HTTP ${ep.status || 'ERR'} • None`}
-                </span>
-              </div>
-            `).join('')
-          : '<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">Waiting for first daily Action run.</div>';
-      } catch (err) {
-        document.getElementById('lastParsedPill').textContent = 'Snapshot unavailable';
-      }
-    }
-
-    function startSwapTimer(faction) {
-      const until = Math.floor(Date.now() / 1000) + 8 * 3600;
-      localStorage.setItem('poe2_my_faction', faction);
-      localStorage.setItem('poe2_swap_until', String(until));
-      tickTimer();
-    }
-
-    function tickTimer() {
-      const side = localStorage.getItem('poe2_my_faction');
-      const until = parseInt(localStorage.getItem('poe2_swap_until') || '0', 10);
-      const diff = until - Math.floor(Date.now() / 1000);
-      const timerEl = document.getElementById('swapTimerText');
-      const labelEl = document.getElementById('mySideLabel');
-
-      if (side) labelEl.textContent = `Current side: ${side}`;
-      if (diff <= 0) {
-        timerEl.textContent = 'READY';
-        timerEl.className = 'text-xl font-mono font-bold text-emerald-400 mt-0.5';
-      } else {
-        const h = String(Math.floor(diff / 3600)).padStart(2, '0');
-        const m = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
-        const s = String(diff % 60).padStart(2, '0');
-        timerEl.textContent = `${h}:${m}:${s}`;
-        timerEl.className = 'text-xl font-mono font-bold text-amber-400 mt-0.5';
-      }
-    }
-
-    loadStaticSnapshot();
-    tickTimer();
-    setInterval(tickTimer, 1000);
-  </script>
-</body>
-</html>
+        leaderEl.textContent = `${leadName} (${lead
