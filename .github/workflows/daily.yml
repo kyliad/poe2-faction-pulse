@@ -1,1 +1,39 @@
+name: Daily PoE 2 Faction Parse
 
+on:
+  schedule:
+    # Runs once daily at 21:00 UTC (8:00 AM AEDT in Sydney)
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  parse-and-update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run daily faction parser
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+        run: python daily_parse.py
+
+      - name: Commit and push updated data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet data.json; then
+            echo "No changes to data.json."
+          else
+            git add data.json
+            git commit -m "chore: daily faction pulse update ($(date -u +'%Y-%m-%d'))"
+            git push
+          fi
