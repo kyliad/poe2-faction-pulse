@@ -314,7 +314,7 @@
         const x1 = Math.cos(a1), y1 = Math.sin(a1);
         const x2 = Math.cos(a2), y2 = Math.sin(a2);
         const big = frac > 0.5 ? 1 : 0;
-        out += `<path d="M 0 0 L ${x1}${y1} A 1 1 0 ${big} 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#090b10" stroke-width="0.035"></path>`;
+        out += `<path d="M 0 0 L ${x1} ${y1} A 1 1 0 ${big} 1 ${x2} ${y2} Z" fill="${s.color}" stroke="#090b10" stroke-width="0.035"></path>`;
         cum += frac;
       }
       out += `<circle cx="0" cy="0" r="0.48" fill="#111520"></circle>`;
@@ -345,10 +345,19 @@
       ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
         document.getElementById('reachPct' + f).textContent = `${pcts[f]}%`;
         document.getElementById('reachTot' + f).textContent =
-          tots[f] > 0 ? `${fmtShort(tots[f])} audience` : 'Pending parse'; });  const grand = (tots.Ezomyte \vert{}\vert{} 0) + (tots.Maraketh \vert{}\vert{} 0) + (tots.Karui \vert{}\vert{} 0); const label = currentReachTab === 'combined' ? 'Combined Twitch + YouTube' : currentReachTab === 'twitch' ? 'Twitch Follower' : 'YouTube Subscriber'; const box = document.getElementById('reachInsightBox');  if (grand <= 0) { box.textContent = `No ${label} counts populated yet. Run the GitHub Action once to scrape live counts.`;
+          tots[f] > 0 ? `${fmtShort(tots[f])} audience` : 'Pending parse';
+      });
+
+      const grand = (tots.Ezomyte || 0) + (tots.Maraketh || 0) + (tots.Karui || 0);
+      const label = currentReachTab === 'combined' ? 'Combined Twitch + YouTube'
+        : currentReachTab === 'twitch' ? 'Twitch Follower' : 'YouTube Subscriber';
+      const box = document.getElementById('reachInsightBox');
+
+      if (grand <= 0) {
+        box.textContent = `No ${label} counts populated yet. Run the GitHub Action once to scrape live counts.`;
       } else {
         const top = Object.entries(tots).sort((a, b) => b[1] - a[1])[0];
-        box.innerHTML = `<strong class="text-slate-200">${esc(top[0])}</strong> currently commands the largest${label} presence with <strong class="text-amber-300">${fmtShort(top[1])}</strong> out of <strong class="text-slate-200">${fmtShort(grand)}</strong> total tracked creator reach.`;
+        box.innerHTML = `<strong class="text-slate-200">${esc(top[0])}</strong> currently commands the largest ${label} presence with <strong class="text-amber-300">${fmtShort(top[1])}</strong> out of <strong class="text-slate-200">${fmtShort(grand)}</strong> total tracked creator reach.`;
       }
     }
 
@@ -362,7 +371,10 @@
       const badges = [];
       if (tw > 0) {
         const twUrl = c.twitch_handle ? `https://www.twitch.tv/${encodeURIComponent(c.twitch_handle)}` : '#';
-        badges.push(`<a href="${twUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-700/40 text-purple-300 hover:text-white">🟣 ${fmtShort(tw)}</a>`); } if (yt > 0) { const ytUrl = c.youtube_handle ? `https://www.youtube.com/@${encodeURIComponent(c.youtube_handle)}` : '#';
+        badges.push(`<a href="${twUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-purple-950/80 border border-purple-700/40 text-purple-300 hover:text-white">🟣 ${fmtShort(tw)}</a>`);
+      }
+      if (yt > 0) {
+        const ytUrl = c.youtube_handle ? `https://www.youtube.com/@${encodeURIComponent(c.youtube_handle)}` : '#';
         badges.push(`<a href="${ytUrl}" target="_blank" rel="noopener noreferrer" class="px-1.5 py-0.5 rounded bg-red-950/80 border border-red-700/40 text-red-300 hover:text-white">🔴 ${fmtShort(yt)}</a>`);
       }
 
@@ -402,4 +414,124 @@
         // KPI 1: Projected Leader
         const [leadName, leadPct] = Object.entries(dist).sort((a, b) => b[1] - a[1])[0];
         const leaderEl = document.getElementById('kpiLeader');
-        leaderEl.textContent = `${leadName} (${lead
+        leaderEl.textContent = `${leadName} (${leadPct}%)`;
+        leaderEl.className = 'text-2xl font-bold mt-0.5 ' + (
+          leadName === 'Ezomyte' ? 'text-sky-400' : leadName === 'Maraketh' ? 'text-rose-400' : 'text-emerald-400'
+        );
+        document.getElementById('kpiLeaderDelta').innerHTML = `${fmtDelta(delta[leadName] || 0)} <span class="text-slate-500 text-xs">24h</span>`;
+
+        // KPI 2: Combined Reach Leader
+        const combReach = data.reach_distribution?.combined || {
+          totals: { Ezomyte: 0, Maraketh: 0, Karui: 0 },
+          percentages: { Ezomyte: 0, Maraketh: 0, Karui: 0 },
+        };
+        const reachTotalAll = combReach.totals.Ezomyte + combReach.totals.Maraketh + combReach.totals.Karui;
+        const [rLeadName, rLeadPct] = Object.entries(combReach.percentages).sort((a, b) => b[1] - a[1])[0];
+        const rLeadEl = document.getElementById('kpiReachLeader');
+        rLeadEl.textContent = reachTotalAll > 0 ? `${rLeadName} (${rLeadPct}%)` : 'Pending Parse';
+        rLeadEl.className = 'text-2xl font-bold mt-0.5 ' + (
+          rLeadName === 'Ezomyte' ? 'text-sky-400' : rLeadName === 'Maraketh' ? 'text-rose-400' : 'text-emerald-400'
+        );
+        document.getElementById('kpiTotalReach').innerHTML =
+          `Tracked Presence<br><span class="text-slate-200 font-semibold font-mono">${fmtShort(reachTotalAll)}</span>`;
+
+        // Pie 1: Global Projected Split
+        renderPie('piePlayerSvg', dist);
+        ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
+          document.getElementById('pct' + f).textContent = `${dist[f]}%`;
+          document.getElementById('delta' + f).innerHTML = fmtDelta(delta[f] || 0);
+        });
+
+        // History Bars
+        document.getElementById('historyBars').innerHTML = history.slice(-6).map(h => `
+          <div class="flex items-center gap-2 text-[11px]">
+            <div class="w-20 text-slate-400 truncate">${esc(h.label || h.date)}</div>
+            <div class="flex-1 h-2.5 rounded-full overflow-hidden flex bg-slate-900">
+              <div style="width:${h.Ezomyte}%" class="bg-sky-400" title="Ezomyte ${h.Ezomyte}%"></div>
+              <div style="width:${h.Maraketh}%" class="bg-rose-500" title="Maraketh ${h.Maraketh}%"></div>
+              <div style="width:${h.Karui}%" class="bg-emerald-500" title="Karui ${h.Karui}%"></div>
+            </div>
+            <div class="w-16 text-right font-mono text-[10px] text-slate-400">${h.Ezomyte}/${h.Maraketh}/${h.Karui}</div>
+          </div>
+        `).join('');
+
+        // Group & sort creators by total reach descending
+        const groups = { Ezomyte: [], Maraketh: [], Karui: [], Undecided: [] };
+        creators.forEach(c => (groups[c.faction] || groups.Undecided).push(c));
+        Object.values(groups).forEach(arr =>
+          arr.sort((a, b) =>
+            ((b.twitch_followers || 0) + (b.youtube_subscribers || 0)) -
+            ((a.twitch_followers || 0) + (a.youtube_subscribers || 0))
+          )
+        );
+
+        // KPI 3: Committed Creators
+        const committed = groups.Ezomyte.length + groups.Maraketh.length + groups.Karui.length;
+        document.getElementById('kpiCreators').textContent = `${committed} / ${creators.length}`;
+        document.getElementById('kpiSplitMini').innerHTML =
+          `Coalition Count<br>` +
+          `<span class="text-sky-400 font-semibold">${groups.Ezomyte.length} Ez</span> • ` +
+          `<span class="text-rose-400 font-semibold">${groups.Maraketh.length} Mk</span> • ` +
+          `<span class="text-emerald-400 font-semibold">${groups.Karui.length} Ka</span>`;
+        document.getElementById('committedSummary').textContent = `${committed} of ${creators.length} tracked creators committed`;
+
+        ['Ezomyte', 'Maraketh', 'Karui'].forEach(f => {
+          document.getElementById('colCnt' + f).textContent = `${groups[f].length} creators`;
+          document.getElementById('reachCnt' + f).textContent = `${groups[f].length} committed creators`;
+          document.getElementById('col' + f).innerHTML = groups[f].map(renderCreatorCard).join('') ||
+            '<div class="text-[11px] text-slate-500">None locked yet.</div>';
+        });
+
+        // Pie 2: Reach Section
+        renderReachSection();
+
+        // Undecided Watchlist
+        document.getElementById('undecidedSummary').textContent =
+          `⏳ Undecided Creator Watchlist (${groups.Undecided.length} tracked — click to expand)`;
+        document.getElementById('undecidedGrid').innerHTML = groups.Undecided.map(c => {
+          const tot = (c.twitch_followers || 0) + (c.youtube_subscribers || 0);
+          const tag = tot > 0 ? ` <span class="text-slate-500 font-mono">${fmtShort(tot)}</span>` : '';
+          return `<span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-[11px] text-slate-300" title="${esc(c.notes)}">${esc(c.name)}${tag}</span>`;
+        }).join('');
+
+        // Signals Feed
+        const sigs = data.signals || [];
+        document.getElementById('signalsList').innerHTML = sigs.length
+          ? sigs.map(s => `
+              <div class="py-2.5 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 mb-0.5 text-[10px]">
+                    ${sourcePill(s.source)}
+                    ${factionPill(s.faction)}
+                    <span class="text-slate-500">${esc(s.date)}</span>
+                  </div>
+                  <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer" class="text-slate-200 hover:text-amber-300 font-medium block truncate">
+                    ${esc(s.title)}
+                  </a>
+                </div>
+                <span class="shrink-0 text-[11px] text-slate-400 font-mono">${esc(s.score_label)}</span>
+              </div>
+            `).join('')
+          : '<div class="py-6 text-center text-slate-500">No signals parsed yet.</div>';
+
+        // GGG API Probe
+        const eps = data.api_probe?.endpoints || [];
+        document.getElementById('apiProbeList').innerHTML = eps.length
+          ? eps.map(ep => `
+              <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 flex items-center justify-between">
+                <span class="text-slate-300">${esc(ep.name)}</span>
+                <span class="font-mono text-[11px] ${ep.faction_keys_detected ? 'text-emerald-400 font-bold' : 'text-slate-500'}">
+                  ${ep.faction_keys_detected ? 'LIVE DATA FOUND!' : `HTTP ${ep.status || 'ERR'} • None`}
+                </span>
+              </div>
+            `).join('')
+          : '<div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-500">Waiting for first scheduled Action run.</div>';
+      } catch (err) {
+        document.getElementById('lastParsedPill').textContent = 'Snapshot unavailable';
+      }
+    }
+
+    loadStaticSnapshot();
+  </script>
+</body>
+</html>
