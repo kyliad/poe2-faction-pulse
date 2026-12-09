@@ -12,7 +12,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 DATA_FILE = Path(__file__).resolve().parent / "data.json"
-USER_AGENT = "PoE2-Faction-War-Pulse/2.0 (github-pages-daily-tracker)"
+USER_AGENT = "PoE2-Faction-War-Pulse/2.1 (github-pages-8h-tracker)"
 
 FACTION_KEYWORDS = {
     "Ezomyte": ["ezomyte", "ezomites", "e-block", "eblock", "river keep"],
@@ -124,7 +124,6 @@ def fetch_twitch_creators(creators: list[dict]) -> tuple[list[dict], str]:
             handles = list(handle_map.keys())
             id_to_handle: dict[str, str] = {}
 
-            # Batch lookup user IDs
             for i in range(0, len(handles), 50):
                 batch = handles[i : i + 50]
                 qs = "&".join(f"login={urllib.parse.quote(h)}" for h in batch)
@@ -133,7 +132,6 @@ def fetch_twitch_creators(creators: list[dict]) -> tuple[list[dict], str]:
                     for u in json.loads(raw).get("data", []):
                         id_to_handle[u["id"]] = u["login"].lower()
 
-            # Fetch channel titles/games in batches
             ids = list(id_to_handle.keys())
             for i in range(0, len(ids), 50):
                 batch_ids = ids[i : i + 50]
@@ -147,7 +145,6 @@ def fetch_twitch_creators(creators: list[dict]) -> tuple[list[dict], str]:
                             c["last_twitch_title"] = ch.get("title", "")[:140]
                             c["last_twitch_game"] = ch.get("game_name", "")
 
-            # Fetch exact follower counts per channel
             updated_cnt = 0
             for bid, h in id_to_handle.items():
                 st, raw = http_get(
@@ -188,7 +185,6 @@ def fetch_twitch_creators(creators: list[dict]) -> tuple[list[dict], str]:
             continue
         checked += 1
 
-        # 1) Follower count
         st_f, txt_f = http_get(f"https://decapi.me/twitch/followcount/{urllib.parse.quote(handle)}", timeout=8)
         if st_f == 200 and txt_f and "error" not in txt_f.lower() and "not found" not in txt_f.lower():
             val = parse_human_count(txt_f)
@@ -196,7 +192,6 @@ def fetch_twitch_creators(creators: list[dict]) -> tuple[list[dict], str]:
                 c["twitch_followers"] = val
                 updated_followers += 1
 
-        # 2) Latest stream title & game
         st_t, txt_t = http_get(f"https://decapi.me/twitch/title/{urllib.parse.quote(handle)}", timeout=8)
         if st_t == 200 and txt_t and "error" not in txt_t.lower() and "not found" not in txt_t.lower():
             title = txt_t.strip()[:140]
@@ -268,12 +263,10 @@ def inspect_youtube_channel(handle: str) -> tuple[str, int]:
 def fetch_youtube_creators(creators: list[dict]) -> tuple[list[dict], str]:
     yt_signals: list[dict] = []
     cutoff = datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=5)
-    # Refresh up to 14 missing channel IDs / subscriber counts per daily run
     inspect_budget = 14
     checked_feeds = 0
     refreshed_subs = 0
 
-    # Prioritize creators missing channel_id or subscriber counts
     ordered = sorted(
         creators,
         key=lambda c: (
@@ -349,7 +342,7 @@ def fetch_youtube_creators(creators: list[dict]) -> tuple[list[dict], str]:
 
 
 # ---------------------------------------------------------------------------
-# 3. Reddit r/PathOfExile2 Daily Pulse (JSON with RSS Fallback)
+# 3. Reddit r/PathOfExile2 Pulse (JSON with RSS Fallback)
 # ---------------------------------------------------------------------------
 def fetch_reddit_signals() -> tuple[list[dict], dict[str, float], str]:
     signals: list[dict] = []
@@ -409,7 +402,6 @@ def fetch_reddit_signals() -> tuple[list[dict], dict[str, float], str]:
         signals.sort(key=lambda x: x.get("rank_score", 0), reverse=True)
         return signals[:6], scores, f"Reddit JSON ok ({len(signals)} posts)"
 
-    # RSS Fallback
     rss_url = "https://www.reddit.com/r/PathOfExile2/search.rss?q=ezomyte+OR+maraketh+OR+karui+OR+faction&restrict_sr=1&sort=new"
     status, body = http_get(rss_url)
     if status == 200 and body:
@@ -501,8 +493,6 @@ def compute_reach_and_distribution(
             tw_totals[f] += tw
             yt_totals[f] += yt
             comb_totals[f] += tot
-            # Log-dampened creator presence weight so larger creators carry stronger pull
-            # without letting a single mega-outlier erase smaller PoE-native communities.
             log_weights[f] += math.log10(tot + 5_000)
 
     reach_dist = {
@@ -511,8 +501,6 @@ def compute_reach_and_distribution(
         "youtube": {"totals": yt_totals, "percentages": _to_pct_map(yt_totals)},
     }
 
-    # Blended Global Player Distribution:
-    # 50% F2P casual baseline + 30% presence-weighted creator gravity + 20% daily Reddit pulse
     casual_base = {"Ezomyte": 52.0, "Maraketh": 30.0, "Karui": 18.0}
     sum_w = sum(log_weights.values()) or 1.0
     creator_pct = {k: (log_weights[k] / sum_w) * 100.0 for k in ("Ezomyte", "Maraketh", "Karui")}
@@ -534,7 +522,7 @@ def compute_reach_and_distribution(
 
 
 # ---------------------------------------------------------------------------
-# 6. Optional Discord Morning Briefing
+# 6. Optional Discord 8-Hour Pulse Briefing
 # ---------------------------------------------------------------------------
 def post_discord_briefing(data: dict) -> str:
     webhook_url = os.environ.get("DISCORD_WEBHOOK_URL", "").strip()
@@ -549,8 +537,8 @@ def post_discord_briefing(data: dict) -> str:
         return f"+{v}%" if v > 0 else f"{v}%"
 
     embed = {
-        "title": "⚔️ PoE 2 Faction War — Daily Pulse Briefing",
-        "description": f"Automated daily parse for **{data['meta']['league']}**",
+        "title": "⚔️ PoE 2 Faction War — 8-Hour Pulse Briefing",
+        "description": f"Automated 8-hour parse for **{data['meta']['league']}**",
         "color": 0xE2B857,
         "fields": [
             {
@@ -603,7 +591,6 @@ def main() -> None:
 
     reach_dist, new_dist = compute_reach_and_distribution(creators, rd_scores, prev_dist)
 
-    # Sort creators by combined audience reach descending so biggest creators lead each column
     creators.sort(
         key=lambda c: int(c.get("twitch_followers") or 0) + int(c.get("youtube_subscribers") or 0),
         reverse=True,
@@ -640,6 +627,7 @@ def main() -> None:
     }
     data["api_probe"] = api_probe
     data["meta"]["last_updated_utc"] = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    data["meta"]["next_update_note"] = "Auto-parsed every 8 hours (00:00, 08:00 & 16:00 AEDT)"
     data["meta"]["last_parse_status"] = f"{tw_msg} | {yt_msg} | {rd_msg}"
 
     discord_msg = post_discord_briefing(data)
