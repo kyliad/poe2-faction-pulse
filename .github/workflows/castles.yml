@@ -23,14 +23,14 @@ jobs:
       - name: Fetch GGG Endgame Castles API
         run: python fetch_castles.py
 
-      - name: Commit and push updated castles_data.json
+      - name: Commit and push updated castle telemetry and history
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add castles_data.json
+          git add castles_data.json castles_history.json
           if git diff --cached --quiet; then
-            echo "No changes to castles_data.json."
+            echo "No changes to castle files."
           else
-            git commit -m "chore: hourly GGG castle API sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
+            git commit -m "chore: hourly GGG castle API & history sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
             git push
           fi
