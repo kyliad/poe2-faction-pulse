@@ -1,0 +1,37 @@
+name: PoE 2 Live Castle API Sync (Hourly)
+
+on:
+  schedule:
+    # Runs every hour at :05 past the hour (right after GGG's hourly power tick)
+    - cron: "5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync-castles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Fetch GGG Endgame Castles API
+        run: python fetch_castles.py
+
+      - name: Commit and push updated castles_data.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet castles_data.json 2>/dev/null; then
+            echo "No changes to castles_data.json."
+          else
+            git add castles_data.json
+            git commit -m "chore: hourly GGG castle API sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
+            git push
+          fi
