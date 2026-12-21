@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 1.0 — Live Castle War API & Commander Telemetry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Header & Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-3">
+          <h1 class="text-2xl font-bold tracking-tight text-amber-400">🏰 Live Castle War Telemetry</h1>
+          <a href="./index.html" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            ← Creator &amp; Community Pulse
+          </a>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">
+          Direct hourly feed from GGG's official Conquerors of Wraeclast Endgame Castles API • Territory, Commanders, Accounts &amp; Attrition
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="leagueSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-amber-500">
+          <option value="">Loading leagues...</option>
+        </select>
+        <div id="updatedBadge" class="px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-800 text-slate-400">
+          Synced hourly via GitHub Actions
+        </div>
+      </div>
+    </header>
+
+    <!-- Error / Empty Notice -->
+    <div id="statusNotice" class="hidden rounded-xl px-4 py-3 text-xs border border-amber-500/40 bg-amber-950/30 text-amber-200"></div>
+
+    <!-- Top Faction Scorecards -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-4" id="factionCards"></section>
+
+    <!-- Global KPI Strip -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3" id="globalKpis"></section>
+
+    <!-- Charts Row: Castle Share + Commander Share + Territory Trend -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Castles Held</h2>
+          <span class="text-[11px] text-slate-500">+1% IIR / castle</span>
+        </div>
+        <div class="relative h-52 flex items-center justify-center">
+          <canvas id="castleChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-3 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Stationed Commanders</h2>
+          <span class="text-[11px] text-slate-500">Active Garrison</span>
+        </div>
+        <div class="relative h-52 flex items-center justify-center">
+          <canvas id="commanderChart"></canvas>
+        </div>
+      </div>
+
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-300">Territory Control Over Time</h2>
+          <div class="inline-flex rounded-md bg-slate-950 border border-slate-800 p-0.5 text-[11px]">
+            <button id="trendModeCastles" onclick="setTrendMode('castles')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">Castles</button>
+            <button id="trendModeCmds" onclick="setTrendMode('commanders')" class="px-2 py-0.5 rounded text-slate-400 hover:text-slate-200">Commanders</button>
+          </div>
+        </div>
+        <div class="relative h-52">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Middle Row: Active Flashpoints + Commander Deployment & Top Accounts -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+      <!-- Active Flashpoints -->
+      <div class="lg:col-span-5 bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-100">🔥 Active Flashpoints &amp; Bleeding Borders</h2>
+          <span class="text-[11px] text-slate-400">Blood Moons • Sieges • Attrition</span>
+        </div>
+        <div id="flashpointsList" class="space-y-2 max-h-96 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+
+      <!-- Commander Garrisons & Top Castle-Holding Accounts (Tabbed) -->
+      <div class="lg:col-span-7 bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-slate-100">⚔️ Commander Lists &amp; Top Castle Holders</h2>
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5 text-xs">
+            <button id="tabGarrisons" onclick="setLeaderTab('garrisons')" class="px-3 py-1 rounded-md bg-amber-600 text-white font-semibold">Top Commander Garrisons</button>
+            <button id="tabAccounts" onclick="setLeaderTab('accounts')" class="px-3 py-1 rounded-md text-slate-400 hover:text-slate-200">Top Castle Accounts</button>
+            <button id="tabEfficiency" onclick="setLeaderTab('efficiency')" class="px-3 py-1 rounded-md text-slate-400 hover:text-slate-200">Frontline vs Interior</button>
+          </div>
+        </div>
+
+        <div id="leaderPanel" class="max-h-96 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- Full 100-Castle Searchable & Sortable Directory -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">🗺️ Full Atlas Castle Directory</h2>
+          <p class="text-xs text-slate-400">Click any castle row to inspect its adjacent castles and hourly attrition breakdown.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="text" placeholder="Search account, #index, block..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs w-56 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+          <select id="factionFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="ALL">All Factions</option>
+            <option value="Ezomyte">🛡️ Ezomyte</option>
+            <option value="Maraketh">🔥 Maraketh</option>
+            <option value="Karui">🌊 Karui</option>
+            <option value="Unclaimed">Unclaimed</option>
+          </select>
+          <select id="statusFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="ALL">All Statuses</option>
+            <option value="BLOOD_MOON">🩸 Blood Moon</option>
+            <option value="UNDER_ATTACK">⚔️ Under Attack</option>
+            <option value="BLEEDING">📉 Bleeding Borders</option>
+            <option value="BORDER">Border Castles Only</option>
+            <option value="INTERIOR">Safe Interior Only</option>
+          </select>
+          <select id="sortSelect" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="index_asc">Sort: Castle # (Asc)</option>
+            <option value="cmd_desc">Sort: Commanders (High → Low)</option>
+            <option value="str_asc">Sort: Strength (Lowest First)</option>
+            <option value="str_desc">Sort: Strength (Highest First)</option>
+            <option value="rate_asc">Sort: Attrition Rate (Fastest Bleed)</option>
+            <option value="cap_desc">Sort: Most Recently Captured</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+              <th class="py-2.5 px-3">Castle</th>
+              <th class="py-2.5 px-3">Faction</th>
+              <th class="py-2.5 px-3">Owner Account</th>
+              <th class="py-2.5 px-3">Type / Block</th>
+              <th class="py-2.5 px-3">Strength</th>
+              <th class="py-2.5 px-3 text-right">Commanders</th>
+              <th class="py-2.5 px-3 text-right">Hourly Rate</th>
+              <th class="py-2.5 px-3">Status</th>
+              <th class="py-2.5 px-3">Captured</th>
+            </tr>
+          </thead>
+          <tbody id="castleTableBody" class="divide-y divide-slate-800/70"></tbody>
+        </table>
+      </div>
+      <div id="tableFooter" class="text-[11px] text-slate-500 flex items-center justify-between pt-1"></div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 pb-6">
+      PoE 2 1.0 Faction War Pulse • Data sourced from GGG's official public Endgame Castles API • Hourly attrition model: +0.5 − 1.0/hostile neighbor + 0.05/net extra commander.
+    </footer>
+  </div>
+
+  <!-- Castle Inspector Modal -->
+  <div id="castleModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full p-5 space-y-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <h3 id="modalTitle" class="text-lg font-bold text-amber-400">Castle Details</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button onclick="closeModal()" class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-300">✕ Close</button>
+      </div>
+      <div id="modalBody" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <script>
+    const FACTION_META = {
+      Ezomyte:  { color: '#38bdf8', icon: '🛡️', badge: 'bg-sky-950 text-sky-300 border-sky-700/50', border: 'border-sky-500/35', text: 'text-sky-400' },
+      Maraketh: { color: '#f43f5e', icon: '🔥', badge: 'bg-rose-950 text-rose-300 border-rose-700/50', border: 'border-rose-500/35', text: 'text-rose-400' },
+      Karui:    { color: '#10b981', icon: '🌊', badge: 'bg-emerald-950 text-emerald-300 border-emerald-700/50', border: 'border-emerald-500/35', text: 'text-emerald-400' },
+      Unclaimed:{ color: '#64748b', icon: '⚪', badge: 'bg-slate-800 text-slate-400 border-slate-700', border: 'border-slate-700', text: 'text-slate-400' },
+    };
+
+    let rawPayload = null;
+    let activeLeagueId = null;
+    let trendMode = 'castles';
+    let leaderTab = 'garrisons';
+    let charts = { castle: null, commander: null, trend: null };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtRelative(iso) {
+      if (!iso) return '—';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return esc(iso);
+      const diffSec = Math.floor((Date.now() - dt.getTime()) / 1000);
+      if (diffSec < 60) return `${Math.max(0, diffSec)}s ago`;
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 48) return `${hrs}h ${mins % 60}m ago`;
+      return `${Math.floor(hrs / 24)}d ago`;
+    }
+
+    function factionBadge(f) {
+      const m = FACTION_META[f] || FACTION_META.Unclaimed;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold border ${m.badge}">${m.icon} ${esc(f)}</span>`;
+    }
+
+    function statusBadge(c) {
+      if (c.blood_moon) return `<span class="px-2 py-0.5 rounded font-semibold bg-red-950 text-red-300 border border-red-600/60">🩸 Blood Moon</span>`;
+      if (c.under_attack) return `<span class="px-2 py-0.5 rounded font-semibold bg-amber-950 text-amber-300 border border-amber-500/60">⚔️ Under Attack</span>`;
+      if (c.status === 'Bleeding') return `<span class="px-2 py-0.5 rounded font-semibold bg-orange-950 text-orange-300 border border-orange-700/50">📉 Bleeding</span>`;
+      if (c.status === 'Fortifying') return `<span class="px-2 py-0.5 rounded font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/40">🛡️ Fortifying</span>`;
+      if (c.status === 'Holding') return `<span class="px-2 py-0.5 rounded font-semibold bg-sky-950 text-sky-300 border border-sky-700/40">⚖️ Holding</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-slate-800/80 text-slate-400">Safe Interior</span>`;
+    }
+
+    function rateText(rate) {
+      const num = Number(rate || 0);
+      const sign = num > 0 ? '+' : '';
+      const cls = num < 0 ? 'text-rose-400 font-semibold' : num > 0 ? 'text-emerald-400 font-semibold' : 'text-slate-400';
+      return `<span class="${cls}">${sign}${num.toFixed(2)}%/h</span>`;
+    }
+
+    function strengthBar(pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct || 0)));
+      const barColor = clamped <= 20 ? 'bg-rose-500' : clamped <= 55 ? 'bg-amber-400' : 'bg-emerald-500';
+      return `
+        <div class="flex items-center gap-2 min-w-[96px]">
+          <div class="w-16 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div class="h-full ${barColor}" style="width:${clamped}%"></div>
+          </div>
+          <span class="font-mono text-[11px] text-slate-200">${clamped.toFixed(0)}%</span>
+        </div>`;
+    }
+
+    function getLeague() {
+      if (!rawPayload || !rawPayload.leagues) return null;
+      return rawPayload.leagues[activeLeagueId] || null;
+    }
+
+    function renderTopSection(lg) {
+      const s = lg.summary;
+      const cardsEl = document.getElementById('factionCards');
+      cardsEl.innerHTML = ['Ezomyte', 'Maraketh', 'Karui'].map(f => {
+        const fs = s.factions[f];
+        const m = FACTION_META[f];
+        const typePills = Object.entries(fs.castle_types || {})
+          .map(([t, cnt]) => `<span class="px-1.5 py-0.5 rounded bg-slate-950 border border-slate-800 text-[10px] text-slate-300">${esc(t)}: ${cnt}</span>`)
+          .join('');
+        return `
+          <div class="bg-slate-900/90 border ${m.border} rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="text-base font-bold ${m.text}">${m.icon} ${f}</div>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-950 border border-slate-800 text-amber-300 font-semibold">+${fs.iir_bonus_pct}% Faction IIR</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] uppercase text-slate-400">Castles</div>
+                <div class="text-xl font-bold text-white">${fs.castles}</div>
+                <div class="text-[11px] text-slate-400">${fs.castle_share_pct}%</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] uppercase text-slate-400">Commanders</div>
+                <div class="text-xl font-bold text-white">${fmtNum(fs.commanders)}</div>
+                <div class="text-[11px] text-slate-400">${fs.commander_share_pct}% share</div>
+              </div>
+              <div class="p-2 rounded-lg bg-slate-950/80 border border-slate-800/80">
+                <div class="text-[10px] uppercase text-slate-400">Avg Power</div>
+                <div class="text-xl font-bold text-white">${fs.avg_strength_pct}%</div>
+                <div class="text-[11px] ${fs.bleeding_castles > 0 ? 'text-rose-400' : 'text-slate-400'}">${fs.bleeding_castles} bleeding</div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-400">
+              <span>Border: <strong class="text-slate-200">${fs.border_castles}</strong> (${fmtNum(fs.border_commanders)} cmd)</span>
+              <span>Interior: <strong class="text-slate-200">${fs.interior_castles}</strong> (${fmtNum(fs.interior_commanders)} cmd)</span>
+            </div>
+            ${typePills ? `<div class="flex flex-wrap gap-1 pt-1 border-t border-slate-800/70">${typePills}</div>` : ''}
+          </div>`;
+      }).join('');
+
+      document.getElementById('globalKpis').innerHTML = [
+        { label: 'Total Castles', val: fmtNum(s.total_castles), cls: 'text-white' },
+        { label: 'Total Commanders', val: fmtNum(s.total_commanders), cls: 'text-amber-300' },
+        { label: 'Unique Castle Holders', val: fmtNum(s.unique_owners), cls: 'text-sky-300' },
+        { label: 'Active Blood Moons', val: fmtNum(s.total_blood_moons), cls: s.total_blood_moons > 0 ? 'text-red-400' : 'text-slate-400' },
+        { label: 'Under Active Siege', val: fmtNum(s.total_under_attack), cls: s.total_under_attack > 0 ? 'text-amber-400' : 'text-slate-400' },
+      ].map(k => `
+        <div class="bg-slate-900/70 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">${k.label}</div>
+          <div class="text-lg font-bold ${k.cls} mt-0.5">${k.val}</div>
+        </div>`).join('');
+    }
+
+    function renderCharts(lg) {
+      const f = lg.summary.factions;
+      const labels = ['Ezomyte', 'Maraketh', 'Karui'];
+      const colors = [FACTION_META.Ezomyte.color, FACTION_META.Maraketh.color, FACTION_META.Karui.color];
+
+      const doughnutOpts = {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '60%',
+        plugins: {
+          legend: { position: 'bottom', labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } },
+        },
+      };
+
+      if (charts.castle) charts.castle.destroy();
+      charts.castle = new Chart(document.getElementById('castleChart'), {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: labels.map(k => f[k].castles), backgroundColor: colors, borderColor: '#020617', borderWidth: 2 }] },
+        options: doughnutOpts,
+      });
+
+      if (charts.commander) charts.commander.destroy();
+      charts.commander = new Chart(document.getElementById('commanderChart'), {
+        type: 'doughnut',
+        data: { labels, datasets: [{ data: labels.map(k => f[k].commanders), backgroundColor: colors, borderColor: '#020617', borderWidth: 2 }] },
+        options: doughnutOpts,
+      });
+
+      renderTrendChart(lg);
+    }
+
+    function renderTrendChart(lg) {
+      const hist = lg.history || [];
+      const labels = hist.map(h => h.label);
+      const isCmd = trendMode === 'commanders';
+
+      if (charts.trend) charts.trend.destroy();
+      charts.trend = new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: ['Ezomyte', 'Maraketh', 'Karui'].map(f => ({
+            label: f,
+            data: hist.map(h => isCmd ? (h[`cmd_${f}`] ?? 0) : (h[f] ?? 0)),
+            borderColor: FACTION_META[f].color,
+            backgroundColor: FACTION_META[f].color + '22',
+            tension: 0.25,
+            pointRadius: hist.length > 24 ? 1.5 : 3,
+            borderWidth: 2,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 8, font: { size: 10 } }, grid: { color: '#1e293b55' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b88' } },
+          },
+        },
+      });
+    }
+
+    function setTrendMode(mode) {
+      trendMode = mode;
+      document.getElementById('trendModeCastles').className = mode === 'castles'
+        ? 'px-2 py-0.5 rounded bg-amber-600 text-white font-semibold'
+        : 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200';
+      document.getElementById('trendModeCmds').className = mode === 'commanders'
+        ? 'px-2 py-0.5 rounded bg-amber-600 text-white font-semibold'
+        : 'px-2 py-0.5 rounded text-slate-400 hover:text-slate-200';
+      const lg = getLeague();
+      if (lg) renderTrendChart(lg);
+    }
+
+    function renderFlashpoints(lg) {
+      const list = lg.summary.flashpoints || [];
+      const el = document.getElementById('flashpointsList');
+      if (!list.length) {
+        el.innerHTML = `<div class="text-slate-500 py-6 text-center">No Blood Moons, active sieges, or bleeding borders right now.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(c => `
+        <div onclick="openCastleModal(${c.index})" class="cursor-pointer p-3 rounded-lg bg-slate-950/90 hover:bg-slate-800/70 border border-slate-800 flex items-center justify-between gap-3 transition">
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="font-bold text-slate-100">#${c.index}</span>
+              ${factionBadge(c.faction)}
+              ${statusBadge(c)}
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">
+              Owner: <span class="text-slate-200">${esc(c.owner)}</span> • ${c.hostile_count} hostile border(s)
+            </div>
+          </div>
+          <div class="text-right shrink-0 space-y-0.5">
+            <div class="font-mono font-bold text-slate-100">${c.strength_pct}% str</div>
+            <div class="text-[11px]">${rateText(c.hourly_rate_pp)}</div>
+            <div class="text-[10px] text-slate-400">${fmtNum(c.commanders)} cmd</div>
+          </div>
+        </div>`).join('');
+    }
+
+    function setLeaderTab(tab) {
+      leaderTab = tab;
+      const styles = {
+        active: 'px-3 py-1 rounded-md bg-amber-600 text-white font-semibold',
+        idle: 'px-3 py-1 rounded-md text-slate-400 hover:text-slate-200',
+      };
+      document.getElementById('tabGarrisons').className = tab === 'garrisons' ? styles.active : styles.idle;
+      document.getElementById('tabAccounts').className = tab === 'accounts' ? styles.active : styles.idle;
+      document.getElementById('tabEfficiency').className = tab === 'efficiency' ? styles.active : styles.idle;
+      const lg = getLeague();
+      if (lg) renderLeaderPanel(lg);
+    }
+
+    function renderLeaderPanel(lg) {
+      const panel = document.getElementById('leaderPanel');
+      if (leaderTab === 'garrisons') {
+        const rows = lg.summary.top_garrisons || [];
+        panel.innerHTML = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 px-2">Castle</th>
+                <th class="py-2 px-2">Faction</th>
+                <th class="py-2 px-2">Owner</th>
+                <th class="py-2 px-2 text-right">Commanders</th>
+                <th class="py-2 px-2">Position</th>
+                <th class="py-2 px-2 text-right">Rate</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              ${rows.map(c => `
+                <tr onclick="openCastleModal(${c.index})" class="cursor-pointer hover:bg-slate-800/50">
+                  <td class="py-2 px-2 font-bold text-amber-300">#${c.index}</td>
+                  <td class="py-2 px-2">${factionBadge(c.faction)}</td>
+                  <td class="py-2 px-2 text-slate-200 truncate max-w-[140px]">${esc(c.owner)}</td>
+                  <td class="py-2 px-2 text-right font-mono font-bold text-white">${fmtNum(c.commanders)}</td>
+                  <td class="py-2 px-2 text-[11px]">${c.is_border ? `<span class="text-amber-300">Border (${c.hostile_count})</span>` : `<span class="text-slate-500">Safe Interior</span>`}</td>
+                  <td class="py-2 px-2 text-right">${rateText(c.hourly_rate_pp)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else if (leaderTab === 'accounts') {
+        const rows = lg.summary.top_accounts || [];
+        panel.innerHTML = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Account</th>
+                <th class="py-2 px-2">Faction</th>
+                <th class="py-2 px-2 text-right">Castles</th>
+                <th class="py-2 px-2 text-right">Stationed Cmds</th>
+                <th class="py-2 px-2">Castle Indexes</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              ${rows.map((a, i) => `
+                <tr class="hover:bg-slate-800/40">
+                  <td class="py-2 px-2 text-slate-500">${i + 1}</td>
+                  <td class="py-2 px-2 font-semibold text-slate-100">${esc(a.account)}</td>
+                  <td class="py-2 px-2">${factionBadge(a.faction)}</td>
+                  <td class="py-2 px-2 text-right font-bold text-amber-300">${a.castles_held}</td>
+                  <td class="py-2 px-2 text-right font-mono text-slate-200">${fmtNum(a.total_commanders)}</td>
+                  <td class="py-2 px-2 text-[11px] text-slate-400">${a.castle_indexes.map(id => `#${id}`).join(', ')}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      } else {
+        const f = lg.summary.factions;
+        panel.innerHTML = `
+          <div class="space-y-3 text-xs">
+            <p class="text-slate-400">
+              Castles without hostile neighbors do not suffer border attrition. Commanders stationed on <strong class="text-slate-200">contested borders</strong> actively defend against hourly drain, while commanders parked in <strong class="text-slate-200">safe interior castles</strong> are effectively idle unless a Blood Moon drops.
+            </p>
+            ${['Ezomyte', 'Maraketh', 'Karui'].map(name => {
+              const fs = f[name];
+              const m = FACTION_META[name];
+              const total = Math.max(1, fs.commanders);
+              const borderPct = Math.round((fs.border_commanders / total) * 100);
+              const interiorPct = 100 - borderPct;
+              return `
+                <div class="p-3 rounded-lg bg-slate-950 border border-slate-800 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold ${m.text}">${m.icon} ${name} — ${fmtNum(fs.commanders)} Total Commanders</span>
+                    <span class="text-[11px] text-slate-400">${borderPct}% Frontline / ${interiorPct}% Interior</span>
+                  </div>
+                  <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden flex">
+                    <div class="h-full bg-emerald-500" style="width:${borderPct}%" title="Border Commanders"></div>
+                    <div class="h-full bg-slate-600" style="width:${interiorPct}%" title="Interior Commanders"></div>
+                  </div>
+                  <div class="flex justify-between text-[11px] text-slate-400">
+                    <span>Frontline (${fs.border_castles} castles): <strong class="text-emerald-300">${fmtNum(fs.border_commanders)}</strong></span>
+                    <span>Safe Interior (${fs.interior_castles} castles): <strong class="text-slate-300">${fmtNum(fs.interior_commanders)}</strong></span>
+                  </div>
+                </div>`;
+            }).join('')}
+          </div>`;
+      }
+    }
+
+    function renderCastleTable() {
+      const lg = getLeague();
+      if (!lg) return;
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const fFilter = document.getElementById('factionFilter').value;
+      const sFilter = document.getElementById('statusFilter').value;
+      const sortBy = document.getElementById('sortSelect').value;
+
+      let rows = lg.castles.filter(c => {
+        if (fFilter !== 'ALL' && c.faction !== fFilter) return false;
+        if (sFilter === 'BLOOD_MOON' && !c.blood_moon) return false;
+        if (sFilter === 'UNDER_ATTACK' && !c.under_attack) return false;
+        if (sFilter === 'BLEEDING' && c.status !== 'Bleeding') return false;
+        if (sFilter === 'BORDER' && !c.is_border) return false;
+        if (sFilter === 'INTERIOR' && c.is_border) return false;
+        if (q) {
+          const hay = `#${c.index} ${c.name} ${c.owner} ${c.block} ${c.castle_type} ${c.faction}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      rows.sort((a, b) => {
+        if (sortBy === 'cmd_desc') return b.commanders - a.commanders || a.index - b.index;
+        if (sortBy === 'str_asc') return a.strength_pct - b.strength_pct || a.index - b.index;
+        if (sortBy === 'str_desc') return b.strength_pct - a.strength_pct || a.index - b.index;
+        if (sortBy === 'rate_asc') return a.hourly_rate_pp - b.hourly_rate_pp || a.strength_pct - b.strength_pct;
+        if (sortBy === 'cap_desc') return (b.captured_at || '').localeCompare(a.captured_at || '');
+        return a.index - b.index;
+      });
+
+      const tbody = document.getElementById('castleTableBody');
+      tbody.innerHTML = rows.map(c => `
+        <tr onclick="openCastleModal(${c.index})" class="cursor-pointer hover:bg-slate-800/50 transition">
+          <td class="py-2.5 px-3 font-bold text-amber-300">#${c.index}</td>
+          <td class="py-2.5 px-3">${factionBadge(c.faction)}</td>
+          <td class="py-2.5 px-3 font-medium text-slate-100">${esc(c.owner)}</td>
+          <td class="py-2.5 px-3 text-slate-300">
+            <div>${esc(c.castle_type)}</div>
+            ${c.block ? `<div class="text-[10px] text-slate-500">Block: ${esc(c.block)}</div>` : ''}
+          </td>
+          <td class="py-2.5 px-3">${strengthBar(c.strength_pct)}</td>
+          <td class="py-2.5 px-3 text-right font-mono font-semibold text-white">${fmtNum(c.commanders)}</td>
+          <td class="py-2.5 px-3 text-right">${rateText(c.hourly_rate_pp)}</td>
+          <td class="py-2.5 px-3">${statusBadge(c)}</td>
+          <td class="py-2.5 px-3 text-slate-400" title="${esc(c.captured_at)}">${fmtRelative(c.captured_at)}</td>
+        </tr>`).join('');
+
+      document.getElementById('tableFooter').innerHTML = `
+        <span>Showing ${rows.length} of ${lg.castles.length} castles</span>
+        <span>League: ${esc(lg.id)}</span>`;
+    }
+
+    function openCastleModal(index) {
+      const lg = getLeague();
+      if (!lg) return;
+      const byIdx = Object.fromEntries(lg.castles.map(c => [c.index, c]));
+      const c = byIdx[index];
+      if (!c) return;
+
+      document.getElementById('modalTitle').textContent = `Castle #${c.index} — ${c.castle_type}`;
+      document.getElementById('modalSubtitle').textContent = `Owner: ${c.owner} • Captured: ${c.captured_at || 'Unknown'} (${fmtRelative(c.captured_at)})`;
+
+      const neighborsHtml = (c.adjacent || []).map(nid => {
+        const nb = byIdx[nid];
+        if (!nb) return `<div class="p-2 rounded bg-slate-950 border border-slate-800 text-slate-500">Castle #${nid}</div>`;
+        const isHostile = nb.faction !== c.faction && nb.faction !== 'Unclaimed';
+        return `
+          <div onclick="openCastleModal(${nb.index})" class="cursor-pointer p-2.5 rounded-lg bg-slate-950 hover:bg-slate-800 border ${isHostile ? 'border-rose-500/40' : 'border-slate-800'} flex items-center justify-between gap-2">
+            <div>
+              <div class="font-bold text-slate-100">#${nb.index} ${isHostile ? '<span class="text-rose-400 text-[10px]">(HOSTILE)</span>' : '<span class="text-emerald-400 text-[10px]">(ALLY)</span>'}</div>
+              <div class="text-[11px] text-slate-400">${esc(nb.owner)}</div>
+            </div>
+            <div class="text-right">
+              <div>${factionBadge(nb.faction)}</div>
+              <div class="text-[11px] text-slate-300 mt-1">${nb.strength_pct}% str • ${fmtNum(nb.commanders)} cmd</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('modalBody').innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">
+          ${factionBadge(c.faction)}
+          ${statusBadge(c)}
+          ${c.block ? `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Atlas Block: ${esc(c.block)}</span>` : ''}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Relative Strength</div>
+            <div class="text-base font-bold text-white mt-0.5">${c.strength_pct}%</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Stationed Cmds</div>
+            <div class="text-base font-bold text-amber-300 mt-0.5">${fmtNum(c.commanders)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Enemy Border Cmds</div>
+            <div class="text-base font-bold text-rose-300 mt-0.5">${fmtNum(c.enemy_neighbor_commanders)}</div>
+          </div>
+          <div class="p-2.5 rounded-lg bg-slate-950 border border-slate-800">
+            <div class="text-[10px] uppercase text-slate-400">Hourly Attrition</div>
+            <div class="text-base mt-0.5">${rateText(c.hourly_rate_pp)}</div>
+          </div>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800 text-[11px] text-slate-400">
+          <strong class="text-slate-200">Hourly Math:</strong> +0.50 base − (${c.hostile_count} hostile neighbors × 1.00) + (${fmtNum(c.net_extra_commanders)} net extra commanders × 0.05) = ${rateText(c.hourly_rate_pp)}
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2">Adjacent Castles (${(c.adjacent || []).length})</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${neighborsHtml || '<div class="text-slate-500">No adjacent castle links reported.</div>'}</div>
+        </div>`;
+
+      document.getElementById('castleModal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('castleModal').classList.add('hidden');
+    }
+
+    function renderAll() {
+      const lg = getLeague();
+      if (!lg) return;
+      renderTopSection(lg);
+      renderCharts(lg);
+      renderFlashpoints(lg);
+      renderLeaderPanel(lg);
+      renderCastleTable();
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('./castles_data.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        rawPayload = await res.json();
+
+        const leagues = Object.values(rawPayload.leagues || {});
+        if (!leagues.length) {
+          throw new Error('No leagues populated yet. Trigger the "PoE 2 Live Castle API Sync (Hourly)" GitHub Action first.');
+        }
+
+        const sel = document.getElementById('leagueSelect');
+        sel.innerHTML = leagues.map(l => `<option value="${esc(l.id)}">${esc(l.label)} (${esc(l.id)})</option>`).join('');
+        activeLeagueId = rawPayload.meta?.default_league || leagues[0].id;
+        sel.value = activeLeagueId;
+
+        const updated = rawPayload.meta?.last_updated_utc;
+        document.getElementById('updatedBadge').textContent = updated
+          ? `Last Synced: ${new Date(updated).toLocaleString()} (Hourly)`
+          : 'Synced hourly via GitHub Actions';
+
+        sel.addEventListener('change', () => {
+          activeLeagueId = sel.value;
+          renderAll();
+        });
+        ['searchInput', 'factionFilter', 'statusFilter', 'sortSelect'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderCastleTable);
+          document.getElementById(id).addEventListener('change', renderCastleTable);
+        });
+        document.getElementById('castleModal').addEventListener('click', e => {
+          if (e.target.id === 'castleModal') closeModal();
+        });
+
+        renderAll();
+      } catch (err) {
+        const box = document.getElementById('statusNotice');
+        box.textContent = `Could not load live castle data (${err.message}). Commit fetch_castles.py + .github/workflows/castles.yml and run the workflow once to generate castles_data.json.`;
+        box.classList.remove('hidden');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
