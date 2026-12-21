@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 1.0 — Castle War History &amp; Flip Log</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Header & Navigation -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h1 class="text-2xl font-bold tracking-tight text-amber-400">📜 Castle War History &amp; Flip Log</h1>
+          <a href="./castles.html" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+            ← Live Castle Telemetry
+          </a>
+          <a href="./index.html" class="text-xs px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+            Creator Pulse
+          </a>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">
+          Self-recorded league archive built from hourly GGG API diffs • Territory Timeline, Faction Flips, Betrayals &amp; Siege Lock Timers
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <select id="leagueSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-amber-500">
+          <option value="">Loading archive...</option>
+        </select>
+        <div id="trackingSinceBadge" class="px-3 py-1.5 rounded-lg text-xs bg-slate-900 border border-slate-800 text-slate-400">
+          Archive loading...
+        </div>
+      </div>
+    </header>
+
+    <!-- Notice Banner -->
+    <div id="statusNotice" class="hidden rounded-xl px-4 py-3 text-xs border border-amber-500/40 bg-amber-950/30 text-amber-200"></div>
+
+    <!-- KPI Strip -->
+    <section id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-5 gap-3"></section>
+
+    <!-- Full-League Territory & Commanders Chart -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-100">📈 Historical Territory &amp; Garrison Timeline</h2>
+          <p class="text-[11px] text-slate-400">Every scheduled snapshot recorded since archiving started.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5">
+            <button id="metricCastles" onclick="setMetric('castles')" class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold">Castles</button>
+            <button id="metricCmds" onclick="setMetric('commanders')" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200">Commanders</button>
+          </div>
+
+          <div class="inline-flex rounded-lg bg-slate-950 border border-slate-800 p-0.5">
+            <button id="range24" onclick="setRange(24)" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200">24h</button>
+            <button id="range168" onclick="setRange(168)" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200">7d</button>
+            <button id="range720" onclick="setRange(720)" class="px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200">30d</button>
+            <button id="range0" onclick="setRange(0)" class="px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold">All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative h-72">
+        <canvas id="historyChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Active Siege / Blood Moon Duration Watch (Spotting Stuck Flags) -->
+    <section id="activeFlagsSection" class="hidden bg-slate-900/90 border border-amber-500/40 rounded-xl p-4 space-y-2.5">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-amber-400">⏱️ Active Flags &amp; Potential Stuck Siege Locks</h2>
+        <span class="text-[11px] text-slate-400">Flags active &gt; 2 hours may indicate a stuck server lock</span>
+      </div>
+      <div id="activeFlagsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
+    </section>
+
+    <!-- Leaderboards Row: Most Contested Castles + Top Conquerors -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-100">⚔️ Most Contested Castles</h2>
+          <span class="text-[11px] text-slate-400">Click a castle to filter War Log</span>
+        </div>
+        <div id="contestedTable" class="max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+
+      <div class="lg:col-span-6 bg-slate-900/90 border border-slate-800 rounded-xl p-5 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-bold text-slate-100">🏆 Top Recorded Conquerors</h2>
+          <span class="text-[11px] text-slate-400">Captures detected since archive start</span>
+        </div>
+        <div id="conquerorTable" class="max-h-80 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- Filterable War Event Feed -->
+    <section class="bg-slate-900/90 border border-slate-800 rounded-xl p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-slate-100">🗂️ Chronological War Log</h2>
+          <p class="text-xs text-slate-400">Every faction flip, owner change, betrayal, Blood Moon, and siege flag transition captured by your hourly sync.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="eventSearch" type="text" placeholder="Filter #castle or account..." class="bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs w-48 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-amber-500" />
+          <select id="typeFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="ALL">All Events</option>
+            <option value="faction_flip">🏰 Faction Flips</option>
+            <option value="betrayal">🗡️ Betrayals (Same-Owner Swap)</option>
+            <option value="owner_change">👤 Owner Changes</option>
+            <option value="blood_moon">🩸 Blood Moon Events</option>
+            <option value="attack">⚔️ Under Attack Events</option>
+          </select>
+          <select id="factionFilter" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200">
+            <option value="ALL">All Factions</option>
+            <option value="Ezomyte">🛡️ Ezomyte</option>
+            <option value="Maraketh">🔥 Maraketh</option>
+            <option value="Karui">🌊 Karui</option>
+          </select>
+          <button onclick="clearEventFilters()" class="px-2.5 py-1.5 rounded-lg text-xs bg-slate-800 hover:bg-slate-700 text-slate-300">Reset</button>
+        </div>
+      </div>
+
+      <div id="eventList" class="space-y-2 max-h-[560px] overflow-y-auto pr-1 text-xs"></div>
+      <div id="eventFooter" class="text-[11px] text-slate-500 flex items-center justify-between pt-1"></div>
+    </section>
+
+    <footer class="text-center text-[11px] text-slate-500 pb-6">
+      PoE 2 1.0 Faction War Pulse • GGG's official API exposes live state only; this archive grows automatically on every scheduled GitHub Actions run.
+    </footer>
+  </div>
+
+  <script>
+    const FACTION_META = {
+      Ezomyte:   { color: '#38bdf8', icon: '🛡️', badge: 'bg-sky-950 text-sky-300 border-sky-700/50' },
+      Maraketh:  { color: '#f43f5e', icon: '🔥', badge: 'bg-rose-950 text-rose-300 border-rose-700/50' },
+      Karui:     { color: '#10b981', icon: '🌊', badge: 'bg-emerald-950 text-emerald-300 border-emerald-700/50' },
+      Unclaimed: { color: '#64748b', icon: '⚪', badge: 'bg-slate-800 text-slate-400 border-slate-700' },
+    };
+
+    let archivePayload = null;
+    let activeLeagueId = null;
+    let chartMetric = 'castles';
+    let rangeHours = 0; // 0 = All
+    let historyChart = null;
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function fmtDuration(mins) {
+      if (mins === null || mins === undefined) return '';
+      const m = Number(mins);
+      if (m < 60) return `${m}m`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return rem ? `${h}h ${rem}m` : `${h}h`;
+    }
+
+    function fmtLocalTime(iso) {
+      if (!iso) return '—';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return esc(iso);
+      return dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtElapsedSince(iso) {
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return '';
+      const mins = Math.max(0, Math.round((Date.now() - dt.getTime()) / 60000));
+      return fmtDuration(mins);
+    }
+
+    function factionBadge(f) {
+      const m = FACTION_META[f] || FACTION_META.Unclaimed;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold border ${m.badge}">${m.icon} ${esc(f)}</span>`;
+    }
+
+    function eventBadge(type) {
+      const map = {
+        faction_flip:     ['🏰 Faction Flip', 'bg-amber-950 text-amber-300 border-amber-600/50'],
+        betrayal:         ['🗡️ Betrayal', 'bg-purple-950 text-purple-300 border-purple-600/50'],
+        owner_change:     ['👤 Owner Change', 'bg-sky-950 text-sky-300 border-sky-700/50'],
+        blood_moon_start: ['🩸 Blood Moon ON', 'bg-red-950 text-red-300 border-red-600/60'],
+        blood_moon_end:   ['🌑 Blood Moon OFF', 'bg-slate-800 text-slate-300 border-slate-700'],
+        attack_start:     ['⚔️ Siege Started', 'bg-orange-950 text-orange-300 border-orange-600/50'],
+        attack_end:       ['🛡️ Siege Cleared', 'bg-emerald-950 text-emerald-300 border-emerald-700/50'],
+      };
+      const [label, cls] = map[type] || [esc(type), 'bg-slate-800 text-slate-300 border-slate-700'];
+      return `<span class="px-2 py-0.5 rounded font-semibold border ${cls}">${label}</span>`;
+    }
+
+    function getLeague() {
+      if (!archivePayload || !archivePayload.leagues) return null;
+      return archivePayload.leagues[activeLeagueId] || null;
+    }
+
+    function renderKpis(lg) {
+      const events = lg.events || [];
+      const flips = events.filter(e => e.type === 'faction_flip' || e.type === 'betrayal').length;
+      const bms = events.filter(e => e.type === 'blood_moon_start').length;
+      const sieges = events.filter(e => e.type === 'attack_start').length;
+      const activeCount = Object.keys(lg.active_flags || {}).length;
+
+      document.getElementById('trackingSinceBadge').textContent =
+        `Tracking since ${fmtLocalTime(lg.tracking_since_utc)} • ${fmtNum(lg.snapshots_recorded)} snapshots`;
+
+      document.getElementById('kpiStrip').innerHTML = [
+        { label: 'Hourly Snapshots', val: fmtNum((lg.timeline || []).length), cls: 'text-white' },
+        { label: 'Recorded Events', val: fmtNum(events.length), cls: 'text-amber-300' },
+        { label: 'Faction Flips', val: fmtNum(flips), cls: 'text-sky-300' },
+        { label: 'Blood Moons Logged', val: fmtNum(bms), cls: bms > 0 ? 'text-red-400' : 'text-slate-400' },
+        { label: 'Active Flag Timers', val: fmtNum(activeCount), cls: activeCount > 0 ? 'text-orange-300' : 'text-slate-400' },
+      ].map(k => `
+        <div class="bg-slate-900/75 border border-slate-800 rounded-xl px-3.5 py-2.5">
+          <div class="text-[10px] uppercase tracking-wider text-slate-400">${k.label}</div>
+          <div class="text-lg font-bold ${k.cls} mt-0.5">${k.val}</div>
+        </div>`).join('');
+    }
+
+    function renderChart(lg) {
+      let pts = lg.timeline || [];
+      if (rangeHours > 0 && pts.length) {
+        const cutoff = Date.now() - rangeHours * 3600 * 1000;
+        const filtered = pts.filter(p => new Date(p.ts).getTime() >= cutoff);
+        if (filtered.length) pts = filtered;
+      }
+
+      const labels = pts.map(p => p.label || fmtLocalTime(p.ts));
+      const isCmd = chartMetric === 'commanders';
+
+      if (historyChart) historyChart.destroy();
+      historyChart = new Chart(document.getElementById('historyChart'), {
+        type: 'line',
+        data: {
+          labels,
+          datasets: ['Ezomyte', 'Maraketh', 'Karui'].map(f => ({
+            label: f,
+            data: pts.map(p => isCmd ? (p[`cmd_${f}`] ?? 0) : (p[f] ?? 0)),
+            borderColor: FACTION_META[f].color,
+            backgroundColor: FACTION_META[f].color + '20',
+            tension: 0.25,
+            pointRadius: pts.length > 48 ? 1 : 3,
+            borderWidth: 2,
+          })),
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', boxWidth: 12, font: { size: 11 } } },
+          },
+          scales: {
+            x: { ticks: { color: '#64748b', maxTicksLimit: 10, font: { size: 10 } }, grid: { color: '#1e293b55' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: '#1e293b88' } },
+          },
+        },
+      });
+    }
+
+    function setMetric(m) {
+      chartMetric = m;
+      document.getElementById('metricCastles').className = m === 'castles'
+        ? 'px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold'
+        : 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200';
+      document.getElementById('metricCmds').className = m === 'commanders'
+        ? 'px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold'
+        : 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200';
+      const lg = getLeague();
+      if (lg) renderChart(lg);
+    }
+
+    function setRange(hrs) {
+      rangeHours = hrs;
+      for (const v of [24, 168, 720, 0]) {
+        document.getElementById(`range${v}`).className = v === hrs
+          ? 'px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold'
+          : 'px-2.5 py-1 rounded-md text-slate-400 hover:text-slate-200';
+      }
+      const lg = getLeague();
+      if (lg) renderChart(lg);
+    }
+
+    function renderActiveFlags(lg) {
+      const sec = document.getElementById('activeFlagsSection');
+      const grid = document.getElementById('activeFlagsGrid');
+      const entries = Object.entries(lg.active_flags || {});
+      if (!entries.length) {
+        sec.classList.add('hidden');
+        return;
+      }
+      sec.classList.remove('hidden');
+      const stats = lg.castle_stats || {};
+
+      grid.innerHTML = entries.map(([idx, af]) => {
+        const cs = stats[idx] || {};
+        const tags = [];
+        if (af.blood_moon_since) {
+          tags.push(`<div class="text-red-300">🩸 Blood Moon active for <strong>${fmtElapsedSince(af.blood_moon_since)}</strong> (since ${fmtLocalTime(af.blood_moon_since)})</div>`);
+        }
+        if (af.under_attack_since) {
+          const mins = Math.round((Date.now() - new Date(af.under_attack_since).getTime()) / 60000);
+          const stuckWarn = mins >= 120 ? ' <span class="px-1.5 py-0.5 rounded bg-red-900 text-red-200 text-[10px] font-bold">POSSIBLE STUCK LOCK</span>' : '';
+          tags.push(`<div class="text-amber-300">⚔️ Under Attack for <strong>${fmtDuration(mins)}</strong>${stuckWarn}</div>`);
+        }
+        return `
+          <div onclick="filterByCastle(${idx})" class="cursor-pointer p-3 rounded-lg bg-slate-950 hover:bg-slate-800/70 border border-slate-800 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-100">Castle #${esc(idx)}</span>
+              ${factionBadge(cs.current_faction || 'Unclaimed')}
+            </div>
+            <div class="text-[11px] text-slate-400">Owner: <span class="text-slate-200">${esc(cs.current_owner || 'Unknown')}</span></div>
+            <div class="space-y-0.5 text-[11px]">${tags.join('')}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderLeaderboards(lg) {
+      const contested = Object.values(lg.castle_stats || {})
+        .filter(c => (c.flips + c.owner_changes + c.blood_moons + c.sieges) > 0)
+        .sort((a, b) => (b.flips - a.flips) || (b.owner_changes - a.owner_changes) || (b.sieges - a.sieges))
+        .slice(0, 20);
+
+      const cEl = document.getElementById('contestedTable');
+      if (!contested.length) {
+        cEl.innerHTML = `<div class="text-xs text-slate-500 py-8 text-center">No castle flips recorded yet — stats populate automatically after the next hourly diff detects changes.</div>`;
+      } else {
+        cEl.innerHTML = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 px-2">Castle</th>
+                <th class="py-2 px-2">Current Side</th>
+                <th class="py-2 px-2 text-right">Flips</th>
+                <th class="py-2 px-2 text-right">Owner Chg</th>
+                <th class="py-2 px-2 text-right">Blood Moons</th>
+                <th class="py-2 px-2 text-right">Sieges</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              ${contested.map(c => `
+                <tr onclick="filterByCastle(${c.index})" class="cursor-pointer hover:bg-slate-800/50">
+                  <td class="py-2 px-2 font-bold text-amber-300">#${c.index}</td>
+                  <td class="py-2 px-2">${factionBadge(c.current_faction)}</td>
+                  <td class="py-2 px-2 text-right font-bold text-white">${c.flips}</td>
+                  <td class="py-2 px-2 text-right text-slate-300">${c.owner_changes}</td>
+                  <td class="py-2 px-2 text-right ${c.blood_moons ? 'text-red-400 font-semibold' : 'text-slate-500'}">${c.blood_moons}</td>
+                  <td class="py-2 px-2 text-right text-slate-300">${c.sieges}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+
+      const conquerors = Object.values(lg.conqueror_stats || {})
+        .sort((a, b) => (b.captures - a.captures) || (b.faction_flips - a.faction_flips))
+        .slice(0, 20);
+
+      const qEl = document.getElementById('conquerorTable');
+      if (!conquerors.length) {
+        qEl.innerHTML = `<div class="text-xs text-slate-500 py-8 text-center">No captures logged yet — leaderboard fills automatically as castles change hands.</div>`;
+      } else {
+        qEl.innerHTML = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[10px]">
+                <th class="py-2 px-2">#</th>
+                <th class="py-2 px-2">Account</th>
+                <th class="py-2 px-2">Faction</th>
+                <th class="py-2 px-2 text-right">Captures</th>
+                <th class="py-2 px-2 text-right">Flips</th>
+                <th class="py-2 px-2">Castles Taken</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-800/60">
+              ${conquerors.map((a, i) => `
+                <tr onclick="filterByAccount('${esc(a.account).replace(/'/g, "\\'")}')" class="cursor-pointer hover:bg-slate-800/50">
+                  <td class="py-2 px-2 text-slate-500">${i + 1}</td>
+                  <td class="py-2 px-2 font-semibold text-slate-100">${esc(a.account)}</td>
+                  <td class="py-2 px-2">${factionBadge(a.last_faction)}</td>
+                  <td class="py-2 px-2 text-right font-bold text-amber-300">${a.captures}</td>
+                  <td class="py-2 px-2 text-right text-slate-300">${a.faction_flips}</td>
+                  <td class="py-2 px-2 text-[11px] text-slate-400">${(a.castles_taken || []).map(id => `#${id}`).join(', ')}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`;
+      }
+    }
+
+    function renderEvents() {
+      const lg = getLeague();
+      if (!lg) return;
+
+      const q = document.getElementById('eventSearch').value.trim().toLowerCase();
+      const tFilter = document.getElementById('typeFilter').value;
+      const fFilter = document.getElementById('factionFilter').value;
+
+      const allEvents = lg.events || [];
+      const rows = allEvents.filter(e => {
+        if (tFilter === 'blood_moon' && !e.type.startsWith('blood_moon')) return false;
+        else if (tFilter === 'attack' && !e.type.startsWith('attack')) return false;
+        else if (tFilter !== 'ALL' && tFilter !== 'blood_moon' && tFilter !== 'attack' && e.type !== tFilter) return false;
+
+        if (fFilter !== 'ALL' && e.from_faction !== fFilter && e.to_faction !== fFilter) return false;
+
+        if (q) {
+          const hay = `#${e.castle_index} ${e.from_owner} ${e.to_owner} ${e.from_faction} ${e.to_faction} ${e.type}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const listEl = document.getElementById('eventList');
+      if (!rows.length) {
+        listEl.innerHTML = `<div class="text-slate-500 py-8 text-center">No matching events yet. Every hourly sync diffs GGG's API and logs new flips, betrayals, Blood Moons, and sieges here.</div>`;
+      } else {
+        listEl.innerHTML = rows.slice(0, 200).map(e => {
+          let detail = '';
+          if (e.type === 'faction_flip' || e.type === 'betrayal') {
+            detail = `${factionBadge(e.from_faction)} <span class="text-slate-500 mx-1">→</span> ${factionBadge(e.to_faction)} • <span class="text-slate-400">${esc(e.from_owner)}</span> → <strong class="text-slate-100">${esc(e.to_owner)}</strong>`;
+          } else if (e.type === 'owner_change') {
+            detail = `${factionBadge(e.to_faction)} • <span class="text-slate-400">${esc(e.from_owner)}</span> → <strong class="text-slate-100">${esc(e.to_owner)}</strong>`;
+          } else {
+            const durText = e.duration_mins !== null && e.duration_mins !== undefined
+              ? ` • Active for <strong class="text-amber-300">${fmtDuration(e.duration_mins)}</strong>`
+              : '';
+            detail = `${factionBadge(e.to_faction)} • Owner: <span class="text-slate-200">${esc(e.to_owner)}</span>${durText}`;
+          }
+
+          return `
+            <div class="p-3 rounded-lg bg-slate-950/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-amber-300">Castle #${e.castle_index}</span>
+                  ${eventBadge(e.type)}
+                  <span class="text-[11px] text-slate-500">${esc(e.castle_type)}</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-[11px]">${detail}</div>
+              </div>
+              <div class="text-right shrink-0 space-y-0.5 text-[11px]">
+                <div class="text-slate-200 font-medium">${fmtLocalTime(e.ts)}</div>
+                <div class="text-slate-400">${e.strength_pct}% str • ${fmtNum(e.commanders)} cmd</div>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('eventFooter').innerHTML = `
+        <span>Showing ${Math.min(rows.length, 200)} of ${rows.length} matching events (${allEvents.length} total stored)</span>
+        <span>League: ${esc(lg.id)}</span>`;
+    }
+
+    function filterByCastle(idx) {
+      document.getElementById('eventSearch').value = `#${idx}`;
+      renderEvents();
+      document.getElementById('eventSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function filterByAccount(acct) {
+      document.getElementById('eventSearch').value = acct;
+      renderEvents();
+      document.getElementById('eventSearch').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function clearEventFilters() {
+      document.getElementById('eventSearch').value = '';
+      document.getElementById('typeFilter').value = 'ALL';
+      document.getElementById('factionFilter').value = 'ALL';
+      renderEvents();
+    }
+
+    function renderAll() {
+      const lg = getLeague();
+      if (!lg) return;
+      renderKpis(lg);
+      renderChart(lg);
+      renderActiveFlags(lg);
+      renderLeaderboards(lg);
+      renderEvents();
+    }
+
+    async function init() {
+      try {
+        const res = await fetch('./castles_history.json');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        archivePayload = await res.json();
+
+        const leagues = Object.values(archivePayload.leagues || {});
+        if (!leagues.length) {
+          throw new Error('Archive has no leagues yet. Run the Castle API Sync workflow once to create castles_history.json.');
+        }
+
+        const sel = document.getElementById('leagueSelect');
+        sel.innerHTML = leagues.map(l => `<option value="${esc(l.id)}">${esc(l.label)} (${esc(l.id)})</option>`).join('');
+        activeLeagueId = archivePayload.meta?.default_league || leagues[0].id;
+        sel.value = activeLeagueId;
+
+        sel.addEventListener('change', () => {
+          activeLeagueId = sel.value;
+          renderAll();
+        });
+        ['eventSearch', 'typeFilter', 'factionFilter'].forEach(id => {
+          document.getElementById(id).addEventListener('input', renderEvents);
+          document.getElementById(id).addEventListener('change', renderEvents);
+        });
+
+        renderAll();
+      } catch (err) {
+        const box = document.getElementById('statusNotice');
+        box.textContent = `Could not load castle history archive (${err.message}). Update fetch_castles.py + .github/workflows/castles.yml and run the workflow once to generate castles_history.json.`;
+        box.classList.remove('hidden');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
