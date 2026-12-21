@@ -2,7 +2,6 @@ name: PoE 2 Live Castle API Sync (Hourly)
 
 on:
   schedule:
-    # Runs every hour at :05 past the hour (right after GGG's hourly power tick)
     - cron: "5 * * * *"
   workflow_dispatch:
 
@@ -28,10 +27,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git diff --quiet castles_data.json 2>/dev/null; then
+          git add castles_data.json
+          if git diff --cached --quiet; then
             echo "No changes to castles_data.json."
           else
-            git add castles_data.json
             git commit -m "chore: hourly GGG castle API sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
             git push
           fi
