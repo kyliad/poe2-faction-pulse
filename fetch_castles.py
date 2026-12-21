@@ -3,12 +3,14 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections import Counter, defaultdict
+from collections import Counter
 from pathlib import Path
 from typing import Any
 
-DATA_FILE = Path(__file__).resolve().parent / "castles_data.json"
-USER_AGENT = "PoE2-Faction-War-Pulse/3.0 (github-pages-castle-tracker)"
+BASE_DIR = Path(__file__).resolve().parent
+DATA_FILE = BASE_DIR / "castles_data.json"
+HISTORY_FILE = BASE_DIR / "castles_history.json"
+USER_AGENT = "PoE2-Faction-War-Pulse/3.1 (github-pages-castle-history)"
 
 LEAGUES = [
     {"id": "Conquerors of Wraeclast", "label": "Softcore Trade"},
@@ -18,7 +20,9 @@ LEAGUES = [
 ]
 
 FACTIONS = ("Ezomyte", "Maraketh", "Karui")
-MAX_HISTORY_POINTS = 168  # 7 days of hourly snapshots
+MAX_LIVE_HISTORY_POINTS = 168     # 7 days inside castles_data.json
+MAX_ARCHIVE_TIMELINE = 2500       # ~104 days hourly inside castles_history.json
+MAX_ARCHIVE_EVENTS = 2500         # Latest 2,500 war events per league
 
 
 def http_get_json(url: str, timeout: int = 15) -> tuple[int, Any]:
@@ -39,8 +43,34 @@ def http_get_json(url: str, timeout: int = 15) -> tuple[int, Any]:
         return 0, None
 
 
+def load_json_file(path: Path, default: dict) -> dict:
+    if path.exists():
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            pass
+    return default
+
+
+def parse_iso(iso_str: str) -> datetime.datetime | None:
+    if not iso_str:
+        return None
+    try:
+        return datetime.datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+def mins_between(start_iso: str, end_dt: datetime.datetime) -> int | None:
+    start_dt = parse_iso(start_iso)
+    if not start_dt:
+        return None
+    diff = int(round((end_dt - start_dt).total_seconds() / 60.0))
+    return max(0, diff)
+
+
 def pick(obj: dict, *keys: str, default: Any = None) -> Any:
-    """Case-insensitive / alias-tolerant field lookup."""
     if not isinstance(obj, dict):
         return default
     lower_map = {k.lower(): v for k, v in obj.items()}
@@ -152,7 +182,6 @@ def extract_raw_castle_list(payload: Any) -> list[dict]:
         for key in ("castles", "data", "entries", "nodes", "strongholds"):
             if isinstance(payload.get(key), list):
                 return [x for x in payload[key] if isinstance(x, dict)]
-        # Handle dict keyed by castle index {"0": {...}, "1": {...}}
         dict_vals = []
         for k, v in payload.items():
             if isinstance(v, dict):
@@ -267,14 +296,12 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
             }
         )
 
-    # Normalize relative strength to 0-100 scale whether GGG sends 0..1 or 0..100
     max_s = max(raw_strengths) if raw_strengths else 0.0
     is_ratio = 0.0 < max_s <= 1.0
     for c in parsed:
         val = c.pop("strength_raw")
         c["strength_pct"] = round(val * 100.0, 1) if is_ratio else round(val, 1)
 
-    # Enrich every castle with border / hostile-neighbor attrition math
     by_idx = {c["index"]: c for c in parsed}
     for c in parsed:
         hostile_neighbors = []
@@ -355,7 +382,6 @@ def summarize_league(castles: list[dict]) -> dict:
             "castle_types": dict(sorted(types_counter.items())),
         }
 
-    # Account / owner leaderboard
     account_agg: dict[str, dict] = {}
     for c in castles:
         owner = c["owner"]
@@ -391,14 +417,12 @@ def summarize_league(castles: list[dict]) -> dict:
         reverse=True,
     )
 
-    # Top garrisoned castles by stationed commanders
     top_garrisons = sorted(
         castles,
         key=lambda c: (c["commanders"], c["hostile_count"]),
         reverse=True,
     )[:20]
 
-    # Active flashpoints (Blood Moons, Under Attack, fastest bleeding border castles)
     flashpoints = sorted(
         [c for c in castles if c["blood_moon"] or c["under_attack"] or c["status"] == "Bleeding"],
         key=lambda c: (
@@ -451,24 +475,266 @@ def summarize_league(castles: list[dict]) -> dict:
     }
 
 
-def load_existing() -> dict:
-    if DATA_FILE.exists():
-        try:
-            with open(DATA_FILE, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return {"leagues": {}}
+def update_league_history(
+    hist_league: dict,
+    league_id: str,
+    league_label: str,
+    prev_castles: list[dict],
+    curr_castles: list[dict],
+    timeline_point: dict,
+    seed_timeline: list[dict],
+    now_dt: datetime.datetime,
+    now_iso: str,
+) -> tuple[dict, int]:
+    """Diff previous vs current castle state and append events/stats to league history."""
+    if not hist_league:
+        hist_league = {
+            "id": league_id,
+            "label": league_label,
+            "tracking_since_utc": seed_timeline[0]["ts"] if seed_timeline else now_iso,
+            "last_updated_utc": now_iso,
+            "snapshots_recorded": len(seed_timeline),
+            "timeline": list(seed_timeline),
+            "events": [],
+            "castle_stats": {},
+            "conqueror_stats": {},
+            "active_flags": {},
+        }
+
+    # Append or update timeline point (dedupe within same 10-minute bucket)
+    timeline = list(hist_league.get("timeline", []))
+    bucket = now_iso[:15]  # YYYY-MM-DDTHH:M (10-min precision)
+    if timeline and timeline[-1].get("ts", "")[:15] == bucket:
+        timeline[-1] = timeline_point
+    else:
+        timeline.append(timeline_point)
+        hist_league["snapshots_recorded"] = int(hist_league.get("snapshots_recorded", 0)) + 1
+    hist_league["timeline"] = timeline[-MAX_ARCHIVE_TIMELINE:]
+
+    castle_stats: dict[str, dict] = hist_league.setdefault("castle_stats", {})
+    conqueror_stats: dict[str, dict] = hist_league.setdefault("conqueror_stats", {})
+    active_flags: dict[str, dict] = hist_league.setdefault("active_flags", {})
+    events: list[dict] = list(hist_league.get("events", []))
+
+    prev_map = {c["index"]: c for c in prev_castles}
+    new_events: list[dict] = []
+
+    for c in curr_castles:
+        idx = c["index"]
+        s_idx = str(idx)
+        cs = castle_stats.setdefault(
+            s_idx,
+            {
+                "index": idx,
+                "castle_type": c["castle_type"],
+                "current_faction": c["faction"],
+                "current_owner": c["owner"],
+                "current_captured_at": c["captured_at"],
+                "flips": 0,
+                "betrayals": 0,
+                "owner_changes": 0,
+                "blood_moons": 0,
+                "sieges": 0,
+                "last_event_ts": "",
+            },
+        )
+        cs["castle_type"] = c["castle_type"]
+        cs["current_faction"] = c["faction"]
+        cs["current_owner"] = c["owner"]
+        cs["current_captured_at"] = c["captured_at"]
+
+        af = active_flags.setdefault(s_idx, {})
+        old = prev_map.get(idx)
+
+        # If this is the very first snapshot ever, record currently active flags without fake flips
+        if old is None:
+            if c["blood_moon"] and not af.get("blood_moon_since"):
+                af["blood_moon_since"] = now_iso
+            if c["under_attack"] and not af.get("under_attack_since"):
+                af["under_attack_since"] = now_iso
+            continue
+
+        faction_changed = old.get("faction") != c["faction"]
+        owner_changed = old.get("owner") != c["owner"]
+        cap_changed = bool(c["captured_at"] and old.get("captured_at") and c["captured_at"] != old.get("captured_at"))
+
+        # 1. Territory Flip / Betrayal / Owner Change
+        if faction_changed or owner_changed or cap_changed:
+            if faction_changed and not owner_changed and c["owner"] != "Unclaimed":
+                ev_type = "betrayal"
+                cs["flips"] += 1
+                cs["betrayals"] += 1
+            elif faction_changed:
+                ev_type = "faction_flip"
+                cs["flips"] += 1
+                cs["owner_changes"] += 1
+            else:
+                ev_type = "owner_change"
+                cs["owner_changes"] += 1
+
+            ev_ts = c["captured_at"] or now_iso
+            cs["last_event_ts"] = ev_ts
+
+            new_events.append(
+                {
+                    "id": f"{now_iso}_{idx}_{ev_type}",
+                    "ts": ev_ts,
+                    "detected_ts": now_iso,
+                    "type": ev_type,
+                    "castle_index": idx,
+                    "castle_type": c["castle_type"],
+                    "from_faction": old.get("faction", "Unclaimed"),
+                    "to_faction": c["faction"],
+                    "from_owner": old.get("owner", "Unclaimed"),
+                    "to_owner": c["owner"],
+                    "strength_pct": c["strength_pct"],
+                    "commanders": c["commanders"],
+                    "blood_moon": c["blood_moon"],
+                    "duration_mins": None,
+                }
+            )
+
+            # Credit conqueror leaderboard (skip betrayals & unclaimed)
+            if ev_type in ("faction_flip", "owner_change") and c["owner"] != "Unclaimed":
+                conq = conqueror_stats.setdefault(
+                    c["owner"],
+                    {
+                        "account": c["owner"],
+                        "last_faction": c["faction"],
+                        "captures": 0,
+                        "faction_flips": 0,
+                        "castles_taken": [],
+                        "last_capture_ts": "",
+                    },
+                )
+                conq["captures"] += 1
+                if ev_type == "faction_flip":
+                    conq["faction_flips"] += 1
+                conq["last_faction"] = c["faction"]
+                if idx not in conq["castles_taken"]:
+                    conq["castles_taken"].append(idx)
+                conq["last_capture_ts"] = ev_ts
+
+        # 2. Blood Moon Flag Transitions
+        old_bm = bool(old.get("blood_moon"))
+        if c["blood_moon"] and not old_bm:
+            af["blood_moon_since"] = now_iso
+            cs["blood_moons"] += 1
+            cs["last_event_ts"] = now_iso
+            new_events.append(
+                {
+                    "id": f"{now_iso}_{idx}_bm_start",
+                    "ts": now_iso,
+                    "detected_ts": now_iso,
+                    "type": "blood_moon_start",
+                    "castle_index": idx,
+                    "castle_type": c["castle_type"],
+                    "from_faction": c["faction"],
+                    "to_faction": c["faction"],
+                    "from_owner": c["owner"],
+                    "to_owner": c["owner"],
+                    "strength_pct": c["strength_pct"],
+                    "commanders": c["commanders"],
+                    "blood_moon": True,
+                    "duration_mins": None,
+                }
+            )
+        elif not c["blood_moon"] and old_bm:
+            dur = mins_between(af.pop("blood_moon_since", ""), now_dt)
+            new_events.append(
+                {
+                    "id": f"{now_iso}_{idx}_bm_end",
+                    "ts": now_iso,
+                    "detected_ts": now_iso,
+                    "type": "blood_moon_end",
+                    "castle_index": idx,
+                    "castle_type": c["castle_type"],
+                    "from_faction": c["faction"],
+                    "to_faction": c["faction"],
+                    "from_owner": c["owner"],
+                    "to_owner": c["owner"],
+                    "strength_pct": c["strength_pct"],
+                    "commanders": c["commanders"],
+                    "blood_moon": False,
+                    "duration_mins": dur,
+                }
+            )
+
+        # 3. Under Attack Flag Transitions (also helps catch stuck siege locks)
+        old_ua = bool(old.get("under_attack"))
+        if c["under_attack"] and not old_ua:
+            af["under_attack_since"] = now_iso
+            cs["sieges"] += 1
+            cs["last_event_ts"] = now_iso
+            new_events.append(
+                {
+                    "id": f"{now_iso}_{idx}_ua_start",
+                    "ts": now_iso,
+                    "detected_ts": now_iso,
+                    "type": "attack_start",
+                    "castle_index": idx,
+                    "castle_type": c["castle_type"],
+                    "from_faction": c["faction"],
+                    "to_faction": c["faction"],
+                    "from_owner": c["owner"],
+                    "to_owner": c["owner"],
+                    "strength_pct": c["strength_pct"],
+                    "commanders": c["commanders"],
+                    "blood_moon": c["blood_moon"],
+                    "duration_mins": None,
+                }
+            )
+        elif not c["under_attack"] and old_ua:
+            dur = mins_between(af.pop("under_attack_since", ""), now_dt)
+            new_events.append(
+                {
+                    "id": f"{now_iso}_{idx}_ua_end",
+                    "ts": now_iso,
+                    "detected_ts": now_iso,
+                    "type": "attack_end",
+                    "castle_index": idx,
+                    "castle_type": c["castle_type"],
+                    "from_faction": c["faction"],
+                    "to_faction": c["faction"],
+                    "from_owner": c["owner"],
+                    "to_owner": c["owner"],
+                    "strength_pct": c["strength_pct"],
+                    "commanders": c["commanders"],
+                    "blood_moon": c["blood_moon"],
+                    "duration_mins": dur,
+                }
+            )
+
+        # Clean empty active_flags entries
+        if not c["blood_moon"]:
+            af.pop("blood_moon_since", None)
+        if not c["under_attack"]:
+            af.pop("under_attack_since", None)
+        if not af:
+            active_flags.pop(s_idx, None)
+
+    if new_events:
+        # Prepend newest events first
+        events = new_events + events
+        hist_league["events"] = events[:MAX_ARCHIVE_EVENTS]
+
+    hist_league["last_updated_utc"] = now_iso
+    return hist_league, len(new_events)
 
 
 def main() -> None:
-    existing = load_existing()
-    existing_leagues = existing.get("leagues", {})
+    existing_live = load_json_file(DATA_FILE, {"leagues": {}})
+    existing_leagues = existing_live.get("leagues", {})
+
+    existing_history = load_json_file(HISTORY_FILE, {"leagues": {}})
+    history_leagues = existing_history.get("leagues", {})
+
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
     label_utc = now_utc.strftime("%b %d %H:%M")
 
     output_leagues: dict[str, dict] = {}
+    output_history_leagues: dict[str, dict] = {}
     status_parts: list[str] = []
 
     for lg in LEAGUES:
@@ -479,18 +745,23 @@ def main() -> None:
 
         if code != 200 or payload is None:
             status_parts.append(f"{lg['label']}: HTTP {code}")
-            # Preserve prior league snapshot if temporarily unreachable
             if lid in existing_leagues:
                 output_leagues[lid] = existing_leagues[lid]
+            if lid in history_leagues:
+                output_history_leagues[lid] = history_leagues[lid]
             continue
 
         castles, detected_fields = normalize_castles(payload)
         if not castles:
             status_parts.append(f"{lg['label']}: 0 castles")
+            if lid in history_leagues:
+                output_history_leagues[lid] = history_leagues[lid]
             continue
 
         summary = summarize_league(castles)
-        prev_history = existing_leagues.get(lid, {}).get("history", [])
+        prev_league = existing_leagues.get(lid, {})
+        prev_castles = prev_league.get("castles", [])
+        prev_live_history = prev_league.get("history", [])
 
         point = {
             "ts": now_iso,
@@ -501,15 +772,30 @@ def main() -> None:
             "cmd_Ezomyte": summary["factions"]["Ezomyte"]["commanders"],
             "cmd_Maraketh": summary["factions"]["Maraketh"]["commanders"],
             "cmd_Karui": summary["factions"]["Karui"]["commanders"],
+            "blood_moons": summary["total_blood_moons"],
+            "under_attack": summary["total_under_attack"],
         }
 
-        # Avoid duplicate timestamps within 15 minutes
-        history = list(prev_history)
-        if history and history[-1].get("ts", "")[:13] == now_iso[:13]:
-            history[-1] = point
+        live_hist = list(prev_live_history)
+        if live_hist and live_hist[-1].get("ts", "")[:15] == now_iso[:15]:
+            live_hist[-1] = point
         else:
-            history.append(point)
-        history = history[-MAX_HISTORY_POINTS:]
+            live_hist.append(point)
+        live_hist = live_hist[-MAX_LIVE_HISTORY_POINTS:]
+
+        # Update persistent history archive & event diff log
+        updated_hist, ev_count = update_league_history(
+            hist_league=history_leagues.get(lid, {}),
+            league_id=lid,
+            league_label=lg["label"],
+            prev_castles=prev_castles,
+            curr_castles=castles,
+            timeline_point=point,
+            seed_timeline=prev_live_history,
+            now_dt=now_utc,
+            now_iso=now_iso,
+        )
+        output_history_leagues[lid] = updated_hist
 
         output_leagues[lid] = {
             "id": lid,
@@ -518,33 +804,50 @@ def main() -> None:
             "updated_utc": now_iso,
             "detected_fields": detected_fields,
             "summary": summary,
-            "history": history,
+            "history": live_hist,
             "castles": castles,
         }
         status_parts.append(
-            f"{lg['label']}: {summary['total_castles']} castles "
+            f"{lg['label']}: {summary['total_castles']} castles, +{ev_count} events "
             f"(EZ {summary['factions']['Ezomyte']['castles']} / "
             f"MK {summary['factions']['Maraketh']['castles']} / "
             f"KA {summary['factions']['Karui']['castles']})"
         )
 
-    result = {
+    default_league = (
+        "Conquerors of Wraeclast"
+        if "Conquerors of Wraeclast" in output_leagues
+        else next(iter(output_leagues.keys()), "Conquerors of Wraeclast")
+    )
+
+    live_result = {
         "meta": {
             "title": "PoE 2 1.0 Live Castle War Telemetry",
             "last_updated_utc": now_iso,
             "next_update_note": "Auto-synced hourly from GGG Endgame Castles API",
-            "default_league": "Conquerors of Wraeclast"
-            if "Conquerors of Wraeclast" in output_leagues
-            else (next(iter(output_leagues.keys()), "Conquerors of Wraeclast")),
+            "default_league": default_league,
             "status": " | ".join(status_parts),
         },
         "leagues": output_leagues,
     }
 
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(result, f, indent=2, ensure_ascii=False)
+    history_result = {
+        "meta": {
+            "title": "PoE 2 1.0 Castle War Historical Archive",
+            "last_updated_utc": now_iso,
+            "default_league": default_league,
+            "status": " | ".join(status_parts),
+        },
+        "leagues": output_history_leagues,
+    }
 
-    print("Castle sync complete:", result["meta"]["status"])
+    with open(DATA_FILE, "w", encoding="utf-8") as f:
+        json.dump(live_result, f, indent=2, ensure_ascii=False)
+
+    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
+        json.dump(history_result, f, indent=2, ensure_ascii=False)
+
+    print("Castle sync + history archive complete:", live_result["meta"]["status"])
 
 
 if __name__ == "__main__":
