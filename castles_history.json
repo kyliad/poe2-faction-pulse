@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War Historical Archive",
-    "last_updated_utc": "2026-12-22T05:50:49Z",
+    "last_updated_utc": "2026-12-22T07:01:39Z",
     "default_league": "Conquerors of Wraeclast",
-    "status": "Softcore Trade: 99 castles, +3 events (EZ 37 / MK 41 / KA 21) | Hardcore Trade: HTTP 404 | SSF Softcore: 99 castles, +1 events (EZ 40 / MK 29 / KA 30) | HC SSF: 66 castles, +0 events (EZ 24 / MK 9 / KA 33)"
+    "status": "Softcore Trade: 99 castles, +1 events (EZ 36 / MK 42 / KA 21) | Hardcore Trade: HTTP 404 | SSF Softcore: 99 castles, +2 events (EZ 40 / MK 29 / KA 30) | HC SSF: 67 castles, +0 events (EZ 25 / MK 9 / KA 33)"
   },
   "leagues": {
     "Conquerors of Wraeclast": {
       "id": "Conquerors of Wraeclast",
       "label": "Softcore Trade",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-22T05:50:49Z",
-      "snapshots_recorded": 20,
+      "last_updated_utc": "2026-12-22T07:01:39Z",
+      "snapshots_recorded": 21,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -250,9 +250,37 @@
           "cmd_Karui": 2927,
           "blood_moons": 0,
           "under_attack": 0
+        },
+        {
+          "ts": "2026-12-22T07:01:39Z",
+          "label": "Dec 22 07:01",
+          "Ezomyte": 36,
+          "Maraketh": 42,
+          "Karui": 21,
+          "cmd_Ezomyte": 19876,
+          "cmd_Maraketh": 4343,
+          "cmd_Karui": 2940,
+          "blood_moons": 0,
+          "under_attack": 0
         }
       ],
       "events": [
+        {
+          "id": "2026-12-22T07:01:39Z_20_faction_flip",
+          "ts": "2026-12-22T06:50:53Z",
+          "detected_ts": "2026-12-22T07:01:39Z",
+          "type": "faction_flip",
+          "castle_index": 20,
+          "castle_type": "Standard",
+          "from_faction": "Ezomyte",
+          "to_faction": "Maraketh",
+          "from_owner": "3296073646#4080",
+          "to_owner": "Tiveer#3934",
+          "strength_pct": 99.4,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
         {
           "id": "2026-12-22T05:50:49Z_0_ua_end",
           "ts": "2026-12-22T05:50:49Z",
@@ -1382,15 +1410,15 @@
         "20": {
           "index": 20,
           "castle_type": "Standard",
-          "current_faction": "Ezomyte",
-          "current_owner": "3296073646#4080",
-          "current_captured_at": "2026-12-20T12:56:12Z",
-          "flips": 0,
+          "current_faction": "Maraketh",
+          "current_owner": "Tiveer#3934",
+          "current_captured_at": "2026-12-22T06:50:53Z",
+          "flips": 1,
           "betrayals": 0,
-          "owner_changes": 0,
+          "owner_changes": 1,
           "blood_moons": 0,
           "sieges": 0,
-          "last_event_ts": ""
+          "last_event_ts": "2026-12-22T06:50:53Z"
         },
         "21": {
           "index": 21,
@@ -2708,6 +2736,16 @@
             41
           ],
           "last_capture_ts": "2026-12-22T05:10:56Z"
+        },
+        "Tiveer#3934": {
+          "account": "Tiveer#3934",
+          "last_faction": "Maraketh",
+          "captures": 1,
+          "faction_flips": 1,
+          "castles_taken": [
+            20
+          ],
+          "last_capture_ts": "2026-12-22T06:50:53Z"
         }
       },
       "active_flags": {}
@@ -2716,8 +2754,8 @@
       "id": "SSF Conquerors of Wraeclast",
       "label": "SSF Softcore",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-22T05:50:49Z",
-      "snapshots_recorded": 20,
+      "last_updated_utc": "2026-12-22T07:01:39Z",
+      "snapshots_recorded": 21,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -2956,9 +2994,53 @@
           "cmd_Karui": 27,
           "blood_moons": 0,
           "under_attack": 0
+        },
+        {
+          "ts": "2026-12-22T07:01:39Z",
+          "label": "Dec 22 07:01",
+          "Ezomyte": 40,
+          "Maraketh": 29,
+          "Karui": 30,
+          "cmd_Ezomyte": 76,
+          "cmd_Maraketh": 44,
+          "cmd_Karui": 28,
+          "blood_moons": 0,
+          "under_attack": 0
         }
       ],
       "events": [
+        {
+          "id": "2026-12-22T07:01:39Z_3_faction_flip",
+          "ts": "2026-12-22T06:15:09Z",
+          "detected_ts": "2026-12-22T07:01:39Z",
+          "type": "faction_flip",
+          "castle_index": 3,
+          "castle_type": "Standard",
+          "from_faction": "Ezomyte",
+          "to_faction": "Karui",
+          "from_owner": "TXY#0139",
+          "to_owner": "wariows#0069",
+          "strength_pct": 96.8,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
+        {
+          "id": "2026-12-22T07:01:39Z_68_faction_flip",
+          "ts": "2026-12-22T06:25:18Z",
+          "detected_ts": "2026-12-22T07:01:39Z",
+          "type": "faction_flip",
+          "castle_index": 68,
+          "castle_type": "Standard",
+          "from_faction": "Karui",
+          "to_faction": "Ezomyte",
+          "from_owner": "pietruch73#7064",
+          "to_owner": "Steelmage#5874",
+          "strength_pct": 97.6,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
         {
           "id": "2026-12-22T05:50:49Z_54_faction_flip",
           "ts": "2026-12-22T05:06:44Z",
@@ -3499,15 +3581,15 @@
         "3": {
           "index": 3,
           "castle_type": "Standard",
-          "current_faction": "Ezomyte",
-          "current_owner": "TXY#0139",
-          "current_captured_at": "2026-12-17T19:46:59Z",
-          "flips": 0,
+          "current_faction": "Karui",
+          "current_owner": "wariows#0069",
+          "current_captured_at": "2026-12-22T06:15:09Z",
+          "flips": 1,
           "betrayals": 0,
-          "owner_changes": 0,
+          "owner_changes": 1,
           "blood_moons": 0,
           "sieges": 0,
-          "last_event_ts": ""
+          "last_event_ts": "2026-12-22T06:15:09Z"
         },
         "4": {
           "index": 4,
@@ -4344,15 +4426,15 @@
         "68": {
           "index": 68,
           "castle_type": "Standard",
-          "current_faction": "Karui",
-          "current_owner": "pietruch73#7064",
-          "current_captured_at": "2026-12-20T19:46:59Z",
-          "flips": 0,
+          "current_faction": "Ezomyte",
+          "current_owner": "Steelmage#5874",
+          "current_captured_at": "2026-12-22T06:25:18Z",
+          "flips": 1,
           "betrayals": 0,
-          "owner_changes": 0,
+          "owner_changes": 1,
           "blood_moons": 0,
           "sieges": 0,
-          "last_event_ts": ""
+          "last_event_ts": "2026-12-22T06:25:18Z"
         },
         "69": {
           "index": 69,
@@ -4909,6 +4991,26 @@
             54
           ],
           "last_capture_ts": "2026-12-22T05:06:44Z"
+        },
+        "wariows#0069": {
+          "account": "wariows#0069",
+          "last_faction": "Karui",
+          "captures": 1,
+          "faction_flips": 1,
+          "castles_taken": [
+            3
+          ],
+          "last_capture_ts": "2026-12-22T06:15:09Z"
+        },
+        "Steelmage#5874": {
+          "account": "Steelmage#5874",
+          "last_faction": "Ezomyte",
+          "captures": 1,
+          "faction_flips": 1,
+          "castles_taken": [
+            68
+          ],
+          "last_capture_ts": "2026-12-22T06:25:18Z"
         }
       },
       "active_flags": {}
@@ -4917,8 +5019,8 @@
       "id": "HC SSF Conquerors of Wraeclast",
       "label": "HC SSF",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-22T05:50:49Z",
-      "snapshots_recorded": 20,
+      "last_updated_utc": "2026-12-22T07:01:39Z",
+      "snapshots_recorded": 21,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -5155,6 +5257,18 @@
           "cmd_Ezomyte": 6,
           "cmd_Maraketh": 4,
           "cmd_Karui": 9,
+          "blood_moons": 0,
+          "under_attack": 0
+        },
+        {
+          "ts": "2026-12-22T07:01:39Z",
+          "label": "Dec 22 07:01",
+          "Ezomyte": 25,
+          "Maraketh": 9,
+          "Karui": 33,
+          "cmd_Ezomyte": 6,
+          "cmd_Maraketh": 4,
+          "cmd_Karui": 8,
           "blood_moons": 0,
           "under_attack": 0
         }
@@ -6083,6 +6197,19 @@
           "blood_moons": 0,
           "sieges": 0,
           "last_event_ts": ""
+        },
+        "77": {
+          "index": 77,
+          "castle_type": "Standard",
+          "current_faction": "Ezomyte",
+          "current_owner": "nickexile11#5507",
+          "current_captured_at": "2026-12-22T06:56:26Z",
+          "flips": 0,
+          "betrayals": 0,
+          "owner_changes": 0,
+          "blood_moons": 0,
+          "sieges": 0,
+          "last_event_ts": ""
         }
       },
       "conqueror_stats": {
@@ -6118,7 +6245,9 @@
           "last_capture_ts": "2026-12-22T04:35:12Z"
         }
       },
-      "active_flags": {}
+      "active_flags": {
+        "77": {}
+      }
     }
   }
 }
