@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 1.0 — Wraeclast Interactive Atlas SovMap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6/dist/d3-delaunay.min.js"></script>
+  <style>
+    html, body { height: 100%; margin: 0; overflow: hidden; background: #020617; }
+    .map-canvas {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(30, 41, 59, 0.45) 0%, rgba(2, 6, 23, 0.96) 72%),
+        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+      background-size: 100% 100%, 28px 28px;
+      cursor: grab;
+      user-select: none;
+    }
+    .map-canvas.dragging { cursor: grabbing; }
+    .sov-cell { transition: fill-opacity 0.15s ease, stroke-opacity 0.15s ease; }
+    .castle-node { cursor: pointer; transition: opacity 0.15s ease; }
+    .castle-link { transition: stroke-opacity 0.15s ease, stroke-width 0.15s ease; pointer-events: none; }
+    @keyframes pulseRing {
+      0%   { transform: scale(1); opacity: 0.9; }
+      70%  { transform: scale(1.95); opacity: 0; }
+      100% { transform: scale(1.95); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #020617; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased flex flex-col h-screen">
+
+  <!-- Top Compact War Header -->
+  <header class="shrink-0 bg-slate-950/95 border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <h1 class="text-base sm:text-lg font-bold tracking-tight text-amber-400">🗺️ Wraeclast Atlas SovMap</h1>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./castles.html" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">Telemetry</a>
+        <a href="./history.html" class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">History</a>
+        <a href="./index.html" class="px-2.5 py-1 rounded-md bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">Creator Pulse</a>
+      </nav>
+    </div>
+
+    <!-- Live Sovereignty Progress Bar -->
+    <div class="flex-1 max-w-md min-w-[220px] hidden md:block">
+      <div class="flex items-center justify-between text-[11px] font-semibold mb-1" id="sovBarLabels">
+        <span class="text-sky-400">🛡️ Ezomyte —</span>
+        <span class="text-rose-400">🔥 Maraketh —</span>
+        <span class="text-emerald-400">🌊 Karui —</span>
+      </div>
+      <div class="h-2 w-full rounded-full bg-slate-800 overflow-hidden flex" id="sovBarTrack"></div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <select id="leagueSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-amber-500">
+        <option value="">Loading...</option>
+      </select>
+      <span id="layoutBadge" class="hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono bg-slate-900 border border-slate-800 text-slate-400"></span>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Interactive Map + Collapsible Inspector Sidebar -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Map Container -->
+    <main class="flex-1 relative min-w-0 h-full overflow-hidden">
+
+      <!-- Floating Top-Left Filter & Search Bar -->
+      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-6rem)] pointer-events-auto">
+        <div class="flex items-center bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1 shadow-lg">
+          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs text-slate-100 placeholder-slate-500 w-40 sm:w-48 focus:outline-none" />
+          <button onclick="clearSearch()" id="btnClearSearch" class="hidden text-slate-400 hover:text-white text-xs ml-1">✕</button>
+        </div>
+
+        <select id="highlightFilter" class="bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 shadow-lg focus:outline-none">
+          <option value="ALL">Show: All Castles</option>
+          <option value="BLOOD_MOON">🩸 Blood Moons</option>
+          <option value="UNDER_ATTACK">⚔️ Under Attack</option>
+          <option value="BLEEDING">📉 Bleeding Borders</option>
+          <option value="BORDER">Frontline Borders</option>
+          <option value="Ezomyte">🛡️ Ezomyte Only</option>
+          <option value="Maraketh">🔥 Maraketh Only</option>
+          <option value="Karui">🌊 Karui Only</option>
+        </select>
+
+        <select id="sizeMode" class="bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 shadow-lg focus:outline-none">
+          <option value="commanders">Node Size: Commanders</option>
+          <option value="strength">Node Size: Strength %</option>
+          <option value="uniform">Node Size: Uniform</option>
+        </select>
+
+        <div class="flex items-center gap-1 bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg p-1 text-[11px] shadow-lg">
+          <button id="togSov" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">Territories</button>
+          <button id="togLinks" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">Links</button>
+          <button id="togLabels" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">#IDs</button>
+          <button id="togFlipY" onclick="toggleFlipY()" class="px-2 py-0.5 rounded text-slate-300 hover:bg-slate-800" title="Flip vertical Atlas orientation">⇅ Flip Y</button>
+        </div>
+      </div>
+
+      <!-- Floating Top-Right Zoom Controls -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col gap-1 bg-slate-900/90 backdrop-blur border border-slate-700/80 rounded-lg p-1 shadow-lg">
+        <button onclick="zoomBy(1.28)" class="w-7 h-7 rounded hover:bg-slate-800 text-slate-200 font-bold text-sm" title="Zoom In">+</button>
+        <button onclick="zoomBy(1/1.28)" class="w-7 h-7 rounded hover:bg-slate-800 text-slate-200 font-bold text-sm" title="Zoom Out">−</button>
+        <button onclick="fitToView()" class="w-7 h-7 rounded hover:bg-slate-800 text-amber-300 text-xs font-bold" title="Fit Map">⌖</button>
+      </div>
+
+      <!-- Floating Bottom-Left Legend -->
+      <div class="absolute bottom-3 left-3 z-10 bg-slate-900/90 backdrop-blur border border-slate-800 rounded-lg px-3 py-2 text-[11px] text-slate-300 space-y-1 shadow-lg pointer-events-none">
+        <div class="flex flex-wrap items-center gap-3">
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>Ezomyte</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>Maraketh</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Karui</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-red-500"></span>Blood Moon</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-amber-400"></span>Under Attack</span>
+        </div>
+        <div class="text-[10px] text-slate-400">
+          Scroll to zoom • Drag to pan • Hover for quick intel • Click castle for history &amp; linked owners
+        </div>
+      </div>
+
+      <!-- Error / Loading Notice -->
+      <div id="mapNotice" class="hidden absolute inset-x-4 top-16 z-20 max-w-xl mx-auto rounded-xl px-4 py-3 text-xs border border-amber-500/40 bg-slate-900/95 text-amber-200 shadow-2xl"></div>
+
+      <!-- Interactive SVG Canvas -->
+      <svg id="sovSvg" class="w-full h-full map-canvas block">
+        <defs>
+          <filter id="glowStrong" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.5" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="viewportGroup">
+          <g id="layerTerritories"></g>
+          <g id="layerLinks"></g>
+          <g id="layerNodes"></g>
+          <g id="layerLabels"></g>
+        </g>
+      </svg>
+
+      <!-- Floating Hover Tooltip -->
+      <div id="hoverTooltip" class="hidden fixed z-40 pointer-events-none w-72 rounded-xl bg-slate-950/95 backdrop-blur border border-slate-700 shadow-2xl p-3 text-xs space-y-2"></div>
+    </main>
+
+    <!-- Right-Hand Castle Detail Drawer (Opens on Click) -->
+    <aside id="inspectorDrawer" class="hidden w-full sm:w-[400px] lg:w-[430px] shrink-0 bg-slate-950 border-l border-slate-800 flex flex-col h-full z-30 shadow-2xl">
+      <div class="p-4 border-b border-slate-800 flex items-start justify-between gap-2 bg-slate-900/60">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap" id="drawerTitleRow"></div>
+          <div id="drawerSub" class="text-[11px] text-slate-400 mt-1 truncate"></div>
+        </div>
+        <button onclick="deselectCastle()" class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-xs text-slate-300 shrink-0">✕</button>
+      </div>
+
+      <!-- Inspector Tabs -->
+      <div class="px-4 pt-3 pb-2 border-b border-slate-800/80 flex items-center gap-1.5 text-xs bg-slate-900/30">
+        <button id="tabBtnOverview" onclick="setDrawerTab('overview')" class="px-3 py-1.5 rounded-md bg-amber-600 text-white font-semibold">Overview</button>
+        <button id="tabBtnLinks" onclick="setDrawerTab('links')" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/60">Linked Castles</button>
+        <button id="tabBtnHistory" onclick="setDrawerTab('history')" class="px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/60">History</button>
+      </div>
+
+      <!-- Inspector Content -->
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs"></div>
+    </aside>
+  </div>
+
+  <script>
+    const FACTION_META = {
+      Ezomyte:   { color: '#38bdf8', fill: '#0284c7', icon: '🛡️', badge: 'bg-sky-950 text-sky-300 border-sky-700/60' },
+      Maraketh:  { color: '#f43f5e', fill: '#e11d48', icon: '🔥', badge: 'bg-rose-950 text-rose-300 border-rose-700/60' },
+      Karui:     { color: '#10b981', fill: '#059669', icon: '🌊', badge: 'bg-emerald-950 text-emerald-300 border-emerald-700/60' },
+      Unclaimed: { color: '#64748b', fill: '#334155', icon: '⚪', badge: 'bg-slate-800 text-slate-400 border-slate-700' },
+    };
+
+    let livePayload = null;
+    let historyPayload = null;
+    let activeLeagueId = null;
+
+    let castles = [];
+    let castleByIdx = {};
+    let edges = [];
+    let layoutSource = '';
+    let flipY = localStorage.getItem('poe2_sovmap_flipy') === '1';
+
+    let layers = { sov: true, links: true, labels: true };
+    let hoveredIdx = null;
+    let selectedIdx = null;
+    let drawerTab = 'overview';
+
+    // Pan & Zoom state
+    let view = { x: 0, y: 0, scale: 1 };
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStart = { x: 0, y: 0, vx: 0, vy: 0 };
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString(); }
+
+    function fmtRelative(iso) {
+      if (!iso) return 'Unknown';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return esc(iso);
+      const sec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+      if (sec < 60) return `${sec}s ago`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 48) return `${hr}h ${min % 60}m ago`;
+      return `${Math.floor(hr / 24)}d ago`;
+    }
+
+    function fmtLocalTime(iso) {
+      if (!iso) return '—';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return esc(iso);
+      return dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtDuration(mins) {
+      if (mins === null || mins === undefined) return '';
+      const m = Number(mins);
+      if (m < 60) return `${m}m`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return rem ? `${h}h ${rem}m` : `${h}h`;
+    }
+
+    function factionBadge(f) {
+      const m = FACTION_META[f] || FACTION_META.Unclaimed;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold border ${m.badge}">${m.icon} ${esc(f)}</span>`;
+    }
+
+    function statusBadge(c) {
+      if (c.blood_moon) return `<span class="px-2 py-0.5 rounded font-semibold bg-red-950 text-red-300 border border-red-600/60">🩸 Blood Moon</span>`;
+      if (c.under_attack) return `<span class="px-2 py-0.5 rounded font-semibold bg-amber-950 text-amber-300 border border-amber-500/60">⚔️ Under Attack</span>`;
+      if (c.status === 'Bleeding') return `<span class="px-2 py-0.5 rounded font-semibold bg-orange-950 text-orange-300 border border-orange-700/50">📉 Bleeding</span>`;
+      if (c.status === 'Fortifying') return `<span class="px-2 py-0.5 rounded font-semibold bg-emerald-950 text-emerald-300 border border-emerald-700/40">🛡️ Fortifying</span>`;
+      if (c.status === 'Holding') return `<span class="px-2 py-0.5 rounded font-semibold bg-sky-950 text-sky-300 border border-sky-700/40">⚖️ Holding</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-slate-800/90 text-slate-400">Safe Interior</span>`;
+    }
+
+    function rateText(rate) {
+      const n = Number(rate || 0);
+      const sign = n > 0 ? '+' : '';
+      const cls = n < 0 ? 'text-rose-400 font-semibold' : n > 0 ? 'text-emerald-400 font-semibold' : 'text-slate-400';
+      return `<span class="${cls}">${sign}${n.toFixed(2)}%/h</span>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. Smart Coordinate Parser (Supports GGG block coords OR Graph Layout)
+    // -----------------------------------------------------------------------
+    function parseRawCoord(c) {
+      // Check direct x/y if present
+      if (typeof c.x === 'number' && typeof c.y === 'number') {
+        return { x: c.x, y: c.y };
+      }
+      const b = c.block;
+      if (b === null || b === undefined || b === '') return null;
+
+      if (typeof b === 'object') {
+        if (typeof b.x === 'number' && typeof b.y === 'number') return { x: b.x, y: b.y };
+        if (typeof b.q === 'number' && typeof b.r === 'number') {
+          return { x: Math.sqrt(3) * (b.q + b.r / 2), y: 1.5 * b.r };
+        }
+        if (Array.isArray(b) && b.length >= 2 && isFinite(b[0]) && isFinite(b[1])) {
+          return { x: Number(b[0]), y: Number(b[1]) };
+        }
+      }
+
+      const str = String(b).trim();
+      // Try JSON object/array string e.g. '{"x":10,"y":-4}' or '[10, -4]'
+      if ((str.startsWith('{') && str.endsWith('}')) || (str.startsWith('[') && str.endsWith(']'))) {
+        try {
+          const parsed = JSON.parse(str.replace(/'/g, '"'));
+          if (Array.isArray(parsed) && parsed.length >= 2 && isFinite(parsed[0]) && isFinite(parsed[1])) {
+            return { x: Number(parsed[0]), y: Number(parsed[1]) };
+          }
+          if (parsed && typeof parsed === 'object') {
+            if (isFinite(parsed.x) && isFinite(parsed.y)) return { x: Number(parsed.x), y: Number(parsed.y) };
+            if (isFinite(parsed.X) && isFinite(parsed.Y)) return { x: Number(parsed.X), y: Number(parsed.Y) };
+            if (isFinite(parsed.q) && isFinite(parsed.r)) {
+              return { x: Math.sqrt(3) * (Number(parsed.q) + Number(parsed.r) / 2), y: 1.5 * Number(parsed.r) };
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Match two numbers separated by comma/space/colon/x e.g. "12, -4" or "(12, -4)" or "12:-4"
+      const m = str.match(/(-?\d+(?:\.\d+)?)\s*[,:\s_]+\s*(-?\d+(?:\.\d+)?)/);
+      if (m) {
+        return { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+      }
+
+      return null;
+    }
+
+    function computeGraphFallbackLayout(list) {
+      // Deterministic Fruchterman-Reingold spring layout from adjacency list
+      const n = list.length;
+      const idxToPos = {};
+      const coords = list.map((c, i) => {
+        idxToPos[c.index] = i;
+        // Deterministic sunflower spiral initial placement
+        const angle = i * 2.399963229728653;
+        const r = 42 * Math.sqrt(i + 1);
+        return { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
+      });
+
+      const pairs = [];
+      for (let i = 0; i < n; i++) {
+        for (const nb of (list[i].adjacent || [])) {
+          const j = idxToPos[nb];
+          if (j !== undefined && j > i) pairs.push([i, j]);
+        }
+      }
+
+      const area = 920 * 720;
+      const k = Math.sqrt(area / Math.max(1, n)) * 0.92;
+      let temp = 160;
+      const iters = 240;
+
+      for (let step = 0; step < iters; step++) {
+        const disp = coords.map(() => ({ x: 0, y: 0 }));
+
+        // Repulsive forces
+        for (let i = 0; i < n; i++) {
+          for (let j = i + 1; j < n; j++) {
+            const dx = coords[i].x - coords[j].x;
+            const dy = coords[i].y - coords[j].y;
+            const dist = Math.hypot(dx, dy) || 0.01;
+            const force = (k * k) / dist;
+            const fx = (dx / dist) * force;
+            const fy = (dy / dist) * force;
+            disp[i].x += fx; disp[i].y += fy;
+            disp[j].x -= fx; disp[j].y -= fy;
+          }
+        }
+
+        // Attractive spring forces along castle links
+        for (const [i, j] of pairs) {
+          const dx = coords[i].x - coords[j].x;
+          const dy = coords[i].y - coords[j].y;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          const force = (dist * dist) / k;
+          const fx = (dx / dist) * force;
+          const fy = (dy / dist) * force;
+          disp[i].x -= fx; disp[i].y -= fy;
+          disp[j].x += fx; disp[j].y += fy;
+        }
+
+        // Gentle center gravity so disconnected islands stay near map
+        for (let i = 0; i < n; i++) {
+          disp[i].x -= coords[i].x * 0.06;
+          disp[i].y -= coords[i].y * 0.06;
+          const d = Math.hypot(disp[i].x, disp[i].y) || 0.01;
+          const limited = Math.min(d, temp);
+          coords[i].x += (disp[i].x / d) * limited;
+          coords[i].y += (disp[i].y / d) * limited;
+        }
+        temp *= 0.975;
+      }
+
+      return coords;
+    }
+
+    function computeMapPositions(list) {
+      const parsed = list.map(parseRawCoord);
+      const validCount = parsed.filter(Boolean).length;
+      const uniqueCoords = new Set(parsed.filter(Boolean).map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`)).size;
+
+      let rawCoords;
+      if (validCount >= Math.max(3, list.length * 0.7) && uniqueCoords >= list.length * 0.5) {
+        layoutSource = 'Atlas Coords';
+        const fallback = computeGraphFallbackLayout(list);
+        rawCoords = parsed.map((p, i) => p ? { x: p.x, y: flipY ? -p.y : p.y } : fallback[i]);
+      } else {
+        layoutSource = 'Adjacency Graph';
+        rawCoords = computeGraphFallbackLayout(list).map(p => ({ x: p.x, y: flipY ? -p.y : p.y }));
+      }
+
+      // Normalize nicely into a ~960 x 720 world space preserving aspect ratio
+      const xs = rawCoords.map(p => p.x);
+      const ys = rawCoords.map(p => p.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const spanX = Math.max(1e-6, maxX - minX);
+      const spanY = Math.max(1e-6, maxY - minY);
+      const scale = Math.min(960 / spanX, 720 / spanY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+
+      list.forEach((c, i) => {
+        c.px = (rawCoords[i].x - cx) * scale;
+        c.py = (rawCoords[i].y - cy) * scale;
+      });
+
+      document.getElementById('layoutBadge').textContent = `Layout: ${layoutSource}`;
+    }
+
+    function computeOrganicVoronoi(list) {
+      if (!list.length || typeof d3 === 'undefined' || !d3.Delaunay) return [];
+
+      // Estimate typical nearest-neighbor spacing so outer border stays naturally rounded
+      const nnDists = list.map((a, i) => {
+        let best = Infinity;
+        for (let j = 0; j < list.length; j++) {
+          if (i === j) continue;
+          const d = Math.hypot(a.px - list[j].px, a.py - list[j].py);
+          if (d < best) best = d;
+        }
+        return best;
+      }).sort((a, b) => a - b);
+
+      const medNN = Math.max(42, Math.min(130, nnDists[Math.floor(nnDists.length / 2)] || 75));
+
+      const xs = list.map(c => c.px);
+      const ys = list.map(c => c.py);
+      const pad = medNN * 2.1;
+      const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
+      const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
+
+      const realPts = list.map(c => [c.px, c.py]);
+      const ghostPts = [];
+      const step = medNN * 0.48;
+      const minGhostDist = medNN * 1.12;
+      const maxGhostDist = medNN * 1.9;
+
+      for (let gx = minX; gx <= maxX; gx += step) {
+        for (let gy = minY; gy <= maxY; gy += step) {
+          let nearest = Infinity;
+          for (let i = 0; i < realPts.length; i++) {
+            const d = Math.hypot(gx - realPts[i][0], gy - realPts[i][1]);
+            if (d < nearest) nearest = d;
+            if (nearest < minGhostDist) break;
+          }
+          if (nearest >= minGhostDist && nearest <= maxGhostDist) {
+            ghostPts.push([gx, gy]);
+          }
+        }
+      }
+
+      const allPts = realPts.concat(ghostPts);
+      const delaunay = d3.Delaunay.from(allPts);
+      const voronoi = delaunay.voronoi([minX - medNN, minY - medNN, maxX + medNN, maxY + medNN]);
+
+      return list.map((_, i) => voronoi.renderCell(i));
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Map Rendering
+    // -----------------------------------------------------------------------
+    function getNodeRadius(c, maxCmd) {
+      const mode = document.getElementById('sizeMode').value;
+      if (mode === 'uniform') return 9.5;
+      if (mode === 'strength') return 7 + (Math.max(0, Math.min(100, c.strength_pct || 0)) / 100) * 8;
+      // Commanders log-scaled so huge garrison outliers stay readable
+      const ratio = Math.log10((c.commanders || 0) + 1) / Math.max(1, Math.log10(maxCmd + 1));
+      return 7.5 + ratio * 10.5;
+    }
+
+    function matchesActiveFilters(c) {
+      const f = document.getElementById('highlightFilter').value;
+      const q = document.getElementById('mapSearch').value.trim().toLowerCase();
+
+      let passFilter = true;
+      if (f === 'BLOOD_MOON') passFilter = !!c.blood_moon;
+      else if (f === 'UNDER_ATTACK') passFilter = !!c.under_attack;
+      else if (f === 'BLEEDING') passFilter = c.status === 'Bleeding';
+      else if (f === 'BORDER') passFilter = !!c.is_border;
+      else if (f !== 'ALL') passFilter = c.faction === f;
+
+      let passSearch = true;
+      if (q) {
+        const hay = `#${c.index} ${c.name} ${c.owner} ${c.faction} ${c.castle_type} ${c.block}`.toLowerCase();
+        passSearch = hay.includes(q);
+      }
+
+      return passFilter && passSearch;
+    }
+
+    function buildSovBar(lg) {
+      const f = lg.summary.factions;
+      const total = Math.max(1, lg.summary.total_castles);
+      document.getElementById('sovBarLabels').innerHTML = `
+        <span class="text-sky-400">🛡️ Ezomyte ${f.Ezomyte.castles} (${f.Ezomyte.castle_share_pct}%)</span>
+        <span class="text-rose-400">🔥 Maraketh ${f.Maraketh.castles} (${f.Maraketh.castle_share_pct}%)</span>
+        <span class="text-emerald-400">🌊 Karui ${f.Karui.castles} (${f.Karui.castle_share_pct}%)</span>`;
+
+      document.getElementById('sovBarTrack').innerHTML = `
+        <div class="h-full bg-sky-400 transition-all" style="width:${(f.Ezomyte.castles / total) * 100}%"></div>
+        <div class="h-full bg-rose-500 transition-all" style="width:${(f.Maraketh.castles / total) * 100}%"></div>
+        <div class="h-full bg-emerald-500 transition-all" style="width:${(f.Karui.castles / total) * 100}%"></div>`;
+    }
+
+    function renderMap() {
+      const lg = livePayload?.leagues?.[activeLeagueId];
+      if (!lg) return;
+
+      buildSovBar(lg);
+      castles = lg.castles.map(c => ({ ...c }));
+      castleByIdx = Object.fromEntries(castles.map(c => [c.index, c]));
+      computeMapPositions(castles);
+
+      // Unique undirected edges
+      const edgeSet = new Set();
+      edges = [];
+      for (const c of castles) {
+        for (const nid of (c.adjacent || [])) {
+          const nb = castleByIdx[nid];
+          if (!nb) continue;
+          const a = Math.min(c.index, nid), b = Math.max(c.index, nid);
+          const key = `${a}-${b}`;
+          if (edgeSet.has(key)) continue;
+          edgeSet.add(key);
+          edges.push({
+            a, b,
+            ca: castleByIdx[a],
+            cb: castleByIdx[b],
+            hostile: castleByIdx[a].faction !== castleByIdx[b].faction,
+          });
+        }
+      }
+
+      const cells = computeOrganicVoronoi(castles);
+      const maxCmd = Math.max(10, ...castles.map(c => c.commanders || 0));
+
+      // 1. Voronoi Territories Layer
+      document.getElementById('layerTerritories').innerHTML = castles.map((c, i) => {
+        const m = FACTION_META[c.faction] || FACTION_META.Unclaimed;
+        const d = cells[i] || '';
+        return `<path class="sov-cell" data-idx="${c.index}" d="${d}" fill="${m.fill}" fill-opacity="0.22" stroke="${m.color}" stroke-opacity="0.32" stroke-width="1.2" />`;
+      }).join('');
+
+      // 2. Links Layer
+      document.getElementById('layerLinks').innerHTML = edges.map(e => {
+        const stroke = e.hostile ? '#f59e0b' : '#475569';
+        const dash = e.hostile ? 'stroke-dasharray="4 3"' : '';
+        return `<line class="castle-link" data-a="${e.a}" data-b="${e.b}" x1="${e.ca.px}" y1="${e.ca.py}" x2="${e.cb.px}" y2="${e.cb.py}" stroke="${stroke}" stroke-opacity="${e.hostile ? 0.45 : 0.25}" stroke-width="${e.hostile ? 1.5 : 1}" ${dash} />`;
+      }).join('');
+
+      // 3. Nodes Layer
+      document.getElementById('layerNodes').innerHTML = castles.map(c => {
+        const m = FACTION_META[c.faction] || FACTION_META.Unclaimed;
+        const r = getNodeRadius(c, maxCmd);
+        const circ = 2 * Math.PI * (r + 2.6);
+        const pct = Math.max(0, Math.min(100, c.strength_pct || 0)) / 100;
+        const dashOff = circ * (1 - pct);
+
+        const bmPulse = c.blood_moon
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4}" fill="none" stroke="#ef4444" stroke-width="2.2" class="pulse-ring" />`
+          : '';
+        const uaPulse = c.under_attack
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 3.5}" fill="none" stroke="#f59e0b" stroke-width="2" class="pulse-ring" />`
+          : '';
+
+        return `
+          <g class="castle-node" data-idx="${c.index}">
+            ${bmPulse}
+            ${uaPulse}
+            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="#0f172a" stroke-width="2.6" />
+            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="${m.color}" stroke-opacity="0.7" stroke-width="1.8"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"
+              transform="rotate(-90 ${c.px} ${c.py})" />
+            <circle class="node-core" cx="${c.px}" cy="${c.py}" r="${r}" fill="${m.color}" stroke="#020617" stroke-width="1.6" />
+            ${c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.42}" fill="#7f1d1d" />` : ''}
+            ${c.under_attack && !c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.36}" fill="#fef3c7" />` : ''}
+          </g>`;
+      }).join('');
+
+      // 4. Labels Layer
+      document.getElementById('layerLabels').innerHTML = castles.map(c => {
+        const r = getNodeRadius(c, maxCmd);
+        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px}" y="${c.py + r + 11}" text-anchor="middle" fill="#cbd5e1" font-size="9" font-weight="600" style="text-shadow:0 1px 3px #000">#${c.index}</text>`;
+      }).join('');
+
+      bindMapInteractions();
+      applyLayerVisibility();
+      updateVisualHighlights();
+      fitToView();
+
+      if (selectedIdx !== null && castleByIdx[selectedIdx]) {
+        renderInspector(castleByIdx[selectedIdx]);
+      }
+    }
+
+    function bindMapInteractions() {
+      const attach = el => {
+        const idx = Number(el.dataset.idx);
+        el.addEventListener('mouseenter', e => {
+          hoveredIdx = idx;
+          updateVisualHighlights();
+          showTooltip(castleByIdx[idx], e);
+        });
+        el.addEventListener('mousemove', e => {
+          if (hoveredIdx === idx) positionTooltip(e);
+        });
+        el.addEventListener('mouseleave', () => {
+          if (hoveredIdx === idx) {
+            hoveredIdx = null;
+            updateVisualHighlights();
+            hideTooltip();
+          }
+        });
+        el.addEventListener('click', e => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          selectCastle(idx, false);
+        });
+      };
+
+      document.querySelectorAll('#layerNodes .castle-node').forEach(attach);
+      document.querySelectorAll('#layerTerritories .sov-cell').forEach(attach);
+    }
+
+    function updateVisualHighlights() {
+      const focusIdx = hoveredIdx !== null ? hoveredIdx : selectedIdx;
+      const focusCastle = focusIdx !== null ? castleByIdx[focusIdx] : null;
+      const neighborSet = new Set(focusCastle ? [focusIdx, ...(focusCastle.adjacent || [])] : []);
+
+      const filterActive = document.getElementById('highlightFilter').value !== 'ALL' || document.getElementById('mapSearch').value.trim() !== '';
+
+      document.querySelectorAll('#layerTerritories .sov-cell').forEach(el => {
+        const idx = Number(el.dataset.idx);
+        const c = castleByIdx[idx];
+        const pass = matchesActiveFilters(c);
+
+        if (focusCastle) {
+          if (idx === focusIdx) {
+            el.setAttribute('fill-opacity', '0.48');
+            el.setAttribute('stroke-opacity', '0.95');
+            el.setAttribute('stroke-width', '2.2');
+          } else if (neighborSet.has(idx)) {
+            el.setAttribute('fill-opacity', '0.32');
+            el.setAttribute('stroke-opacity', '0.65');
+            el.setAttribute('stroke-width', '1.5');
+          } else {
+            el.setAttribute('fill-opacity', '0.07');
+            el.setAttribute('stroke-opacity', '0.12');
+            el.setAttribute('stroke-width', '1');
+          }
+        } else if (filterActive) {
+          el.setAttribute('fill-opacity', pass ? '0.42' : '0.06');
+          el.setAttribute('stroke-opacity', pass ? '0.8' : '0.1');
+          el.setAttribute('stroke-width', pass ? '1.6' : '1');
+        } else {
+          el.setAttribute('fill-opacity', '0.22');
+          el.setAttribute('stroke-opacity', '0.32');
+          el.setAttribute('stroke-width', '1.2');
+        }
+      });
+
+      document.querySelectorAll('#layerNodes .castle-node').forEach(el => {
+        const idx = Number(el.dataset.idx);
+        const c = castleByIdx[idx];
+        const core = el.querySelector('.node-core');
+        const pass = matchesActiveFilters(c);
+
+        if (idx === selectedIdx) {
+          core.setAttribute('stroke', '#facc15');
+          core.setAttribute('stroke-width', '3.2');
+          el.setAttribute('filter', 'url(#glowStrong)');
+        } else if (focusCastle && neighborSet.has(idx)) {
+          const isHostile = idx !== focusIdx && c.faction !== focusCastle.faction;
+          core.setAttribute('stroke', isHostile ? '#fbbf24' : '#ffffff');
+          core.setAttribute('stroke-width', '2.4');
+          el.removeAttribute('filter');
+        } else {
+          core.setAttribute('stroke', '#020617');
+          core.setAttribute('stroke-width', '1.6');
+          el.removeAttribute('filter');
+        }
+
+        let op = 1;
+        if (focusCastle && !neighborSet.has(idx)) op = 0.25;
+        else if (!focusCastle && filterActive && !pass) op = 0.18;
+        el.style.opacity = op;
+      });
+
+      document.querySelectorAll('#layerLinks .castle-link').forEach(el => {
+        const a = Number(el.dataset.a), b = Number(el.dataset.b);
+        const isHostile = castleByIdx[a]?.faction !== castleByIdx[b]?.faction;
+        if (focusCastle) {
+          const connected = a === focusIdx || b === focusIdx;
+          el.setAttribute('stroke-opacity', connected ? '0.95' : '0.07');
+          el.setAttribute('stroke-width', connected ? '2.6' : '0.8');
+          el.setAttribute('stroke', connected ? (isHostile ? '#fb7185' : '#facc15') : '#475569');
+        } else {
+          el.setAttribute('stroke-opacity', isHostile ? '0.45' : '0.24');
+          el.setAttribute('stroke-width', isHostile ? '1.5' : '1');
+          el.setAttribute('stroke', isHostile ? '#f59e0b' : '#475569');
+        }
+      });
+
+      document.querySelectorAll('#layerLabels .castle-label').forEach(el => {
+        const idx = Number(el.dataset.idx);
+        const c = castleByIdx[idx];
+        const pass = matchesActiveFilters(c);
+        if (focusCastle) {
+          el.style.opacity = neighborSet.has(idx) ? '1' : '0.15';
+        } else if (filterActive) {
+          el.style.opacity = pass ? '1' : '0.15';
+        } else {
+          el.style.opacity = '0.9';
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Hover Tooltip
+    // -----------------------------------------------------------------------
+    function showTooltip(c, event) {
+      if (!c) return;
+      const tip = document.getElementById('hoverTooltip');
+      const pct = Math.max(0, Math.min(100, c.strength_pct || 0));
+      const barCol = pct <= 20 ? 'bg-rose-500' : pct <= 55 ? 'bg-amber-400' : 'bg-emerald-500';
+
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sm text-amber-300">Castle #${c.index}</span>
+          ${factionBadge(c.faction)}
+        </div>
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <span class="text-slate-400">${esc(c.castle_type)}</span>
+          ${statusBadge(c)}
+        </div>
+        <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-400">Owner:</span>
+            <span class="font-semibold text-slate-100 truncate max-w-[165px]">${esc(c.owner)}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="text-slate-400">Captured:</span>
+            <span class="text-slate-300">${fmtRelative(c.captured_at)}</span>
+          </div>
+          <div class="space-y-1 pt-0.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="text-slate-400">Strength</span>
+              <span class="font-mono font-bold text-slate-100">${pct.toFixed(0)}% • ${rateText(c.hourly_rate_pp)}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full ${barCol}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-300">
+          <span>⚔️ <strong>${fmtNum(c.commanders)}</strong> Cmds</span>
+          <span>🔗 <strong class="${c.hostile_count ? 'text-rose-400' : 'text-emerald-400'}">${c.hostile_count}</strong> hostile / ${(c.allied_neighbors || []).length} ally</span>
+        </div>
+        <div class="text-[10px] text-amber-400/90 text-center border-t border-slate-800 pt-1.5">
+          Click for history &amp; linked castle owners
+        </div>`;
+
+      tip.classList.remove('hidden');
+      positionTooltip(event);
+    }
+
+    function positionTooltip(e) {
+      const tip = document.getElementById('hoverTooltip');
+      const pad = 16;
+      const w = tip.offsetWidth || 288;
+      const h = tip.offsetHeight || 220;
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+      if (left + w > window.innerWidth - 12) left = e.clientX - w - pad;
+      if (top + h > window.innerHeight - 12) top = e.clientY - h - pad;
+      tip.style.left = Math.max(8, left) + 'px';
+      tip.style.top = Math.max(8, top) + 'px';
+    }
+
+    function hideTooltip() {
+      document.getElementById('hoverTooltip').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. Click-to-Inspect Side Drawer (Overview + Linked Castles + History)
+    // -----------------------------------------------------------------------
+    function selectCastle(idx, flyTo = false) {
+      const c = castleByIdx[idx];
+      if (!c) return;
+      selectedIdx = idx;
+      document.getElementById('inspectorDrawer').classList.remove('hidden');
+      renderInspector(c);
+      updateVisualHighlights();
+      if (flyTo) centerOnCastle(c);
+    }
+
+    function deselectCastle() {
+      selectedIdx = null;
+      document.getElementById('inspectorDrawer').classList.add('hidden');
+      updateVisualHighlights();
+    }
+
+    function setDrawerTab(tab) {
+      drawerTab = tab;
+      const styles = {
+        active: 'px-3 py-1.5 rounded-md bg-amber-600 text-white font-semibold',
+        idle: 'px-3 py-1.5 rounded-md text-slate-400 hover:text-slate-100 hover:bg-slate-800/60',
+      };
+      document.getElementById('tabBtnOverview').className = tab === 'overview' ? styles.active : styles.idle;
+      document.getElementById('tabBtnLinks').className = tab === 'links' ? styles.active : styles.idle;
+      document.getElementById('tabBtnHistory').className = tab === 'history' ? styles.active : styles.idle;
+      if (selectedIdx !== null && castleByIdx[selectedIdx]) {
+        renderInspector(castleByIdx[selectedIdx]);
+      }
+    }
+
+    function getCastleHistoryBundle(idx) {
+      const hlg = historyPayload?.leagues?.[activeLeagueId];
+      if (!hlg) return null;
+      const sIdx = String(idx);
+      return {
+        stats: hlg.castle_stats?.[sIdx] || null,
+        activeFlags: hlg.active_flags?.[sIdx] || null,
+        events: (hlg.events || []).filter(e => Number(e.castle_index) === Number(idx)),
+        since: hlg.tracking_since_utc || '',
+      };
+    }
+
+    function renderInspector(c) {
+      document.getElementById('drawerTitleRow').innerHTML = `
+        <span class="text-base font-bold text-amber-400">Castle #${c.index}</span>
+        ${factionBadge(c.faction)}
+        ${statusBadge(c)}`;
+      document.getElementById('drawerSub').textContent =
+        `${c.castle_type}${c.block ? ' • Block ' + c.block : ''} • Captured ${fmtRelative(c.captured_at)}`;
+
+      const adjList = (c.adjacent || []).map(id => castleByIdx[id]).filter(Boolean);
+      const hist = getCastleHistoryBundle(c.index);
+
+      document.getElementById('tabBtnLinks').textContent = `Linked Castles (${adjList.length})`;
+      document.getElementById('tabBtnHistory').textContent = `History (${hist ? hist.events.length : 0})`;
+
+      const body = document.getElementById('drawerBody');
+
+      if (drawerTab === 'overview') {
+        const pct = Math.max(0, Math.min(100, c.strength_pct || 0));
+        const barCol = pct <= 20 ? 'bg-rose-500' : pct <= 55 ? 'bg-amber-400' : 'bg-emerald-500';
+        const af = hist?.activeFlags;
+
+        let flagTimerHtml = '';
+        if (af && (af.under_attack_since || af.blood_moon_since)) {
+          const items = [];
+          if (af.blood_moon_since) {
+            const mins = Math.max(0, Math.round((Date.now() - new Date(af.blood_moon_since).getTime()) / 60000));
+            items.push(`<div class="text-red-300">🩸 Blood Moon active for <strong>${fmtDuration(mins)}</strong> (since ${fmtLocalTime(af.blood_moon_since)})</div>`);
+          }
+          if (af.under_attack_since) {
+            const mins = Math.max(0, Math.round((Date.now() - new Date(af.under_attack_since).getTime()) / 60000));
+            const warn = mins >= 120 ? ' <span class="px-1.5 py-0.5 rounded bg-red-900 text-red-100 text-[10px] font-bold">POSSIBLE STUCK LOCK</span>' : '';
+            items.push(`<div class="text-amber-300">⚔️ Under Attack for <strong>${fmtDuration(mins)}</strong>${warn}</div>`);
+          }
+          flagTimerHtml = `<div class="p-3 rounded-lg bg-amber-950/35 border border-amber-500/40 space-y-1">${items.join('')}</div>`;
+        }
+
+        const quickLinksPreview = adjList
+          .sort((a, b) => (a.faction !== c.faction ? -1 : 1) - (b.faction !== c.faction ? -1 : 1))
+          .slice(0, 4)
+          .map(nb => {
+            const hostile = nb.faction !== c.faction && nb.faction !== 'Unclaimed';
+            return `
+              <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-2 rounded-lg bg-slate-900 hover:bg-slate-800 border ${hostile ? 'border-rose-500/35' : 'border-slate-800'} flex items-center justify-between gap-2 transition">
+                <div class="min-w-0">
+                  <div class="font-semibold text-slate-100">#${nb.index} ${hostile ? '<span class="text-rose-400 text-[10px]">HOSTILE</span>' : '<span class="text-emerald-400 text-[10px]">ALLY</span>'}</div>
+                  <div class="text-[11px] text-slate-400 truncate">${esc(nb.owner)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  ${factionBadge(nb.faction)}
+                  <div class="text-[10px] text-slate-400 mt-0.5">${nb.strength_pct}% • ${fmtNum(nb.commanders)} cmd</div>
+                </div>
+              </button>`;
+          }).join('');
+
+        body.innerHTML = `
+          ${flagTimerHtml}
+
+          <div class="p-3.5 rounded-xl bg-slate-900/80 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Current Owner</span>
+              <span class="font-bold text-slate-100">${esc(c.owner)}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400">Captured At</span>
+              <span class="text-slate-200">${fmtLocalTime(c.captured_at)} (${fmtRelative(c.captured_at)})</span>
+            </div>
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between">
+                <span class="text-slate-400">Relative Strength</span>
+                <span class="font-mono font-bold text-white">${pct.toFixed(1)}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full ${barCol}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] uppercase text-slate-400">Stationed Commanders</div>
+              <div class="text-lg font-bold text-amber-300 mt-0.5">${fmtNum(c.commanders)}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] uppercase text-slate-400">Hourly Attrition</div>
+              <div class="text-lg mt-0.5">${rateText(c.hourly_rate_pp)}</div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] uppercase text-slate-400">Hostile Neighbors</div>
+              <div class="text-lg font-bold ${c.hostile_count ? 'text-rose-400' : 'text-emerald-400'} mt-0.5">${c.hostile_count} <span class="text-xs font-normal text-slate-400">/ ${adjList.length}</span></div>
+            </div>
+            <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800">
+              <div class="text-[10px] uppercase text-slate-400">Enemy Border Cmds</div>
+              <div class="text-lg font-bold text-slate-200 mt-0.5">${fmtNum(c.enemy_neighbor_commanders)}</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400 leading-relaxed">
+            <strong class="text-slate-200">Hourly Formula:</strong> +0.50 base − (${c.hostile_count} hostile × 1.00) + (${fmtNum(c.net_extra_commanders)} net extra cmds × 0.05) = ${rateText(c.hourly_rate_pp)}
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Linked Castles Preview</span>
+              <button onclick="setDrawerTab('links')" class="text-[11px] text-amber-400 hover:underline">View all ${adjList.length} →</button>
+            </div>
+            <div class="space-y-1.5">${quickLinksPreview || '<div class="text-slate-500">No linked castles in API data.</div>'}</div>
+          </div>`;
+
+      } else if (drawerTab === 'links') {
+        const hostileLinks = adjList.filter(nb => nb.faction !== c.faction && nb.faction !== 'Unclaimed');
+        const alliedLinks = adjList.filter(nb => nb.faction === c.faction || nb.faction === 'Unclaimed');
+
+        const renderGroup = (title, items, isHostile) => {
+          if (!items.length) return '';
+          return `
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider ${isHostile ? 'text-rose-400' : 'text-emerald-400'}">${title} (${items.length})</div>
+              ${items.map(nb => `
+                <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border ${isHostile ? 'border-rose-500/40' : 'border-slate-800'} space-y-2 transition">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold text-amber-300">Castle #${nb.index}</span>
+                    <div class="flex items-center gap-1.5">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="text-slate-400">Owner: <strong class="text-slate-100">${esc(nb.owner)}</strong></span>
+                    <span class="text-slate-500">${fmtRelative(nb.captured_at)}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-slate-300 pt-1 border-t border-slate-800/80">
+                    <span>Strength: <strong>${nb.strength_pct}%</strong> (${rateText(nb.hourly_rate_pp)})</span>
+                    <span>Cmds: <strong class="text-amber-300">${fmtNum(nb.commanders)}</strong></span>
+                  </div>
+                </button>`).join('')}
+            </div>`;
+        };
+
+        body.innerHTML = adjList.length
+          ? `<p class="text-[11px] text-slate-400">Click any linked castle below to fly the map directly to it and inspect its neighbors.</p>
+             ${renderGroup('Hostile Border Castles', hostileLinks, true)}
+             ${renderGroup('Allied / Adjacent Castles', alliedLinks, false)}`
+          : `<div class="text-slate-500 py-8 text-center">No adjacent castle links reported for Castle #${c.index}.</div>`;
+
+      } else {
+        // History Tab
+        if (!hist) {
+          body.innerHTML = `
+            <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 space-y-2">
+              <div class="font-semibold text-amber-300">History archive not loaded yet</div>
+              <p>Once <code>castles_history.json</code> is generated by your hourly GitHub Action, every flip, betrayal, Blood Moon, and siege for Castle #${c.index} will appear here automatically.</p>
+            </div>`;
+          return;
+        }
+
+        const st = hist.stats || { flips: 0, betrayals: 0, owner_changes: 0, blood_moons: 0, sieges: 0 };
+        const eventBadgeMap = {
+          faction_flip:     ['🏰 Faction Flip', 'bg-amber-950 text-amber-300 border-amber-600/50'],
+          betrayal:         ['🗡️ Betrayal', 'bg-purple-950 text-purple-300 border-purple-600/50'],
+          owner_change:     ['👤 Owner Change', 'bg-sky-950 text-sky-300 border-sky-700/50'],
+          blood_moon_start: ['🩸 Blood Moon ON', 'bg-red-950 text-red-300 border-red-600/60'],
+          blood_moon_end:   ['🌑 Blood Moon OFF', 'bg-slate-800 text-slate-300 border-slate-700'],
+          attack_start:     ['⚔️ Siege Started', 'bg-orange-950 text-orange-300 border-orange-600/50'],
+          attack_end:       ['🛡️ Siege Cleared', 'bg-emerald-950 text-emerald-300 border-emerald-700/50'],
+        };
+
+        const evHtml = hist.events.length
+          ? hist.events.slice(0, 60).map(e => {
+              const [lbl, cls] = eventBadgeMap[e.type] || [esc(e.type), 'bg-slate-800 text-slate-300 border-slate-700'];
+              let line = '';
+              if (e.type === 'faction_flip' || e.type === 'betrayal') {
+                line = `${factionBadge(e.from_faction)} → ${factionBadge(e.to_faction)}<div class="text-[11px] text-slate-400 mt-1">${esc(e.from_owner)} → <strong class="text-slate-100">${esc(e.to_owner)}</strong></div>`;
+              } else if (e.type === 'owner_change') {
+                line = `<div class="text-[11px] text-slate-400">${esc(e.from_owner)} → <strong class="text-slate-100">${esc(e.to_owner)}</strong></div>`;
+              } else {
+                const dur = e.duration_mins !== null && e.duration_mins !== undefined
+                  ? ` • Active <strong>${fmtDuration(e.duration_mins)}</strong>` : '';
+                line = `<div class="text-[11px] text-slate-400">Owner: <span class="text-slate-200">${esc(e.to_owner)}</span>${dur}</div>`;
+              }
+              return `
+                <div class="p-3 rounded-lg bg-slate-900/80 border border-slate-800 space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded font-semibold border text-[11px] ${cls}">${lbl}</span>
+                    <span class="text-[10px] text-slate-400">${fmtLocalTime(e.ts)}</span>
+                  </div>
+                  <div>${line}</div>
+                </div>`;
+            }).join('')
+          : `<div class="text-slate-500 py-6 text-center">No flips or flag changes recorded for Castle #${c.index} since ${fmtLocalTime(hist.since)}.</div>`;
+
+        body.innerHTML = `
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Flips</div>
+              <div class="text-base font-bold text-amber-300">${st.flips}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Owners</div>
+              <div class="text-base font-bold text-sky-300">${st.owner_changes}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Blood Moons</div>
+              <div class="text-base font-bold text-red-400">${st.blood_moons}</div>
+            </div>
+            <div class="p-2 rounded-lg bg-slate-900 border border-slate-800">
+              <div class="text-[10px] text-slate-400">Sieges</div>
+              <div class="text-base font-bold text-orange-300">${st.sieges}</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-400">
+            <span>Recorded Events (${hist.events.length})</span>
+            <a href="./history.html" class="text-amber-400 hover:underline">Full League Log →</a>
+          </div>
+          <div class="space-y-2">${evHtml}</div>`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. Pan, Zoom, Fly-To & Layer Toggles
+    // -----------------------------------------------------------------------
+    function applyTransform() {
+      document.getElementById('viewportGroup').setAttribute(
+        'transform',
+        `translate(${view.x.toFixed(1)}, ${view.y.toFixed(1)}) scale(${view.scale.toFixed(4)})`
+      );
+    }
+
+    function fitToView() {
+      const svg = document.getElementById('sovSvg');
+      const w = svg.clientWidth || 1000;
+      const h = svg.clientHeight || 700;
+      if (!castles.length) return;
+
+      const xs = castles.map(c => c.px);
+      const ys = castles.map(c => c.py);
+      const minX = Math.min(...xs) - 90, maxX = Math.max(...xs) + 90;
+      const minY = Math.min(...ys) - 90, maxY = Math.max(...ys) + 90;
+      const spanX = Math.max(100, maxX - minX);
+      const spanY = Math.max(100, maxY - minY);
+
+      view.scale = Math.min(w / spanX, h / spanY) * 0.9;
+      view.x = w / 2 - ((minX + maxX) / 2) * view.scale;
+      view.y = h / 2 - ((minY + maxY) / 2) * view.scale;
+      applyTransform();
+    }
+
+    function zoomBy(factor, cx, cy) {
+      const svg = document.getElementById('sovSvg');
+      const mx = cx !== undefined ? cx : (svg.clientWidth / 2);
+      const my = cy !== undefined ? cy : (svg.clientHeight / 2);
+      const next = Math.max(0.35, Math.min(6, view.scale * factor));
+      const ratio = next / view.scale;
+      view.x = mx - (mx - view.x) * ratio;
+      view.y = my - (my - view.y) * ratio;
+      view.scale = next;
+      applyTransform();
+    }
+
+    function centerOnCastle(c) {
+      const svg = document.getElementById('sovSvg');
+      const w = svg.clientWidth || 1000;
+      const h = svg.clientHeight || 700;
+      view.scale = Math.max(view.scale, 1.35);
+      view.x = w / 2 - c.px * view.scale;
+      view.y = h / 2 - c.py * view.scale;
+      applyTransform();
+    }
+
+    function applyLayerVisibility() {
+      document.getElementById('layerTerritories').style.display = layers.sov ? '' : 'none';
+      document.getElementById('layerLinks').style.display = layers.links ? '' : 'none';
+      document.getElementById('layerLabels').style.display = layers.labels ? '' : 'none';
+
+      const setBtn = (id, on) => {
+        document.getElementById(id).className = on
+          ? 'px-2 py-0.5 rounded bg-amber-600 text-white font-semibold'
+          : 'px-2 py-0.5 rounded text-slate-400 hover:bg-slate-800';
+      };
+      setBtn('togSov', layers.sov);
+      setBtn('togLinks', layers.links);
+      setBtn('togLabels', layers.labels);
+    }
+
+    function toggleLayer(key) {
+      layers[key] = !layers[key];
+      applyLayerVisibility();
+    }
+
+    function toggleFlipY() {
+      flipY = !flipY;
+      localStorage.setItem('poe2_sovmap_flipy', flipY ? '1' : '0');
+      renderMap();
+    }
+
+    function clearSearch() {
+      document.getElementById('mapSearch').value = '';
+      document.getElementById('btnClearSearch').classList.add('hidden');
+      updateVisualHighlights();
+    }
+
+    function setupCanvasEvents() {
+      const svg = document.getElementById('sovSvg');
+
+      svg.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = svg.getBoundingClientRect();
+        zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      svg.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        dragMoved = false;
+        dragStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+        svg.classList.add('dragging');
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.hypot(dx, dy) > 4) dragMoved = true;
+        view.x = dragStart.vx + dx;
+        view.y = dragStart.vy + dy;
+        applyTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        svg.classList.remove('dragging');
+      });
+
+      svg.addEventListener('click', () => {
+        if (!dragMoved && selectedIdx !== null) {
+          deselectCastle();
+        }
+      });
+
+      document.getElementById('mapSearch').addEventListener('input', e => {
+        document.getElementById('btnClearSearch').classList.toggle('hidden', !e.target.value.trim());
+        updateVisualHighlights();
+      });
+
+      document.getElementById('mapSearch').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const hit = castles.find(matchesActiveFilters);
+          if (hit) selectCastle(hit.index, true);
+        }
+      });
+
+      document.getElementById('highlightFilter').addEventListener('change', updateVisualHighlights);
+      document.getElementById('sizeMode').addEventListener('change', renderMap);
+      window.addEventListener('resize', () => applyTransform());
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. Boot (Loads Live Snapshot + Optional History Archive Together)
+    // -----------------------------------------------------------------------
+    async function init() {
+      setupCanvasEvents();
+      try {
+        const [liveRes, histRes] = await Promise.allSettled([
+          fetch('./castles_data.json'),
+          fetch('./castles_history.json'),
+        ]);
+
+        if (liveRes.status !== 'fulfilled' || !liveRes.value.ok) {
+          throw new Error(`Could not load castles_data.json (HTTP ${liveRes.value?.status || 'ERR'})`);
+        }
+        livePayload = await liveRes.value.json();
+
+        if (histRes.status === 'fulfilled' && histRes.value.ok) {
+          historyPayload = await histRes.value.json();
+        }
+
+        const leagues = Object.values(livePayload.leagues || {});
+        if (!leagues.length) throw new Error('No leagues found in castles_data.json yet.');
+
+        const sel = document.getElementById('leagueSelect');
+        sel.innerHTML = leagues.map(l => `<option value="${esc(l.id)}">${esc(l.label)}</option>`).join('');
+        activeLeagueId = livePayload.meta?.default_league || leagues[0].id;
+        sel.value = activeLeagueId;
+
+        sel.addEventListener('change', () => {
+          activeLeagueId = sel.value;
+          selectedIdx = null;
+          document.getElementById('inspectorDrawer').classList.add('hidden');
+          renderMap();
+        });
+
+        renderMap();
+      } catch (err) {
+        const box = document.getElementById('mapNotice');
+        box.textContent = `${err.message}. Run your "PoE 2 Live Castle API Sync" workflow first to generate castles_data.json.`;
+        box.classList.remove('hidden');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
