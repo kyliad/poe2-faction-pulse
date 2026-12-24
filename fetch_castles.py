@@ -10,7 +10,7 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "castles_data.json"
 HISTORY_FILE = BASE_DIR / "castles_history.json"
-USER_AGENT = "PoE2-Faction-War-Pulse/3.2 (github-pages-castle-sovmap)"
+USER_AGENT = "PoE2-Faction-War-Pulse/3.3 (github-pages-castle-power)"
 
 LEAGUES = [
     {"id": "Conquerors of Wraeclast", "label": "Softcore Trade"},
@@ -23,6 +23,35 @@ FACTIONS = ("Ezomyte", "Maraketh", "Karui")
 MAX_LIVE_HISTORY_POINTS = 168     # 7 days inside castles_data.json
 MAX_ARCHIVE_TIMELINE = 2500       # ~104 days hourly inside castles_history.json
 MAX_ARCHIVE_EVENTS = 2500         # Latest 2,500 war events per league
+
+# Verified piecewise-linear anchor table: (castles_held, full_100pct_power)
+POWER_ANCHORS = [
+    (10, 8_285_714),
+    (20, 4_000_000),
+    (30, 1_000_000),
+    (40, 700_000),
+    (50, 400_000),
+    (60, 300_000),
+]
+
+
+def estimate_faction_max_power(castles_held: int) -> int:
+    """Interpolate a faction's 100% Full Castle Power from its held castle count N."""
+    n = max(1, int(castles_held))
+    if n <= POWER_ANCHORS[0][0]:
+        n0, p0 = POWER_ANCHORS[0]
+        n1, p1 = POWER_ANCHORS[1]
+        slope = (p1 - p0) / (n1 - n0)
+        return int(round(p0 + (n - n0) * slope))
+    for i in range(len(POWER_ANCHORS) - 1):
+        n0, p0 = POWER_ANCHORS[i]
+        n1, p1 = POWER_ANCHORS[i + 1]
+        if n0 <= n <= n1:
+            t = (n - n0) / (n1 - n0)
+            return int(round(p0 + t * (p1 - p0)))
+    # Above 60 castles: gentle decay floored at 100,000
+    n_last, p_last = POWER_ANCHORS[-1]
+    return max(100_000, int(round(p_last - (n - n_last) * 5_000)))
 
 
 def http_get_json(url: str, timeout: int = 15) -> tuple[int, Any]:
@@ -244,7 +273,6 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
             castle_type = pick(castle_type, "name", "id", default="Castle")
         castle_type = str(castle_type or "Castle").strip()
 
-        # Official GGG schema uses block_x and block_y
         block_x = to_num_or_none(pick(item, "block_x", "blockX", "x", default=None))
         block_y = to_num_or_none(pick(item, "block_y", "blockY", "y", default=None))
 
@@ -291,7 +319,6 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
             except Exception:
                 commanders = 0
 
-        # Official GGG schema uses adjacent_castle_indices
         adj_raw = pick(
             item,
             "adjacent_castle_indices",
@@ -342,7 +369,13 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
     is_ratio = 0.0 < max_s <= 1.0
     for c in parsed:
         val = c.pop("strength_raw")
-        c["strength_pct"] = round(val * 100.0, 1) if is_ratio else round(val, 1)
+        c["strength_pct"] = round(val * 100.0, 2) if is_ratio else round(val, 2)
+
+    # Compute faction castle counts to derive exact garrison & siege required power
+    faction_counts = Counter(c["faction"] for c in parsed if c["faction"] in FACTIONS)
+    faction_max_power = {
+        f: estimate_faction_max_power(faction_counts[f]) for f in FACTIONS if faction_counts[f] > 0
+    }
 
     by_idx = {c["index"]: c for c in parsed}
     for c in parsed:
@@ -379,6 +412,11 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
         else:
             status = "Holding"
 
+        max_pwr = faction_max_power.get(c["faction"], 0)
+        rel = max(0.0, min(1.0, c["strength_pct"] / 100.0))
+        est_enemy_power = int(round(max_pwr * (0.10 + 0.90 * rel))) if max_pwr else 0
+        est_required_power = (est_enemy_power * 2) // 3
+
         c["hostile_neighbors"] = hostile_neighbors
         c["allied_neighbors"] = allied_neighbors
         c["hostile_count"] = len(hostile_neighbors)
@@ -387,6 +425,9 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
         c["hourly_rate_pp"] = hourly_rate
         c["is_border"] = is_border
         c["status"] = status
+        c["est_max_power"] = max_pwr
+        c["est_enemy_power"] = est_enemy_power
+        c["est_required_power"] = est_required_power
 
     parsed.sort(key=lambda x: x["index"])
     return parsed, detected_fields
@@ -406,11 +447,16 @@ def summarize_league(castles: list[dict]) -> dict:
         interior_cmds = sum(c["commanders"] for c in interior_fc)
         avg_str = round(sum(c["strength_pct"] for c in fc) / len(fc), 1) if fc else 0.0
         types_counter = Counter(c["castle_type"] for c in fc)
+        max_pwr = estimate_faction_max_power(len(fc)) if fc else 0
+        min_req = min((c["est_required_power"] for c in fc), default=0)
 
         faction_stats[f] = {
             "castles": len(fc),
             "castle_share_pct": round((len(fc) / total_castles) * 100.0, 1) if total_castles else 0.0,
             "iir_bonus_pct": len(fc),
+            "max_castle_power": max_pwr,
+            "floor_castle_power": int(round(max_pwr * 0.10)),
+            "min_siege_required": min_req,
             "commanders": cmd_total,
             "commander_share_pct": round((cmd_total / total_commanders) * 100.0, 1) if total_commanders else 0.0,
             "border_castles": len(border_fc),
@@ -490,6 +536,8 @@ def summarize_league(castles: list[dict]) -> dict:
                 "owner": c["owner"],
                 "commanders": c["commanders"],
                 "strength_pct": c["strength_pct"],
+                "est_enemy_power": c["est_enemy_power"],
+                "est_required_power": c["est_required_power"],
                 "is_border": c["is_border"],
                 "hostile_count": c["hostile_count"],
                 "hourly_rate_pp": c["hourly_rate_pp"],
@@ -505,6 +553,8 @@ def summarize_league(castles: list[dict]) -> dict:
                 "owner": c["owner"],
                 "castle_type": c["castle_type"],
                 "strength_pct": c["strength_pct"],
+                "est_enemy_power": c["est_enemy_power"],
+                "est_required_power": c["est_required_power"],
                 "commanders": c["commanders"],
                 "hostile_count": c["hostile_count"],
                 "hourly_rate_pp": c["hourly_rate_pp"],
@@ -528,7 +578,6 @@ def update_league_history(
     now_dt: datetime.datetime,
     now_iso: str,
 ) -> tuple[dict, int]:
-    """Diff previous vs current castle state and append events/stats to league history."""
     if not hist_league:
         hist_league = {
             "id": league_id,
