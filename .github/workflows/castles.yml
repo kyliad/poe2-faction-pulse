@@ -1,12 +1,18 @@
-name: PoE 2 Live Castle API Sync (Hourly)
+name: PoE 2 Live Castle API Sync (Every 10m)
 
 on:
   schedule:
-    - cron: "5 * * * *"
+    # Runs every 10 minutes on off-peak minutes (:07, :17, :27, :37, :47, :57)
+    # Stays safely under GitHub Pages' 10 builds/hour soft limit while dodging :00/:15/:30/:45 queues
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: poe2-castle-api-sync
+  cancel-in-progress: false
 
 jobs:
   sync-castles:
@@ -31,6 +37,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to castle files."
           else
-            git commit -m "chore: hourly GGG castle API & history sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
+            git commit -m "chore: 10m GGG castle API & history sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
             git push
           fi
