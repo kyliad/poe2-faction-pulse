@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War Historical Archive",
-    "last_updated_utc": "2026-12-24T03:52:16Z",
+    "last_updated_utc": "2026-12-24T04:15:34Z",
     "default_league": "Conquerors of Wraeclast",
-    "status": "Softcore Trade: 100 castles, +5 events (EZ 31 / MK 41 / KA 28) | Hardcore Trade: HTTP 404 | SSF Softcore: 99 castles, +0 events (EZ 38 / MK 33 / KA 28) | HC SSF: 84 castles, +0 events (EZ 30 / MK 12 / KA 42)"
+    "status": "Softcore Trade: 100 castles, 100 coords, 201 links, +4 events | Hardcore Trade: HTTP 404 | SSF Softcore: 99 castles, 99 coords, 206 links, +1 events | HC SSF: 84 castles, 84 coords, 163 links, +0 events"
   },
   "leagues": {
     "Conquerors of Wraeclast": {
       "id": "Conquerors of Wraeclast",
       "label": "Softcore Trade",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-24T03:52:16Z",
-      "snapshots_recorded": 64,
+      "last_updated_utc": "2026-12-24T04:15:34Z",
+      "snapshots_recorded": 65,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -778,9 +778,85 @@
           "cmd_Karui": 3635,
           "blood_moons": 0,
           "under_attack": 1
+        },
+        {
+          "ts": "2026-12-24T04:15:34Z",
+          "label": "Dec 24 04:15",
+          "Ezomyte": 32,
+          "Maraketh": 41,
+          "Karui": 27,
+          "cmd_Ezomyte": 20604,
+          "cmd_Maraketh": 4807,
+          "cmd_Karui": 3612,
+          "blood_moons": 0,
+          "under_attack": 1
         }
       ],
       "events": [
+        {
+          "id": "2026-12-24T04:15:34Z_32_faction_flip",
+          "ts": "2026-12-24T03:51:03Z",
+          "detected_ts": "2026-12-24T04:15:34Z",
+          "type": "faction_flip",
+          "castle_index": 32,
+          "castle_type": "Castle",
+          "from_faction": "Maraketh",
+          "to_faction": "Ezomyte",
+          "from_owner": "Irony#5139",
+          "to_owner": "BenjiJax#6821",
+          "strength_pct": 100.0,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
+        {
+          "id": "2026-12-24T04:15:34Z_32_ua_end",
+          "ts": "2026-12-24T04:15:34Z",
+          "detected_ts": "2026-12-24T04:15:34Z",
+          "type": "attack_end",
+          "castle_index": 32,
+          "castle_type": "Castle",
+          "from_faction": "Ezomyte",
+          "to_faction": "Ezomyte",
+          "from_owner": "BenjiJax#6821",
+          "to_owner": "BenjiJax#6821",
+          "strength_pct": 100.0,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": 23
+        },
+        {
+          "id": "2026-12-24T04:15:34Z_39_ua_start",
+          "ts": "2026-12-24T04:15:34Z",
+          "detected_ts": "2026-12-24T04:15:34Z",
+          "type": "attack_start",
+          "castle_index": 39,
+          "castle_type": "Castle",
+          "from_faction": "Maraketh",
+          "to_faction": "Maraketh",
+          "from_owner": "Mad_King_Slayer#2514",
+          "to_owner": "Mad_King_Slayer#2514",
+          "strength_pct": 80.3,
+          "commanders": 27,
+          "blood_moon": false,
+          "duration_mins": null
+        },
+        {
+          "id": "2026-12-24T04:15:34Z_58_faction_flip",
+          "ts": "2026-12-24T04:03:31Z",
+          "detected_ts": "2026-12-24T04:15:34Z",
+          "type": "faction_flip",
+          "castle_index": 58,
+          "castle_type": "Castle",
+          "from_faction": "Karui",
+          "to_faction": "Maraketh",
+          "from_owner": "Pugapro#0428",
+          "to_owner": "dreamingfly32#4090",
+          "strength_pct": 99.6,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
         {
           "id": "2026-12-24T03:52:16Z_10_faction_flip",
           "ts": "2026-12-24T03:21:55Z",
@@ -3585,7 +3661,7 @@
       "castle_stats": {
         "0": {
           "index": 0,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "IIuyIIuy#2065",
           "current_captured_at": "2026-12-23T20:54:55Z",
@@ -3598,7 +3674,7 @@
         },
         "1": {
           "index": 1,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "My_secret_friend#2885",
           "current_captured_at": "2026-12-15T01:01:22Z",
@@ -3611,7 +3687,7 @@
         },
         "2": {
           "index": 2,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "CaptainLance9#7822",
           "current_captured_at": "2026-12-17T04:59:18Z",
@@ -3624,7 +3700,7 @@
         },
         "3": {
           "index": 3,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "zhenya_unbegaun#4090",
           "current_captured_at": "2026-12-21T13:21:35Z",
@@ -3637,7 +3713,7 @@
         },
         "4": {
           "index": 4,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "asgilian2#4998",
           "current_captured_at": "2026-12-23T23:58:02Z",
@@ -3650,7 +3726,7 @@
         },
         "5": {
           "index": 5,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "夜煮雨#5206",
           "current_captured_at": "2026-12-16T16:29:43Z",
@@ -3663,7 +3739,7 @@
         },
         "6": {
           "index": 6,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "king1852#3033",
           "current_captured_at": "2026-12-22T22:40:56Z",
@@ -3676,7 +3752,7 @@
         },
         "7": {
           "index": 7,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Тихий#1220",
           "current_captured_at": "2026-12-23T22:45:27Z",
@@ -3689,7 +3765,7 @@
         },
         "8": {
           "index": 8,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "BigPapy#3502",
           "current_captured_at": "2026-12-15T19:09:29Z",
@@ -3702,7 +3778,7 @@
         },
         "9": {
           "index": 9,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Chorzo#3240",
           "current_captured_at": "2026-12-17T20:20:28Z",
@@ -3715,7 +3791,7 @@
         },
         "10": {
           "index": 10,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Denkor15#2691",
           "current_captured_at": "2026-12-24T03:21:55Z",
@@ -3728,7 +3804,7 @@
         },
         "11": {
           "index": 11,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "TonEX#0294",
           "current_captured_at": "2026-12-21T00:15:14Z",
@@ -3741,7 +3817,7 @@
         },
         "12": {
           "index": 12,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Rock_And_Troll#0353",
           "current_captured_at": "2026-12-24T01:58:30Z",
@@ -3754,7 +3830,7 @@
         },
         "13": {
           "index": 13,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-19T09:40:16Z",
@@ -3767,7 +3843,7 @@
         },
         "14": {
           "index": 14,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lazykilla123#5042",
           "current_captured_at": "2026-12-23T22:18:48Z",
@@ -3780,7 +3856,7 @@
         },
         "15": {
           "index": 15,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lazykilla123#5042",
           "current_captured_at": "2026-12-19T21:47:12Z",
@@ -3793,7 +3869,7 @@
         },
         "16": {
           "index": 16,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "mode_core#7253",
           "current_captured_at": "2026-12-15T12:39:43Z",
@@ -3806,7 +3882,7 @@
         },
         "17": {
           "index": 17,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "DongQuong#5114",
           "current_captured_at": "2026-12-15T20:50:19Z",
@@ -3819,7 +3895,7 @@
         },
         "18": {
           "index": 18,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "顾锦#3983",
           "current_captured_at": "2026-12-13T07:46:27Z",
@@ -3832,7 +3908,7 @@
         },
         "19": {
           "index": 19,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Robinson#3224",
           "current_captured_at": "2026-12-24T02:25:25Z",
@@ -3845,7 +3921,7 @@
         },
         "20": {
           "index": 20,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "LightningNorth#4664",
           "current_captured_at": "2026-12-22T15:20:07Z",
@@ -3858,7 +3934,7 @@
         },
         "21": {
           "index": 21,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "WalangPo#0081",
           "current_captured_at": "2026-12-21T07:12:20Z",
@@ -3871,7 +3947,7 @@
         },
         "22": {
           "index": 22,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Cloakin#9634",
           "current_captured_at": "2026-12-18T04:18:31Z",
@@ -3884,7 +3960,7 @@
         },
         "23": {
           "index": 23,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Benwastaken#2446",
           "current_captured_at": "2026-12-21T12:23:12Z",
@@ -3897,7 +3973,7 @@
         },
         "24": {
           "index": 24,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Endalay#2304",
           "current_captured_at": "2026-12-22T18:33:03Z",
@@ -3910,7 +3986,7 @@
         },
         "25": {
           "index": 25,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "BenjiJax#6821",
           "current_captured_at": "2026-12-20T22:19:37Z",
@@ -3923,7 +3999,7 @@
         },
         "26": {
           "index": 26,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Scol91#6263",
           "current_captured_at": "2026-12-20T19:57:18Z",
@@ -3936,7 +4012,7 @@
         },
         "27": {
           "index": 27,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "HoeHeff#3239",
           "current_captured_at": "2026-12-19T20:41:37Z",
@@ -3949,7 +4025,7 @@
         },
         "28": {
           "index": 28,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "dajiang#3686",
           "current_captured_at": "2026-12-23T07:08:12Z",
@@ -3962,7 +4038,7 @@
         },
         "29": {
           "index": 29,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "fubgun#1755",
           "current_captured_at": "2026-12-24T00:02:28Z",
@@ -3975,7 +4051,7 @@
         },
         "30": {
           "index": 30,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "SensaçãoDeDesespero#4682",
           "current_captured_at": "2026-12-13T10:08:09Z",
@@ -3988,7 +4064,7 @@
         },
         "31": {
           "index": 31,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "spazzfragg#4664",
           "current_captured_at": "2026-12-24T01:42:47Z",
@@ -4001,20 +4077,20 @@
         },
         "32": {
           "index": 32,
-          "castle_type": "Standard",
-          "current_faction": "Maraketh",
-          "current_owner": "Irony#5139",
-          "current_captured_at": "2026-12-16T05:29:21Z",
-          "flips": 0,
+          "castle_type": "Castle",
+          "current_faction": "Ezomyte",
+          "current_owner": "BenjiJax#6821",
+          "current_captured_at": "2026-12-24T03:51:03Z",
+          "flips": 1,
           "betrayals": 0,
-          "owner_changes": 0,
+          "owner_changes": 1,
           "blood_moons": 0,
           "sieges": 2,
-          "last_event_ts": "2026-12-24T03:52:16Z"
+          "last_event_ts": "2026-12-24T03:51:03Z"
         },
         "33": {
           "index": 33,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Khardor#5544",
           "current_captured_at": "2026-12-20T12:52:27Z",
@@ -4027,7 +4103,7 @@
         },
         "34": {
           "index": 34,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "techno_wizard#4666",
           "current_captured_at": "2026-12-19T18:27:43Z",
@@ -4040,7 +4116,7 @@
         },
         "35": {
           "index": 35,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "EppenHeimer#2780",
           "current_captured_at": "2026-12-21T10:09:21Z",
@@ -4053,7 +4129,7 @@
         },
         "36": {
           "index": 36,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-15T23:01:05Z",
@@ -4066,7 +4142,7 @@
         },
         "37": {
           "index": 37,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "AsterixLeGaulois#3480",
           "current_captured_at": "2026-12-18T13:22:35Z",
@@ -4079,7 +4155,7 @@
         },
         "38": {
           "index": 38,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-14T09:57:40Z",
@@ -4092,7 +4168,7 @@
         },
         "39": {
           "index": 39,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Mad_King_Slayer#2514",
           "current_captured_at": "2026-12-23T22:34:46Z",
@@ -4100,12 +4176,12 @@
           "betrayals": 0,
           "owner_changes": 1,
           "blood_moons": 0,
-          "sieges": 0,
-          "last_event_ts": "2026-12-23T22:34:46Z"
+          "sieges": 1,
+          "last_event_ts": "2026-12-24T04:15:34Z"
         },
         "40": {
           "index": 40,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "blessedflipper#7597",
           "current_captured_at": "2026-12-23T14:34:14Z",
@@ -4118,7 +4194,7 @@
         },
         "41": {
           "index": 41,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "aer0plane#4647",
           "current_captured_at": "2026-12-23T16:57:31Z",
@@ -4131,7 +4207,7 @@
         },
         "42": {
           "index": 42,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "MSN#6849",
           "current_captured_at": "2026-12-24T02:17:39Z",
@@ -4144,7 +4220,7 @@
         },
         "43": {
           "index": 43,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "키안세르#5047",
           "current_captured_at": "2026-12-13T15:58:19Z",
@@ -4157,7 +4233,7 @@
         },
         "44": {
           "index": 44,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "popo041111#3482",
           "current_captured_at": "2026-12-19T18:42:56Z",
@@ -4170,7 +4246,7 @@
         },
         "45": {
           "index": 45,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "billnyethepieguy#0265",
           "current_captured_at": "2026-12-23T22:47:11Z",
@@ -4183,7 +4259,7 @@
         },
         "46": {
           "index": 46,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "yakanzz#0161",
           "current_captured_at": "2026-12-23T04:33:57Z",
@@ -4196,7 +4272,7 @@
         },
         "47": {
           "index": 47,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Madimonster#3479",
           "current_captured_at": "2026-12-20T12:46:37Z",
@@ -4209,7 +4285,7 @@
         },
         "48": {
           "index": 48,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Megalodon#2135",
           "current_captured_at": "2026-12-23T22:12:00Z",
@@ -4222,7 +4298,7 @@
         },
         "49": {
           "index": 49,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Able7915#4515",
           "current_captured_at": "2026-12-21T17:58:03Z",
@@ -4235,7 +4311,7 @@
         },
         "50": {
           "index": 50,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Wolfi3107#6167",
           "current_captured_at": "2026-12-23T13:06:58Z",
@@ -4248,7 +4324,7 @@
         },
         "51": {
           "index": 51,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "LightningNorth#4664",
           "current_captured_at": "2026-12-21T08:17:32Z",
@@ -4261,7 +4337,7 @@
         },
         "52": {
           "index": 52,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "IIIEBAJIbE#2949",
           "current_captured_at": "2026-12-22T18:30:07Z",
@@ -4274,7 +4350,7 @@
         },
         "53": {
           "index": 53,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "NEINENISOAEFPASD#2485",
           "current_captured_at": "2026-12-20T04:04:05Z",
@@ -4287,7 +4363,7 @@
         },
         "54": {
           "index": 54,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "vocayear#0309",
           "current_captured_at": "2026-12-21T19:12:03Z",
@@ -4300,7 +4376,7 @@
         },
         "55": {
           "index": 55,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "키안세르#5047",
           "current_captured_at": "2026-12-14T02:44:02Z",
@@ -4313,7 +4389,7 @@
         },
         "56": {
           "index": 56,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "JohnPoe#8083",
           "current_captured_at": "2026-12-20T16:23:39Z",
@@ -4326,7 +4402,7 @@
         },
         "57": {
           "index": 57,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "bagdadiraq#2863",
           "current_captured_at": "2026-12-23T20:24:06Z",
@@ -4339,20 +4415,20 @@
         },
         "58": {
           "index": 58,
-          "castle_type": "Standard",
-          "current_faction": "Karui",
-          "current_owner": "Pugapro#0428",
-          "current_captured_at": "2026-12-22T03:59:02Z",
-          "flips": 2,
+          "castle_type": "Castle",
+          "current_faction": "Maraketh",
+          "current_owner": "dreamingfly32#4090",
+          "current_captured_at": "2026-12-24T04:03:31Z",
+          "flips": 3,
           "betrayals": 0,
-          "owner_changes": 2,
+          "owner_changes": 3,
           "blood_moons": 0,
           "sieges": 0,
-          "last_event_ts": "2026-12-22T03:59:02Z"
+          "last_event_ts": "2026-12-24T04:03:31Z"
         },
         "59": {
           "index": 59,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "SensaçãoDeDesespero#4682",
           "current_captured_at": "2026-12-13T12:44:28Z",
@@ -4365,7 +4441,7 @@
         },
         "60": {
           "index": 60,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "haohao#2227",
           "current_captured_at": "2026-12-14T04:21:13Z",
@@ -4378,7 +4454,7 @@
         },
         "61": {
           "index": 61,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "DongQuong#5114",
           "current_captured_at": "2026-12-15T19:26:57Z",
@@ -4391,7 +4467,7 @@
         },
         "62": {
           "index": 62,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "ChipperW#6121",
           "current_captured_at": "2026-12-14T21:44:41Z",
@@ -4404,7 +4480,7 @@
         },
         "63": {
           "index": 63,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Pugapro#0428",
           "current_captured_at": "2026-12-20T23:24:15Z",
@@ -4417,7 +4493,7 @@
         },
         "64": {
           "index": 64,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "TheuberClips#2320",
           "current_captured_at": "2026-12-21T08:34:47Z",
@@ -4430,7 +4506,7 @@
         },
         "65": {
           "index": 65,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "strujax#4239",
           "current_captured_at": "2026-12-21T15:14:52Z",
@@ -4443,7 +4519,7 @@
         },
         "66": {
           "index": 66,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "NZNathan#2004",
           "current_captured_at": "2026-12-19T09:07:10Z",
@@ -4456,7 +4532,7 @@
         },
         "67": {
           "index": 67,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "夜煮雨#5206",
           "current_captured_at": "2026-12-17T04:18:05Z",
@@ -4469,7 +4545,7 @@
         },
         "68": {
           "index": 68,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "키안세르#5047",
           "current_captured_at": "2026-12-13T15:27:04Z",
@@ -4482,7 +4558,7 @@
         },
         "69": {
           "index": 69,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "visionpepela#5207",
           "current_captured_at": "2026-12-14T23:28:13Z",
@@ -4495,7 +4571,7 @@
         },
         "70": {
           "index": 70,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Madimonster#3479",
           "current_captured_at": "2026-12-24T03:23:57Z",
@@ -4508,7 +4584,7 @@
         },
         "71": {
           "index": 71,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "techno_wizard#4666",
           "current_captured_at": "2026-12-20T00:38:35Z",
@@ -4521,7 +4597,7 @@
         },
         "72": {
           "index": 72,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lazykilla123#5042",
           "current_captured_at": "2026-12-21T16:40:42Z",
@@ -4534,7 +4610,7 @@
         },
         "73": {
           "index": 73,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "sụnginvoo#4627",
           "current_captured_at": "2026-12-14T17:19:25Z",
@@ -4547,7 +4623,7 @@
         },
         "74": {
           "index": 74,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Neixlys#2721",
           "current_captured_at": "2026-12-22T23:42:36Z",
@@ -4560,7 +4636,7 @@
         },
         "75": {
           "index": 75,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Ghazzy#0404",
           "current_captured_at": "2026-12-17T18:51:50Z",
@@ -4573,7 +4649,7 @@
         },
         "76": {
           "index": 76,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-19T02:32:34Z",
@@ -4586,7 +4662,7 @@
         },
         "77": {
           "index": 77,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Dakarien#2335",
           "current_captured_at": "2026-12-14T15:41:05Z",
@@ -4599,7 +4675,7 @@
         },
         "78": {
           "index": 78,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Azimov25#4079",
           "current_captured_at": "2026-12-23T22:12:51Z",
@@ -4612,7 +4688,7 @@
         },
         "80": {
           "index": 80,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lazykilla123#5042",
           "current_captured_at": "2026-12-21T16:45:40Z",
@@ -4625,7 +4701,7 @@
         },
         "81": {
           "index": 81,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "jayh87#2094",
           "current_captured_at": "2026-12-23T08:26:46Z",
@@ -4638,7 +4714,7 @@
         },
         "82": {
           "index": 82,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-16T11:03:06Z",
@@ -4651,7 +4727,7 @@
         },
         "83": {
           "index": 83,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "dslily#1229",
           "current_captured_at": "2026-12-21T23:49:48Z",
@@ -4664,7 +4740,7 @@
         },
         "84": {
           "index": 84,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "CaptainLance9#7822",
           "current_captured_at": "2026-12-19T23:50:28Z",
@@ -4677,7 +4753,7 @@
         },
         "85": {
           "index": 85,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-17T07:38:42Z",
@@ -4690,7 +4766,7 @@
         },
         "86": {
           "index": 86,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "LightningNorth#4664",
           "current_captured_at": "2026-12-20T13:33:24Z",
@@ -4703,7 +4779,7 @@
         },
         "87": {
           "index": 87,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "cody14w#6742",
           "current_captured_at": "2026-12-21T19:44:27Z",
@@ -4716,7 +4792,7 @@
         },
         "88": {
           "index": 88,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-22T07:28:51Z",
@@ -4729,7 +4805,7 @@
         },
         "89": {
           "index": 89,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "dreamingfly32#4090",
           "current_captured_at": "2026-12-24T03:25:34Z",
@@ -4742,7 +4818,7 @@
         },
         "90": {
           "index": 90,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "zhenya_unbegaun#4090",
           "current_captured_at": "2026-12-18T23:33:36Z",
@@ -4755,7 +4831,7 @@
         },
         "91": {
           "index": 91,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "blessedflipper#7597",
           "current_captured_at": "2026-12-24T03:29:00Z",
@@ -4768,7 +4844,7 @@
         },
         "92": {
           "index": 92,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Becoul#8922",
           "current_captured_at": "2026-12-20T03:21:36Z",
@@ -4781,7 +4857,7 @@
         },
         "93": {
           "index": 93,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "scoutyy#4561",
           "current_captured_at": "2026-12-23T22:12:03Z",
@@ -4794,7 +4870,7 @@
         },
         "94": {
           "index": 94,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Luminexx#4494",
           "current_captured_at": "2026-12-23T22:23:29Z",
@@ -4807,7 +4883,7 @@
         },
         "95": {
           "index": 95,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Becoul#8922",
           "current_captured_at": "2026-12-19T06:34:16Z",
@@ -4820,7 +4896,7 @@
         },
         "96": {
           "index": 96,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Lyrthos#5594",
           "current_captured_at": "2026-12-14T07:06:09Z",
@@ -4833,7 +4909,7 @@
         },
         "97": {
           "index": 97,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "propercent1#1322",
           "current_captured_at": "2026-12-15T03:32:59Z",
@@ -4846,7 +4922,7 @@
         },
         "98": {
           "index": 98,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Pugapro#0428",
           "current_captured_at": "2026-12-20T14:20:25Z",
@@ -4859,7 +4935,7 @@
         },
         "99": {
           "index": 99,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Agresssorpross#6715",
           "current_captured_at": "2026-12-15T11:51:23Z",
@@ -4872,7 +4948,7 @@
         },
         "79": {
           "index": 79,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "realspot#4631",
           "current_captured_at": "2026-12-23T23:08:46Z",
@@ -5798,17 +5874,28 @@
         "dreamingfly32#4090": {
           "account": "dreamingfly32#4090",
           "last_faction": "Maraketh",
+          "captures": 2,
+          "faction_flips": 2,
+          "castles_taken": [
+            89,
+            58
+          ],
+          "last_capture_ts": "2026-12-24T04:03:31Z"
+        },
+        "BenjiJax#6821": {
+          "account": "BenjiJax#6821",
+          "last_faction": "Ezomyte",
           "captures": 1,
           "faction_flips": 1,
           "castles_taken": [
-            89
+            32
           ],
-          "last_capture_ts": "2026-12-24T03:25:34Z"
+          "last_capture_ts": "2026-12-24T03:51:03Z"
         }
       },
       "active_flags": {
-        "32": {
-          "under_attack_since": "2026-12-24T03:52:16Z"
+        "39": {
+          "under_attack_since": "2026-12-24T04:15:34Z"
         }
       }
     },
@@ -5816,8 +5903,8 @@
       "id": "SSF Conquerors of Wraeclast",
       "label": "SSF Softcore",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-24T03:52:16Z",
-      "snapshots_recorded": 64,
+      "last_updated_utc": "2026-12-24T04:15:34Z",
+      "snapshots_recorded": 65,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -6584,9 +6671,37 @@
           "cmd_Karui": 28,
           "blood_moons": 0,
           "under_attack": 0
+        },
+        {
+          "ts": "2026-12-24T04:15:34Z",
+          "label": "Dec 24 04:15",
+          "Ezomyte": 38,
+          "Maraketh": 33,
+          "Karui": 28,
+          "cmd_Ezomyte": 111,
+          "cmd_Maraketh": 39,
+          "cmd_Karui": 28,
+          "blood_moons": 0,
+          "under_attack": 1
         }
       ],
       "events": [
+        {
+          "id": "2026-12-24T04:15:34Z_82_ua_start",
+          "ts": "2026-12-24T04:15:34Z",
+          "detected_ts": "2026-12-24T04:15:34Z",
+          "type": "attack_start",
+          "castle_index": 82,
+          "castle_type": "Castle",
+          "from_faction": "Karui",
+          "to_faction": "Karui",
+          "from_owner": "Chrol#8869",
+          "to_owner": "Chrol#8869",
+          "strength_pct": 0.0,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
         {
           "id": "2026-12-24T02:53:28Z_2_faction_flip",
           "ts": "2026-12-24T01:58:18Z",
@@ -8399,7 +8514,7 @@
       "castle_stats": {
         "0": {
           "index": 0,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Eltagg#3380",
           "current_captured_at": "2026-12-21T04:11:25Z",
@@ -8412,7 +8527,7 @@
         },
         "1": {
           "index": 1,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Leiryka#0940",
           "current_captured_at": "2026-12-23T13:35:53Z",
@@ -8425,7 +8540,7 @@
         },
         "2": {
           "index": 2,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "..A_A#0225",
           "current_captured_at": "2026-12-24T01:58:18Z",
@@ -8438,7 +8553,7 @@
         },
         "3": {
           "index": 3,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "butgame#5013",
           "current_captured_at": "2026-12-23T08:06:27Z",
@@ -8451,7 +8566,7 @@
         },
         "4": {
           "index": 4,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "raufal#1570",
           "current_captured_at": "2026-12-22T14:43:01Z",
@@ -8464,7 +8579,7 @@
         },
         "5": {
           "index": 5,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-19T09:14:33Z",
@@ -8477,7 +8592,7 @@
         },
         "6": {
           "index": 6,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "FliperLemon#8325",
           "current_captured_at": "2026-12-23T20:12:25Z",
@@ -8490,7 +8605,7 @@
         },
         "7": {
           "index": 7,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "챠르딘#0614",
           "current_captured_at": "2026-12-15T14:56:12Z",
@@ -8503,7 +8618,7 @@
         },
         "8": {
           "index": 8,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "raufal#1570",
           "current_captured_at": "2026-12-23T16:40:16Z",
@@ -8516,7 +8631,7 @@
         },
         "9": {
           "index": 9,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "lolofx#2357",
           "current_captured_at": "2026-12-18T07:33:42Z",
@@ -8529,7 +8644,7 @@
         },
         "10": {
           "index": 10,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "TechnoCookie#4993",
           "current_captured_at": "2026-12-18T03:58:24Z",
@@ -8542,7 +8657,7 @@
         },
         "11": {
           "index": 11,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "wariows#0069",
           "current_captured_at": "2026-12-20T08:35:14Z",
@@ -8555,7 +8670,7 @@
         },
         "12": {
           "index": 12,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "chanted#3990",
           "current_captured_at": "2026-12-17T12:40:02Z",
@@ -8568,7 +8683,7 @@
         },
         "13": {
           "index": 13,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "tom333#4063",
           "current_captured_at": "2026-12-17T01:59:49Z",
@@ -8581,7 +8696,7 @@
         },
         "14": {
           "index": 14,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Googuix#5284",
           "current_captured_at": "2026-12-23T12:22:18Z",
@@ -8594,7 +8709,7 @@
         },
         "15": {
           "index": 15,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lentimumor#7171",
           "current_captured_at": "2026-12-18T12:46:28Z",
@@ -8607,7 +8722,7 @@
         },
         "16": {
           "index": 16,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Freyalise25#3051",
           "current_captured_at": "2026-12-15T14:01:14Z",
@@ -8620,7 +8735,7 @@
         },
         "17": {
           "index": 17,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Zerdius#7447",
           "current_captured_at": "2026-12-23T10:16:37Z",
@@ -8633,7 +8748,7 @@
         },
         "18": {
           "index": 18,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Zerdius#7447",
           "current_captured_at": "2026-12-23T06:22:13Z",
@@ -8646,7 +8761,7 @@
         },
         "19": {
           "index": 19,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Pruonna#7014",
           "current_captured_at": "2026-12-21T17:40:20Z",
@@ -8659,7 +8774,7 @@
         },
         "20": {
           "index": 20,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Ryton#7338",
           "current_captured_at": "2026-12-14T18:25:34Z",
@@ -8672,7 +8787,7 @@
         },
         "21": {
           "index": 21,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "morr#9626",
           "current_captured_at": "2026-12-21T18:46:24Z",
@@ -8685,7 +8800,7 @@
         },
         "22": {
           "index": 22,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Googuix#5284",
           "current_captured_at": "2026-12-23T07:10:21Z",
@@ -8698,7 +8813,7 @@
         },
         "23": {
           "index": 23,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-18T19:09:41Z",
@@ -8711,7 +8826,7 @@
         },
         "24": {
           "index": 24,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lentimumor#7171",
           "current_captured_at": "2026-12-22T08:59:46Z",
@@ -8724,7 +8839,7 @@
         },
         "25": {
           "index": 25,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "trashchomper#5934",
           "current_captured_at": "2026-12-18T15:20:43Z",
@@ -8737,7 +8852,7 @@
         },
         "26": {
           "index": 26,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "melersky#2048",
           "current_captured_at": "2026-12-18T14:59:43Z",
@@ -8750,7 +8865,7 @@
         },
         "27": {
           "index": 27,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-20T20:00:47Z",
@@ -8763,7 +8878,7 @@
         },
         "28": {
           "index": 28,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "tom333#4063",
           "current_captured_at": "2026-12-15T16:39:03Z",
@@ -8776,7 +8891,7 @@
         },
         "29": {
           "index": 29,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-23T15:03:11Z",
@@ -8789,7 +8904,7 @@
         },
         "30": {
           "index": 30,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "챠르딘#0614",
           "current_captured_at": "2026-12-16T13:25:34Z",
@@ -8802,7 +8917,7 @@
         },
         "31": {
           "index": 31,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Freyalise25#3051",
           "current_captured_at": "2026-12-14T22:28:25Z",
@@ -8815,7 +8930,7 @@
         },
         "32": {
           "index": 32,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "freesqui#0549",
           "current_captured_at": "2026-12-18T06:18:52Z",
@@ -8828,7 +8943,7 @@
         },
         "33": {
           "index": 33,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "trashchomper#5934",
           "current_captured_at": "2026-12-18T07:47:14Z",
@@ -8841,7 +8956,7 @@
         },
         "34": {
           "index": 34,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "chanted#3990",
           "current_captured_at": "2026-12-22T11:59:40Z",
@@ -8854,7 +8969,7 @@
         },
         "35": {
           "index": 35,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "spectat0r_#3834",
           "current_captured_at": "2026-12-21T13:36:59Z",
@@ -8867,7 +8982,7 @@
         },
         "36": {
           "index": 36,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-22T02:18:28Z",
@@ -8880,7 +8995,7 @@
         },
         "37": {
           "index": 37,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "itsmy1sttime#6655",
           "current_captured_at": "2026-12-23T16:20:14Z",
@@ -8893,7 +9008,7 @@
         },
         "38": {
           "index": 38,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "bazzinga__#5066",
           "current_captured_at": "2026-12-23T19:24:28Z",
@@ -8906,7 +9021,7 @@
         },
         "39": {
           "index": 39,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-23T01:37:38Z",
@@ -8919,7 +9034,7 @@
         },
         "40": {
           "index": 40,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "comoestoy#4292",
           "current_captured_at": "2026-12-20T15:13:15Z",
@@ -8932,7 +9047,7 @@
         },
         "41": {
           "index": 41,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Blissen28#4180",
           "current_captured_at": "2026-12-18T13:44:19Z",
@@ -8945,7 +9060,7 @@
         },
         "42": {
           "index": 42,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "trashchomper#5934",
           "current_captured_at": "2026-12-18T09:52:43Z",
@@ -8958,7 +9073,7 @@
         },
         "43": {
           "index": 43,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Zerdius#7447",
           "current_captured_at": "2026-12-23T06:53:21Z",
@@ -8971,7 +9086,7 @@
         },
         "44": {
           "index": 44,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "lolofx#2357",
           "current_captured_at": "2026-12-18T06:09:13Z",
@@ -8984,7 +9099,7 @@
         },
         "45": {
           "index": 45,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-15T08:40:18Z",
@@ -8997,7 +9112,7 @@
         },
         "46": {
           "index": 46,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Entallia#6785",
           "current_captured_at": "2026-12-14T22:41:28Z",
@@ -9010,7 +9125,7 @@
         },
         "47": {
           "index": 47,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-23T19:57:41Z",
@@ -9023,7 +9138,7 @@
         },
         "48": {
           "index": 48,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Blissen28#4180",
           "current_captured_at": "2026-12-24T00:03:54Z",
@@ -9036,7 +9151,7 @@
         },
         "49": {
           "index": 49,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-24T02:21:33Z",
@@ -9049,7 +9164,7 @@
         },
         "50": {
           "index": 50,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Bailog#5918",
           "current_captured_at": "2026-12-13T14:33:09Z",
@@ -9062,7 +9177,7 @@
         },
         "51": {
           "index": 51,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-22T16:46:56Z",
@@ -9075,7 +9190,7 @@
         },
         "52": {
           "index": 52,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "챠르딘#0614",
           "current_captured_at": "2026-12-19T08:09:08Z",
@@ -9088,7 +9203,7 @@
         },
         "53": {
           "index": 53,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "chanted#3990",
           "current_captured_at": "2026-12-15T05:09:36Z",
@@ -9101,7 +9216,7 @@
         },
         "54": {
           "index": 54,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "ToiletTurtle#5302",
           "current_captured_at": "2026-12-23T21:49:21Z",
@@ -9114,7 +9229,7 @@
         },
         "55": {
           "index": 55,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-22T09:03:40Z",
@@ -9127,7 +9242,7 @@
         },
         "56": {
           "index": 56,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "bazzinga__#5066",
           "current_captured_at": "2026-12-24T00:02:36Z",
@@ -9140,7 +9255,7 @@
         },
         "57": {
           "index": 57,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Blissen28#4180",
           "current_captured_at": "2026-12-18T14:46:56Z",
@@ -9153,7 +9268,7 @@
         },
         "58": {
           "index": 58,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "nemausus#3459",
           "current_captured_at": "2026-12-13T20:54:59Z",
@@ -9166,7 +9281,7 @@
         },
         "59": {
           "index": 59,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lentimumor#7171",
           "current_captured_at": "2026-12-18T13:50:22Z",
@@ -9179,7 +9294,7 @@
         },
         "60": {
           "index": 60,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "chanted#3990",
           "current_captured_at": "2026-12-17T09:27:37Z",
@@ -9192,7 +9307,7 @@
         },
         "61": {
           "index": 61,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "thanatchakromsang#5769",
           "current_captured_at": "2026-12-23T15:51:26Z",
@@ -9205,7 +9320,7 @@
         },
         "62": {
           "index": 62,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "FakeEgirl#0624",
           "current_captured_at": "2026-12-24T02:15:22Z",
@@ -9218,7 +9333,7 @@
         },
         "63": {
           "index": 63,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "lentimumor#7171",
           "current_captured_at": "2026-12-18T10:30:30Z",
@@ -9231,7 +9346,7 @@
         },
         "64": {
           "index": 64,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "O_andarilho#2629",
           "current_captured_at": "2026-12-23T18:40:01Z",
@@ -9244,7 +9359,7 @@
         },
         "65": {
           "index": 65,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "ActuallyLimiT#7244",
           "current_captured_at": "2026-12-23T07:26:11Z",
@@ -9257,7 +9372,7 @@
         },
         "66": {
           "index": 66,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Owlsin#0779",
           "current_captured_at": "2026-12-23T22:42:35Z",
@@ -9270,7 +9385,7 @@
         },
         "67": {
           "index": 67,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "nemausus#3459",
           "current_captured_at": "2026-12-14T10:41:18Z",
@@ -9283,7 +9398,7 @@
         },
         "68": {
           "index": 68,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-23T06:41:55Z",
@@ -9296,7 +9411,7 @@
         },
         "69": {
           "index": 69,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "itsmy1sttime#6655",
           "current_captured_at": "2026-12-22T20:12:30Z",
@@ -9309,7 +9424,7 @@
         },
         "70": {
           "index": 70,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "comoestoy#4292",
           "current_captured_at": "2026-12-18T00:14:25Z",
@@ -9322,7 +9437,7 @@
         },
         "71": {
           "index": 71,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "nemausus#3459",
           "current_captured_at": "2026-12-13T17:45:55Z",
@@ -9335,7 +9450,7 @@
         },
         "72": {
           "index": 72,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Fjalir#0074",
           "current_captured_at": "2026-12-23T11:51:18Z",
@@ -9348,7 +9463,7 @@
         },
         "73": {
           "index": 73,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Fritus#6761",
           "current_captured_at": "2026-12-18T21:52:39Z",
@@ -9361,7 +9476,7 @@
         },
         "74": {
           "index": 74,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Freyalise25#3051",
           "current_captured_at": "2026-12-15T01:15:30Z",
@@ -9374,7 +9489,7 @@
         },
         "75": {
           "index": 75,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "tom333#4063",
           "current_captured_at": "2026-12-16T00:03:10Z",
@@ -9387,7 +9502,7 @@
         },
         "76": {
           "index": 76,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Darkenthesky#7100",
           "current_captured_at": "2026-12-18T06:35:46Z",
@@ -9400,7 +9515,7 @@
         },
         "77": {
           "index": 77,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Entallia#6785",
           "current_captured_at": "2026-12-15T03:00:11Z",
@@ -9413,7 +9528,7 @@
         },
         "78": {
           "index": 78,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "pro100cost#4463",
           "current_captured_at": "2026-12-23T09:46:54Z",
@@ -9426,7 +9541,7 @@
         },
         "79": {
           "index": 79,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "tom333#4063",
           "current_captured_at": "2026-12-16T00:53:34Z",
@@ -9439,7 +9554,7 @@
         },
         "80": {
           "index": 80,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "vankeris#5684",
           "current_captured_at": "2026-12-22T09:44:23Z",
@@ -9452,7 +9567,7 @@
         },
         "81": {
           "index": 81,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DatGuyKoe#1034",
           "current_captured_at": "2026-12-23T22:41:04Z",
@@ -9465,7 +9580,7 @@
         },
         "82": {
           "index": 82,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-22T17:24:55Z",
@@ -9473,12 +9588,12 @@
           "betrayals": 0,
           "owner_changes": 1,
           "blood_moons": 0,
-          "sieges": 0,
-          "last_event_ts": "2026-12-22T17:24:55Z"
+          "sieges": 1,
+          "last_event_ts": "2026-12-24T04:15:34Z"
         },
         "83": {
           "index": 83,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Freyalise25#3051",
           "current_captured_at": "2026-12-15T21:07:44Z",
@@ -9491,7 +9606,7 @@
         },
         "84": {
           "index": 84,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Entallia#6785",
           "current_captured_at": "2026-12-15T00:37:58Z",
@@ -9504,7 +9619,7 @@
         },
         "85": {
           "index": 85,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Steelmage#5874",
           "current_captured_at": "2026-12-23T10:00:09Z",
@@ -9517,7 +9632,7 @@
         },
         "86": {
           "index": 86,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Bailog#5918",
           "current_captured_at": "2026-12-13T17:45:28Z",
@@ -9530,7 +9645,7 @@
         },
         "87": {
           "index": 87,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Te_BOP#5191",
           "current_captured_at": "2026-12-23T09:34:25Z",
@@ -9543,7 +9658,7 @@
         },
         "88": {
           "index": 88,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-16T22:42:18Z",
@@ -9556,7 +9671,7 @@
         },
         "89": {
           "index": 89,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "zyphxyz#2964",
           "current_captured_at": "2026-12-18T10:17:55Z",
@@ -9569,7 +9684,7 @@
         },
         "90": {
           "index": 90,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "lolofx#2357",
           "current_captured_at": "2026-12-18T08:14:23Z",
@@ -9582,7 +9697,7 @@
         },
         "91": {
           "index": 91,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "wariows#0069",
           "current_captured_at": "2026-12-23T06:21:22Z",
@@ -9595,7 +9710,7 @@
         },
         "92": {
           "index": 92,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-16T18:10:51Z",
@@ -9608,7 +9723,7 @@
         },
         "93": {
           "index": 93,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "rl_agent#1679",
           "current_captured_at": "2026-12-22T22:39:04Z",
@@ -9621,7 +9736,7 @@
         },
         "94": {
           "index": 94,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Chrol#8869",
           "current_captured_at": "2026-12-16T19:59:22Z",
@@ -9634,7 +9749,7 @@
         },
         "95": {
           "index": 95,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Blissen28#4180",
           "current_captured_at": "2026-12-18T15:39:33Z",
@@ -9647,7 +9762,7 @@
         },
         "96": {
           "index": 96,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Calamity_025#3135",
           "current_captured_at": "2026-12-18T08:28:56Z",
@@ -9660,7 +9775,7 @@
         },
         "98": {
           "index": 98,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Choco5_reo#3927",
           "current_captured_at": "2026-12-22T04:17:45Z",
@@ -9673,7 +9788,7 @@
         },
         "99": {
           "index": 99,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "BoxerRobban#4303",
           "current_captured_at": "2026-12-23T18:15:48Z",
@@ -10180,14 +10295,18 @@
           "last_capture_ts": "2026-12-24T02:15:22Z"
         }
       },
-      "active_flags": {}
+      "active_flags": {
+        "82": {
+          "under_attack_since": "2026-12-24T04:15:34Z"
+        }
+      }
     },
     "HC SSF Conquerors of Wraeclast": {
       "id": "HC SSF Conquerors of Wraeclast",
       "label": "HC SSF",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-24T03:52:16Z",
-      "snapshots_recorded": 64,
+      "last_updated_utc": "2026-12-24T04:15:34Z",
+      "snapshots_recorded": 65,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -10954,6 +11073,18 @@
           "cmd_Karui": 6,
           "blood_moons": 0,
           "under_attack": 0
+        },
+        {
+          "ts": "2026-12-24T04:15:34Z",
+          "label": "Dec 24 04:15",
+          "Ezomyte": 30,
+          "Maraketh": 12,
+          "Karui": 42,
+          "cmd_Ezomyte": 11,
+          "cmd_Maraketh": 4,
+          "cmd_Karui": 6,
+          "blood_moons": 0,
+          "under_attack": 0
         }
       ],
       "events": [
@@ -11185,7 +11316,7 @@
       "castle_stats": {
         "1": {
           "index": 1,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "soul1027#7002",
           "current_captured_at": "2026-12-14T17:34:12Z",
@@ -11198,7 +11329,7 @@
         },
         "2": {
           "index": 2,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "dopasen#1695",
           "current_captured_at": "2026-12-19T23:00:33Z",
@@ -11211,7 +11342,7 @@
         },
         "3": {
           "index": 3,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "cuens#7758",
           "current_captured_at": "2026-12-21T10:16:35Z",
@@ -11224,7 +11355,7 @@
         },
         "4": {
           "index": 4,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "736089#7721",
           "current_captured_at": "2026-12-18T14:26:19Z",
@@ -11237,7 +11368,7 @@
         },
         "5": {
           "index": 5,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Peep_Lex#6082",
           "current_captured_at": "2026-12-23T11:42:28Z",
@@ -11250,7 +11381,7 @@
         },
         "7": {
           "index": 7,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "cuens#7758",
           "current_captured_at": "2026-12-20T12:02:51Z",
@@ -11263,7 +11394,7 @@
         },
         "9": {
           "index": 9,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Zlage#2584",
           "current_captured_at": "2026-12-20T12:21:53Z",
@@ -11276,7 +11407,7 @@
         },
         "11": {
           "index": 11,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Exe#9108",
           "current_captured_at": "2026-12-22T11:05:17Z",
@@ -11289,7 +11420,7 @@
         },
         "12": {
           "index": 12,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DocSupaTrupa#1538",
           "current_captured_at": "2026-12-21T08:35:46Z",
@@ -11302,7 +11433,7 @@
         },
         "13": {
           "index": 13,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Zlage#2584",
           "current_captured_at": "2026-12-20T14:31:35Z",
@@ -11315,7 +11446,7 @@
         },
         "14": {
           "index": 14,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-18T01:44:44Z",
@@ -11328,7 +11459,7 @@
         },
         "18": {
           "index": 18,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-17T23:11:27Z",
@@ -11341,7 +11472,7 @@
         },
         "19": {
           "index": 19,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DunwitchTheWise#0062",
           "current_captured_at": "2026-12-18T23:26:48Z",
@@ -11354,7 +11485,7 @@
         },
         "21": {
           "index": 21,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-20T01:58:57Z",
@@ -11367,7 +11498,7 @@
         },
         "22": {
           "index": 22,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DocSupaTrupa#1538",
           "current_captured_at": "2026-12-20T19:47:44Z",
@@ -11380,7 +11511,7 @@
         },
         "23": {
           "index": 23,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Lymez#5507",
           "current_captured_at": "2026-12-18T00:02:50Z",
@@ -11393,7 +11524,7 @@
         },
         "25": {
           "index": 25,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-22T04:35:12Z",
@@ -11406,7 +11537,7 @@
         },
         "26": {
           "index": 26,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "chunktown#3017",
           "current_captured_at": "2026-12-20T08:41:38Z",
@@ -11419,7 +11550,7 @@
         },
         "27": {
           "index": 27,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "cuens#7758",
           "current_captured_at": "2026-12-21T01:22:37Z",
@@ -11432,7 +11563,7 @@
         },
         "29": {
           "index": 29,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Lymez#5507",
           "current_captured_at": "2026-12-18T12:22:45Z",
@@ -11445,7 +11576,7 @@
         },
         "30": {
           "index": 30,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "hqrdest#2048",
           "current_captured_at": "2026-12-21T09:24:05Z",
@@ -11458,7 +11589,7 @@
         },
         "33": {
           "index": 33,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-17T03:39:46Z",
@@ -11471,7 +11602,7 @@
         },
         "34": {
           "index": 34,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-16T12:07:14Z",
@@ -11484,7 +11615,7 @@
         },
         "35": {
           "index": 35,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Cope5000#4432",
           "current_captured_at": "2026-12-18T02:37:19Z",
@@ -11497,7 +11628,7 @@
         },
         "36": {
           "index": 36,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "hqrdest#2048",
           "current_captured_at": "2026-12-19T16:22:59Z",
@@ -11510,7 +11641,7 @@
         },
         "39": {
           "index": 39,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T16:00:46Z",
@@ -11523,7 +11654,7 @@
         },
         "40": {
           "index": 40,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Ynkonit#4515",
           "current_captured_at": "2026-12-18T08:52:26Z",
@@ -11536,7 +11667,7 @@
         },
         "41": {
           "index": 41,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "chunktown#3017",
           "current_captured_at": "2026-12-20T07:58:08Z",
@@ -11549,7 +11680,7 @@
         },
         "43": {
           "index": 43,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-22T14:38:55Z",
@@ -11562,7 +11693,7 @@
         },
         "44": {
           "index": 44,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Nero321#5159",
           "current_captured_at": "2026-12-22T23:03:50Z",
@@ -11575,7 +11706,7 @@
         },
         "47": {
           "index": 47,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-17T23:34:14Z",
@@ -11588,7 +11719,7 @@
         },
         "48": {
           "index": 48,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Lymez#5507",
           "current_captured_at": "2026-12-17T02:37:38Z",
@@ -11601,7 +11732,7 @@
         },
         "49": {
           "index": 49,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T15:13:33Z",
@@ -11614,7 +11745,7 @@
         },
         "50": {
           "index": 50,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Lymez#5507",
           "current_captured_at": "2026-12-16T22:20:24Z",
@@ -11627,7 +11758,7 @@
         },
         "53": {
           "index": 53,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T00:07:36Z",
@@ -11640,7 +11771,7 @@
         },
         "54": {
           "index": 54,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "hqrdest#2048",
           "current_captured_at": "2026-12-21T08:52:30Z",
@@ -11653,7 +11784,7 @@
         },
         "57": {
           "index": 57,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-18T00:53:30Z",
@@ -11666,7 +11797,7 @@
         },
         "58": {
           "index": 58,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Lymez#5507",
           "current_captured_at": "2026-12-15T03:48:28Z",
@@ -11679,7 +11810,7 @@
         },
         "59": {
           "index": 59,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "hqrdest#2048",
           "current_captured_at": "2026-12-19T11:20:10Z",
@@ -11692,7 +11823,7 @@
         },
         "61": {
           "index": 61,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "DangK1#7844",
           "current_captured_at": "2026-12-20T03:11:57Z",
@@ -11705,7 +11836,7 @@
         },
         "63": {
           "index": 63,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "lolmalice#3623",
           "current_captured_at": "2026-12-23T10:15:24Z",
@@ -11718,7 +11849,7 @@
         },
         "65": {
           "index": 65,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-16T18:08:20Z",
@@ -11731,7 +11862,7 @@
         },
         "66": {
           "index": 66,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "736089#7721",
           "current_captured_at": "2026-12-19T17:04:39Z",
@@ -11744,7 +11875,7 @@
         },
         "70": {
           "index": 70,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-18T03:09:11Z",
@@ -11757,7 +11888,7 @@
         },
         "71": {
           "index": 71,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DocSupaTrupa#1538",
           "current_captured_at": "2026-12-21T08:02:51Z",
@@ -11770,7 +11901,7 @@
         },
         "72": {
           "index": 72,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "DangK1#7844",
           "current_captured_at": "2026-12-20T18:21:45Z",
@@ -11783,7 +11914,7 @@
         },
         "73": {
           "index": 73,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T01:37:18Z",
@@ -11796,7 +11927,7 @@
         },
         "75": {
           "index": 75,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "736089#7721",
           "current_captured_at": "2026-12-19T12:58:40Z",
@@ -11809,7 +11940,7 @@
         },
         "76": {
           "index": 76,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "0Yemallis#2343",
           "current_captured_at": "2026-12-17T20:52:45Z",
@@ -11822,7 +11953,7 @@
         },
         "79": {
           "index": 79,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "Luluguy#5629",
           "current_captured_at": "2026-12-23T15:07:19Z",
@@ -11835,7 +11966,7 @@
         },
         "80": {
           "index": 80,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "736089#7721",
           "current_captured_at": "2026-12-20T18:22:16Z",
@@ -11848,7 +11979,7 @@
         },
         "81": {
           "index": 81,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "cuens#7758",
           "current_captured_at": "2026-12-21T05:16:23Z",
@@ -11861,7 +11992,7 @@
         },
         "84": {
           "index": 84,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "hqrdest#2048",
           "current_captured_at": "2026-12-21T08:22:48Z",
@@ -11874,7 +12005,7 @@
         },
         "86": {
           "index": 86,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Cope5000#4432",
           "current_captured_at": "2026-12-17T18:54:27Z",
@@ -11887,7 +12018,7 @@
         },
         "87": {
           "index": 87,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-20T00:59:17Z",
@@ -11900,7 +12031,7 @@
         },
         "90": {
           "index": 90,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Apxapa0#7967",
           "current_captured_at": "2026-12-16T17:47:46Z",
@@ -11913,7 +12044,7 @@
         },
         "92": {
           "index": 92,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "pikmento#2834",
           "current_captured_at": "2026-12-17T20:55:36Z",
@@ -11926,7 +12057,7 @@
         },
         "94": {
           "index": 94,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "chunktown#3017",
           "current_captured_at": "2026-12-20T10:09:12Z",
@@ -11939,7 +12070,7 @@
         },
         "98": {
           "index": 98,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "736089#7721",
           "current_captured_at": "2026-12-16T20:40:52Z",
@@ -11952,7 +12083,7 @@
         },
         "74": {
           "index": 74,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T12:19:41Z",
@@ -11965,7 +12096,7 @@
         },
         "82": {
           "index": 82,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DocSupaTrupa#1538",
           "current_captured_at": "2026-12-21T12:07:28Z",
@@ -11978,7 +12109,7 @@
         },
         "64": {
           "index": 64,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T13:48:35Z",
@@ -11991,7 +12122,7 @@
         },
         "91": {
           "index": 91,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-21T14:43:56Z",
@@ -12004,7 +12135,7 @@
         },
         "95": {
           "index": 95,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "DocSupaTrupa#1538",
           "current_captured_at": "2026-12-21T14:13:42Z",
@@ -12017,7 +12148,7 @@
         },
         "97": {
           "index": 97,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "cuens#7758",
           "current_captured_at": "2026-12-21T14:26:31Z",
@@ -12030,7 +12161,7 @@
         },
         "96": {
           "index": 96,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Zlage#2584",
           "current_captured_at": "2026-12-21T17:57:22Z",
@@ -12043,7 +12174,7 @@
         },
         "77": {
           "index": 77,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "nickexile11#5507",
           "current_captured_at": "2026-12-22T06:56:26Z",
@@ -12056,7 +12187,7 @@
         },
         "89": {
           "index": 89,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "chunktown#3017",
           "current_captured_at": "2026-12-22T09:10:00Z",
@@ -12069,7 +12200,7 @@
         },
         "88": {
           "index": 88,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "cuens#7758",
           "current_captured_at": "2026-12-22T12:28:49Z",
@@ -12082,7 +12213,7 @@
         },
         "20": {
           "index": 20,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-22T14:01:24Z",
@@ -12095,7 +12226,7 @@
         },
         "62": {
           "index": 62,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-22T14:27:02Z",
@@ -12108,7 +12239,7 @@
         },
         "16": {
           "index": 16,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-22T17:10:42Z",
@@ -12121,7 +12252,7 @@
         },
         "38": {
           "index": 38,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "736089#7721",
           "current_captured_at": "2026-12-22T17:39:48Z",
@@ -12134,7 +12265,7 @@
         },
         "10": {
           "index": 10,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-22T19:34:04Z",
@@ -12147,7 +12278,7 @@
         },
         "32": {
           "index": 32,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Exe#9108",
           "current_captured_at": "2026-12-22T19:28:58Z",
@@ -12160,7 +12291,7 @@
         },
         "99": {
           "index": 99,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-23T15:45:46Z",
@@ -12173,7 +12304,7 @@
         },
         "52": {
           "index": 52,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-23T17:24:05Z",
@@ -12186,7 +12317,7 @@
         },
         "0": {
           "index": 0,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "chunktown#3017",
           "current_captured_at": "2026-12-23T19:46:57Z",
@@ -12199,7 +12330,7 @@
         },
         "45": {
           "index": 45,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Ezomyte",
           "current_owner": "Nero321#5159",
           "current_captured_at": "2026-12-23T19:40:28Z",
@@ -12212,7 +12343,7 @@
         },
         "31": {
           "index": 31,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "Thailesk#5225",
           "current_captured_at": "2026-12-24T00:45:40Z",
@@ -12225,7 +12356,7 @@
         },
         "55": {
           "index": 55,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Maraketh",
           "current_owner": "pikmento#2834",
           "current_captured_at": "2026-12-23T23:57:38Z",
@@ -12238,7 +12369,7 @@
         },
         "56": {
           "index": 56,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-24T00:42:02Z",
@@ -12251,7 +12382,7 @@
         },
         "83": {
           "index": 83,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-23T23:43:56Z",
@@ -12264,7 +12395,7 @@
         },
         "93": {
           "index": 93,
-          "castle_type": "Standard",
+          "castle_type": "Castle",
           "current_faction": "Karui",
           "current_owner": "cestarix#1846",
           "current_captured_at": "2026-12-24T02:11:21Z",
