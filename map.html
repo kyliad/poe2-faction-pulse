@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg-page: #efe9de;
-      --bg-panel: rgba(252, 249, 243, 0.94);
+      --bg-panel: rgba(252, 249, 243, 0.95);
       --bg-panel-solid: #faf6ef;
       --bg-card: #f2ece1;
       --bg-card-hover: #e8dfd0;
@@ -35,7 +35,7 @@
 
     body.theme-dusk {
       --bg-page: #1b1e2b;
-      --bg-panel: rgba(31, 35, 50, 0.94);
+      --bg-panel: rgba(31, 35, 50, 0.95);
       --bg-panel-solid: #222637;
       --bg-card: #2a2f43;
       --bg-card-hover: #343a52;
@@ -165,13 +165,13 @@
       <select id="leagueSelect" class="ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold focus:outline-none">
         <option value="">Loading...</option>
       </select>
-      <button id="btnColors" onclick="togglePopover('colors')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Customize faction colors">
+      <button id="btnColors" type="button" onclick="toggleMenuPanel('colors', event)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Customize faction colors">
         🎨 Colors
       </button>
-      <button id="btnAlerts" onclick="togglePopover('alerts')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition inline-flex items-center gap-1.5" title="Configure early-warning siege alerts">
+      <button id="btnAlerts" type="button" onclick="toggleMenuPanel('alerts', event)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition inline-flex items-center gap-1.5" title="Configure early-warning siege alerts">
         <span id="alertBtnIcon">🔔</span><span>Alerts</span><span id="alertStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
       </button>
-      <button id="btnTheme" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Switch between Soft Pastel Parchment and Pastel Dusk">
+      <button id="btnTheme" type="button" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Switch between Soft Pastel Parchment and Pastel Dusk">
         ☀️ Pastel
       </button>
       <span id="liveSyncBadge" class="hidden md:inline-block px-2 py-1 rounded-md text-[10px] font-mono ui-card border txt-sub" title="Auto-checks for new 10m API data every 2 minutes">Sync: —</span>
@@ -188,7 +188,7 @@
       <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-4.5rem)] pointer-events-auto">
         <div class="flex items-center ui-panel border rounded-lg px-2.5 py-1">
           <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-32 sm:w-40 focus:outline-none placeholder:opacity-60" />
-          <button onclick="clearSearch()" id="btnClearSearch" class="hidden txt-muted hover:opacity-100 text-xs ml-1">✕</button>
+          <button type="button" onclick="clearSearch()" id="btnClearSearch" class="hidden txt-muted hover:opacity-100 text-xs ml-1">✕</button>
         </div>
 
         <!-- My Faction + Army Power + 1-Click Attackable Only Mode -->
@@ -201,8 +201,8 @@
           </select>
           <span class="text-[11px] txt-muted font-semibold pl-0.5">⚔️ Power:</span>
           <input id="myPowerInput" type="text" placeholder="e.g. 550k" class="bg-transparent text-xs font-mono font-bold txt-main w-16 sm:w-20 focus:outline-none placeholder:opacity-50" />
-          <button onclick="clearMyPower()" id="btnClearPower" class="hidden txt-muted hover:opacity-100 text-xs">✕</button>
-          <button id="btnAttackableOnly" onclick="toggleAttackableOnly()" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition" title="Hide every castle you cannot currently attack with your power">
+          <button type="button" onclick="clearMyPower()" id="btnClearPower" class="hidden txt-muted hover:opacity-100 text-xs">✕</button>
+          <button id="btnAttackableOnly" type="button" onclick="toggleAttackableOnly()" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition" title="Hide every castle you cannot currently attack with your power">
             🎯 Attackable Only
           </button>
           <span id="attackableCountBadge" class="hidden text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">0</span>
@@ -228,10 +228,10 @@
         </select>
 
         <div class="flex items-center gap-1 ui-panel border rounded-lg p-1 text-[11px]">
-          <button id="togSov" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded font-semibold transition">Territories</button>
-          <button id="togLinks" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
-          <button id="togLabels" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
-          <button id="togRotate" onclick="rotateMap()" class="px-2 py-0.5 rounded txt-sub hover:opacity-100 transition" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
+          <button id="togSov" type="button" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded font-semibold transition">Territories</button>
+          <button id="togLinks" type="button" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
+          <button id="togLabels" type="button" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
+          <button id="togRotate" type="button" onclick="rotateMap()" class="px-2 py-0.5 rounded txt-sub hover:opacity-100 transition" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
         </div>
       </div>
 
@@ -239,105 +239,21 @@
       <div id="alertToast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 max-w-lg w-[92%] rounded-xl border-2 border-emerald-500 ui-panel p-3 shadow-2xl">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5" id="alertToastTitle">🔔 Early Warning Alert</div>
+            <div class="text-xs font-bold text-emerald-500 flex items-center gap-1.5" id="alertToastTitle">🔔 Early Warning Alert</div>
             <div class="text-xs txt-main mt-0.5" id="alertToastBody"></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="alertToastFly" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Locate</button>
-            <button onclick="document.getElementById('alertToast').classList.add('hidden')" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub">✕</button>
+            <button id="alertToastFly" type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Locate</button>
+            <button type="button" onclick="document.getElementById('alertToast').classList.add('hidden')" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub">✕</button>
           </div>
-        </div>
-      </div>
-
-      <!-- Floating Color Picker Popover (4 Blues, 4 Orange-Reds, 4 Greens) -->
-      <div id="popoverColors" class="hidden absolute top-3 right-14 z-30 w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3.5 text-xs shadow-2xl">
-        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
-          <div>
-            <div class="font-bold text-sm txt-title">🎨 Custom Faction Colors</div>
-            <div class="text-[11px] txt-muted">Pick from 4 blues, 4 orange-reds, and 4 greens</div>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <button onclick="resetCustomColors()" class="px-2 py-1 rounded ui-card-btn border text-[11px] txt-sub">Reset</button>
-            <button onclick="closePopovers()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
-          </div>
-        </div>
-        <div id="colorPickerRows" class="space-y-3"></div>
-      </div>
-
-      <!-- Floating Early Warning Alert Config Popover -->
-      <div id="popoverAlerts" class="hidden absolute top-3 right-14 z-30 w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
-        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
-          <div>
-            <div class="font-bold text-sm txt-title">🔔 Early Warning System</div>
-            <div class="text-[11px] txt-muted">Auto-pings when a castle drops below your threshold</div>
-          </div>
-          <button onclick="closePopovers()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
-        </div>
-
-        <label class="flex items-center justify-between p-2.5 rounded-xl ui-card border cursor-pointer">
-          <div>
-            <div class="font-bold txt-main">Enable Live Early Warning</div>
-            <div class="text-[10px] txt-muted">Checks for fresh 10m API data every 2 minutes</div>
-          </div>
-          <input id="alertEnabled" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-        </label>
-
-        <div class="space-y-2 p-3 rounded-xl ui-card border">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Trigger When</label>
-              <select id="alertMetric" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold">
-                <option value="enemy_power">Enemy Power ≤</option>
-                <option value="required_power">Siege Req Power ≤</option>
-                <option value="strength_pct">Strength % ≤</option>
-                <option value="commanders">Commanders ≤</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Threshold</label>
-              <input id="alertThreshold" type="text" placeholder="e.g. 500k" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-mono font-bold" />
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-2 pt-0.5">
-            <button onclick="syncAlertToMyPower()" class="text-[11px] txt-title font-semibold hover:underline">↻ Match My Army Power</button>
-            <span id="alertMatchCount" class="text-[11px] font-mono txt-sub">0 matching now</span>
-          </div>
-        </div>
-
-        <div class="space-y-1.5 p-3 rounded-xl ui-card border">
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="txt-main font-medium">🔊 Play War Chime Sound</span>
-            <input id="alertSound" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="txt-main font-medium">🖥️ Browser Desktop Popup</span>
-            <input id="alertDesktop" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <label class="flex items-center justify-between cursor-pointer">
-            <span class="txt-main font-medium">🚫 Ignore Castles Already Under Attack</span>
-            <input id="alertIgnoreAttack" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-          </label>
-          <div id="notifPermNote" class="text-[10px] txt-muted pt-1"></div>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="testEarlyWarning()" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
-            🔊 Test Ping &amp; Unlock Audio
-          </button>
-          <button onclick="clearAlertLog()" class="px-2.5 py-1.5 rounded-lg ui-card-btn border text-xs txt-sub">Clear Log</button>
-        </div>
-
-        <div class="space-y-1.5">
-          <div class="text-[10px] uppercase tracking-wider txt-muted font-bold">Recent Alert Pings</div>
-          <div id="alertHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
         </div>
       </div>
 
       <!-- Floating Top-Right Zoom Controls -->
       <div class="absolute top-3 right-3 z-10 flex flex-col gap-1 ui-panel border rounded-lg p-1">
-        <button onclick="zoomBy(1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom In">+</button>
-        <button onclick="zoomBy(1/1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom Out">−</button>
-        <button onclick="fitToView()" class="w-7 h-7 rounded ui-card-btn txt-title text-xs font-bold" title="Fit Map">⌖</button>
+        <button type="button" onclick="zoomBy(1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom In">+</button>
+        <button type="button" onclick="zoomBy(1/1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom Out">−</button>
+        <button type="button" onclick="fitToView()" class="w-7 h-7 rounded ui-card-btn txt-title text-xs font-bold" title="Fit Map">⌖</button>
       </div>
 
       <!-- Floating Bottom-Left Legend -->
@@ -391,19 +307,103 @@
           <div class="flex items-center gap-2 flex-wrap" id="drawerTitleRow"></div>
           <div id="drawerSub" class="text-[11px] txt-muted mt-1 truncate"></div>
         </div>
-        <button onclick="deselectCastle()" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub shrink-0">✕</button>
+        <button type="button" onclick="deselectCastle()" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub shrink-0">✕</button>
       </div>
 
       <!-- Inspector Tabs -->
       <div class="px-4 pt-3 pb-2 border-b flex items-center gap-1.5 text-xs" style="border-color:var(--border-soft)">
-        <button id="tabBtnOverview" onclick="setDrawerTab('overview')" class="px-3 py-1.5 rounded-md font-semibold transition">Overview</button>
-        <button id="tabBtnLinks" onclick="setDrawerTab('links')" class="px-3 py-1.5 rounded-md transition">Linked Castles</button>
-        <button id="tabBtnHistory" onclick="setDrawerTab('history')" class="px-3 py-1.5 rounded-md transition">History</button>
+        <button id="tabBtnOverview" type="button" onclick="setDrawerTab('overview')" class="px-3 py-1.5 rounded-md font-semibold transition">Overview</button>
+        <button id="tabBtnLinks" type="button" onclick="setDrawerTab('links')" class="px-3 py-1.5 rounded-md transition">Linked Castles</button>
+        <button id="tabBtnHistory" type="button" onclick="setDrawerTab('history')" class="px-3 py-1.5 rounded-md transition">History</button>
       </div>
 
       <!-- Inspector Content -->
       <div id="drawerBody" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs"></div>
     </aside>
+  </div>
+
+  <!-- Fixed Color Picker Menu (4 Blues, 4 Orange-Reds, 4 Greens) -->
+  <div id="panelColors" style="display:none;position:fixed;top:56px;right:16px;z-index:9999;" class="w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3.5 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
+      <div>
+        <div class="font-bold text-sm txt-title">🎨 Custom Faction Colors</div>
+        <div class="text-[11px] txt-muted">Pick from 4 blues, 4 orange-reds, and 4 greens</div>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button type="button" onclick="resetCustomColors()" class="px-2 py-1 rounded ui-card-btn border text-[11px] txt-sub">Reset</button>
+        <button type="button" onclick="closeMenuPanels()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
+      </div>
+    </div>
+    <div id="colorPickerRows" class="space-y-3"></div>
+  </div>
+
+  <!-- Fixed Early Warning Alert Config Menu -->
+  <div id="panelAlerts" style="display:none;position:fixed;top:56px;right:16px;z-index:9999;" class="w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
+    <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
+      <div>
+        <div class="font-bold text-sm txt-title">🔔 Early Warning System</div>
+        <div class="text-[11px] txt-muted">Auto-pings when a castle drops below your threshold</div>
+      </div>
+      <button type="button" onclick="closeMenuPanels()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
+    </div>
+
+    <label class="flex items-center justify-between p-2.5 rounded-xl ui-card border cursor-pointer">
+      <div>
+        <div class="font-bold txt-main">Enable Live Early Warning</div>
+        <div class="text-[10px] txt-muted">Checks for fresh 10m API data every 2 minutes</div>
+      </div>
+      <input id="alertEnabled" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+    </label>
+
+    <div class="space-y-2 p-3 rounded-xl ui-card border">
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Trigger When</label>
+          <select id="alertMetric" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold">
+            <option value="enemy_power">Enemy Power ≤</option>
+            <option value="required_power">Siege Req Power ≤</option>
+            <option value="strength_pct">Strength % ≤</option>
+            <option value="commanders">Commanders ≤</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Threshold</label>
+          <input id="alertThreshold" type="text" placeholder="e.g. 500k" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-mono font-bold" />
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-0.5">
+        <button type="button" onclick="syncAlertToMyPower()" class="text-[11px] txt-title font-semibold hover:underline">↻ Match My Army Power</button>
+        <span id="alertMatchCount" class="text-[11px] font-mono txt-sub">0 matching now</span>
+      </div>
+    </div>
+
+    <div class="space-y-1.5 p-3 rounded-xl ui-card border">
+      <label class="flex items-center justify-between cursor-pointer">
+        <span class="txt-main font-medium">🔊 Play War Chime Sound</span>
+        <input id="alertSound" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span class="txt-main font-medium">🖥️ Browser Desktop Popup</span>
+        <input id="alertDesktop" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+      </label>
+      <label class="flex items-center justify-between cursor-pointer">
+        <span class="txt-main font-medium">🚫 Ignore Castles Already Under Attack</span>
+        <input id="alertIgnoreAttack" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+      </label>
+      <div id="notifPermNote" class="text-[10px] txt-muted pt-1"></div>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <button type="button" onclick="testEarlyWarning()" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+        🔊 Test Ping &amp; Unlock Audio
+      </button>
+      <button type="button" onclick="clearAlertLog()" class="px-2.5 py-1.5 rounded-lg ui-card-btn border text-xs txt-sub">Clear Log</button>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="text-[10px] uppercase tracking-wider txt-muted font-bold">Recent Alert Pings</div>
+      <div id="alertHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+    </div>
   </div>
 
   <script>
@@ -742,7 +742,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // Theme, Popovers & Custom Color Picker (4 Blues, 4 Orange-Reds, 4 Greens)
+    // Theme, Menu Panels & Custom Color Picker (4 Blues, 4 Orange-Reds, 4 Greens)
     // -----------------------------------------------------------------------
     function applyThemeClass() {
       document.body.classList.toggle('theme-dusk', currentTheme === 'dusk');
@@ -759,27 +759,32 @@
       if (livePayload) renderMap(false);
     }
 
-    function closePopovers() {
-      document.getElementById('popoverColors').classList.add('hidden');
-      document.getElementById('popoverAlerts').classList.add('hidden');
+    function closeMenuPanels() {
+      const col = document.getElementById('panelColors');
+      const alt = document.getElementById('panelAlerts');
+      if (col) col.style.display = 'none';
+      if (alt) alt.style.display = 'none';
     }
 
-    function togglePopover(which) {
-      const col = document.getElementById('popoverColors');
-      const alt = document.getElementById('popoverAlerts');
+    function toggleMenuPanel(which, ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      const col = document.getElementById('panelColors');
+      const alt = document.getElementById('panelAlerts');
+      if (!col || !alt) return;
+
       if (which === 'colors') {
-        const opening = col.classList.contains('hidden');
-        closePopovers();
+        const opening = col.style.display === 'none';
+        closeMenuPanels();
         if (opening) {
           renderColorPicker();
-          col.classList.remove('hidden');
+          col.style.display = 'block';
         }
       } else {
-        const opening = alt.classList.contains('hidden');
-        closePopovers();
+        const opening = alt.style.display === 'none';
+        closeMenuPanels();
         if (opening) {
           syncAlertUiFromCfg();
-          alt.classList.remove('hidden');
+          alt.style.display = 'block';
         }
       }
     }
@@ -788,7 +793,6 @@
       const box = document.getElementById('colorPickerRows');
       box.innerHTML = ['Ezomyte', 'Maraketh', 'Karui'].map(f => {
         const activeId = factionSwatches[f];
-        const m = FM(f);
         const groupsHtml = SWATCH_GROUPS.map(g => `
           <div class="flex items-center gap-1.5">
             <span class="text-[10px] txt-muted w-16 shrink-0">${g.label}</span>
@@ -796,7 +800,7 @@
               ${g.items.map(sw => {
                 const selected = sw.id === activeId;
                 return `
-                  <button onclick="setFactionSwatch('${f}', '${sw.id}')" title="${sw.name}"
+                  <button type="button" onclick="setFactionSwatch('${f}', '${sw.id}')" title="${sw.name}"
                     class="w-6 h-6 rounded-md transition-transform ${selected ? 'scale-110 ring-2 ring-amber-500 ring-offset-1' : 'hover:scale-105 opacity-85 hover:opacity-100'}"
                     style="background:${sw.node};border:2px solid ${sw.coast}"></button>`;
               }).join('')}
@@ -894,7 +898,7 @@
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5 crisp tactical chime
+        const notes = [523.25, 659.25, 783.99];
         notes.forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -953,7 +957,6 @@
 
       if (alertCfg.sound || isTest) playWarChime();
 
-      // In-page toast banner
       const toast = document.getElementById('alertToast');
       document.getElementById('alertToastTitle').textContent = title;
       document.getElementById('alertToastBody').textContent = body;
@@ -963,7 +966,6 @@
       };
       toast.classList.remove('hidden');
 
-      // Browser Desktop Notification
       if (alertCfg.desktop && 'Notification' in window && Notification.permission === 'granted') {
         try {
           const n = new Notification(title, { body, tag: isTest ? 'poe2-test' : `poe2-alert-${top.index}` });
@@ -975,7 +977,6 @@
         } catch (_) {}
       }
 
-      // Append to Alert Log
       const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
       hits.slice(0, 5).forEach(c => {
         alertHistory.unshift({
@@ -1007,7 +1008,6 @@
           alertNotifiedKeys.add(key);
         }
       }
-      // Clear notified memory for castles that recovered above threshold so they can re-alert later
       for (const oldKey of Array.from(alertNotifiedKeys)) {
         if (oldKey.startsWith(`${activeLeagueId}:`) && !currentKeys.has(oldKey)) {
           alertNotifiedKeys.delete(oldKey);
@@ -1058,7 +1058,7 @@
         return;
       }
       el.innerHTML = alertHistory.map(item => `
-        <button onclick="closePopovers(); selectCastle(${item.idx}, true)" class="w-full text-left p-2 rounded-lg ui-card-btn border flex items-center justify-between gap-2 text-[11px]">
+        <button type="button" onclick="closeMenuPanels(); selectCastle(${item.idx}, true)" class="w-full text-left p-2 rounded-lg ui-card-btn border flex items-center justify-between gap-2 text-[11px]">
           <div class="min-w-0">
             <span class="font-bold txt-title">#${item.idx}</span>
             <span class="txt-sub ml-1">${esc(item.faction)}</span>
@@ -1425,7 +1425,6 @@
       }).join('');
 
       // 5. Actual Castle Keep Icons + High-Visibility Attackable Target Beacon
-      // Battlemented keep path centered around (0,0)
       const KEEP_PATH = 'M -7.5 -8 L -4.4 -8 L -4.4 -5.2 L -1.8 -5.2 L -1.8 -8 L 1.8 -8 L 1.8 -5.2 L 4.4 -5.2 L 4.4 -8 L 7.5 -8 L 7.5 -2.2 L 6.0 -0.8 L 6.0 7.4 L -6.0 7.4 L -6.0 -0.8 L -7.5 -2.2 Z';
       const GATE_PATH = 'M -2.2 7.4 L -2.2 2.4 A 2.2 2.2 0 0 1 2.2 2.4 L 2.2 7.4 Z';
 
@@ -1446,7 +1445,6 @@
         const wpRing = hasWeapon
           ? `<circle cx="0" cy="0" r="${(ringR + 4.8).toFixed(1)}" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="3 2" />` : '';
 
-        // High-visibility double halo + sonar + target reticle ticks for attackable castles
         const tr = ringR + 4.2;
         const tOut = tr + 4.4;
         const targetBeacon = atk ? `
@@ -1747,7 +1745,7 @@
       const c = castleByIdx[idx];
       if (!c) return;
       selectedIdx = idx;
-      closePopovers();
+      closeMenuPanels();
       document.getElementById('inspectorDrawer').classList.remove('hidden');
       renderInspector(c);
       updateVisualHighlights();
@@ -1844,7 +1842,7 @@
           .map(nb => {
             const hostile = nb.faction !== c.faction && nb.faction !== 'Unclaimed';
             return `
-              <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-2.5 rounded-lg ui-card-btn border flex items-center justify-between gap-2 transition" style="${hostile ? 'border-color:#e07a5f' : ''}">
+              <button type="button" onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-2.5 rounded-lg ui-card-btn border flex items-center justify-between gap-2 transition" style="${hostile ? 'border-color:#e07a5f' : ''}">
                 <div class="min-w-0">
                   <div class="font-semibold txt-main">#${nb.index} ${hostile ? '<span class="text-[10px] font-bold" style="color:#dc2626">HOSTILE</span>' : '<span class="text-[10px] font-semibold" style="color:#16a34a">ALLY</span>'}</div>
                   <div class="text-[11px] txt-sub truncate">${esc(nb.owner)}</div>
@@ -1927,7 +1925,7 @@
           <div class="space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-wider txt-sub">Linked Castles Preview</span>
-              <button onclick="setDrawerTab('links')" class="text-[11px] txt-title font-semibold hover:underline">View all ${adjList.length} →</button>
+              <button type="button" onclick="setDrawerTab('links')" class="text-[11px] txt-title font-semibold hover:underline">View all ${adjList.length} →</button>
             </div>
             <div class="space-y-1.5">${quickLinksPreview || '<div class="txt-muted">No linked castles in API data.</div>'}</div>
           </div>`;
@@ -1942,7 +1940,7 @@
             <div class="space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wider" style="color:${isHostile ? '#dc2626' : '#16a34a'}">${title} (${items.length})</div>
               ${items.map(nb => `
-                <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl ui-card-btn border space-y-2 transition" style="${isHostile ? 'border-color:#e07a5f' : ''}">
+                <button type="button" onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl ui-card-btn border space-y-2 transition" style="${isHostile ? 'border-color:#e07a5f' : ''}">
                   <div class="flex items-center justify-between gap-2">
                     <span class="font-bold txt-title">🏰 Castle #${nb.index}</span>
                     <div class="flex items-center gap-1.5">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
@@ -2185,7 +2183,7 @@
 
       svg.addEventListener('click', () => {
         if (!dragMoved) {
-          closePopovers();
+          closeMenuPanels();
           if (selectedIdx !== null) deselectCastle();
         }
       });
@@ -2229,7 +2227,7 @@
       document.getElementById('highlightFilter').addEventListener('change', updateVisualHighlights);
       document.getElementById('sizeMode').addEventListener('change', () => renderMap(false));
 
-      // Alert popover bindings
+      // Alert menu bindings
       document.getElementById('alertEnabled').addEventListener('change', e => {
         alertCfg.enabled = e.target.checked;
         saveAlertCfg();
@@ -2328,9 +2326,7 @@
       setupCanvasEvents();
       try {
         await loadData(true);
-        // Check GitHub Pages CDN every 2 minutes for fresh 10-minute workflow updates
         setInterval(() => loadData(false), 120_000);
-        // Keep the "Updated Xm ago" badge ticking smoothly every 30s
         setInterval(() => {
           if (lastLiveUpdatedUtc) {
             document.getElementById('liveSyncBadge').textContent = `Updated ${fmtRelative(lastLiveUpdatedUtc)}`;
