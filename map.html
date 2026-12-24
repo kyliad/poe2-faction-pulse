@@ -1,938 +1,1649 @@
-import datetime
-import json
-import urllib.error
-import urllib.parse
-import urllib.request
-from collections import Counter
-from pathlib import Path
-from typing import Any
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PoE 2 1.0 — Wraeclast Interactive Atlas SovMap</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6/dist/d3-delaunay.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #efe9de;
+      --bg-panel: rgba(252, 249, 243, 0.92);
+      --bg-panel-solid: #faf6ef;
+      --bg-card: #f2ece1;
+      --bg-card-hover: #e8dfd0;
+      --bg-input: #ffffff;
+      --border-ui: #d8cebd;
+      --border-soft: #e4dccd;
+      --text-main: #26242f;
+      --text-sub: #5c5768;
+      --text-muted: #7e788a;
+      --accent-title: #b96d3b;
+      --accent-btn: #d98a54;
+      --accent-btn-text: #ffffff;
+      --shadow-ui: 0 8px 26px rgba(49, 41, 32, 0.10);
+      --canvas-bg:
+        radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.22) 0%, transparent 46%),
+        radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.22) 0%, transparent 48%),
+        radial-gradient(circle at 52% 84%, rgba(134, 239, 172, 0.20) 0%, transparent 48%),
+        radial-gradient(circle at 50% 48%, #f8f4ec 0%, #ede6d8 64%, #e2d9c8 100%);
+      --canvas-dots: radial-gradient(rgba(107, 99, 86, 0.14) 1px, transparent 1px);
+      --scroll-track: #efe9de;
+      --scroll-thumb: #c8beae;
+    }
 
-BASE_DIR = Path(__file__).resolve().parent
-DATA_FILE = BASE_DIR / "castles_data.json"
-HISTORY_FILE = BASE_DIR / "castles_history.json"
-USER_AGENT = "PoE2-Faction-War-Pulse/3.3 (github-pages-castle-power)"
+    body.theme-dusk {
+      --bg-page: #1b1e2b;
+      --bg-panel: rgba(31, 35, 50, 0.92);
+      --bg-panel-solid: #222637;
+      --bg-card: #2a2f43;
+      --bg-card-hover: #343a52;
+      --bg-input: #1c202f;
+      --border-ui: #3e4560;
+      --border-soft: #31374d;
+      --text-main: #f1f0f7;
+      --text-sub: #c1bfd1;
+      --text-muted: #8f8ea6;
+      --accent-title: #f6b685;
+      --accent-btn: #e0915a;
+      --accent-btn-text: #1b1e2b;
+      --shadow-ui: 0 10px 28px rgba(8, 10, 18, 0.42);
+      --canvas-bg:
+        radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.13) 0%, transparent 48%),
+        radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.12) 0%, transparent 50%),
+        radial-gradient(circle at 52% 84%, rgba(134, 239, 172, 0.11) 0%, transparent 50%),
+        radial-gradient(circle at 50% 48%, #282d3f 0%, #1e2231 65%, #161925 100%);
+      --canvas-dots: radial-gradient(rgba(203, 213, 225, 0.10) 1px, transparent 1px);
+      --scroll-track: #1b1e2b;
+      --scroll-thumb: #454d6b;
+    }
 
-LEAGUES = [
-    {"id": "Conquerors of Wraeclast", "label": "Softcore Trade"},
-    {"id": "HC Conquerors of Wraeclast", "label": "Hardcore Trade"},
-    {"id": "SSF Conquerors of Wraeclast", "label": "SSF Softcore"},
-    {"id": "HC SSF Conquerors of Wraeclast", "label": "HC SSF"},
-]
+    html, body {
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--bg-page);
+      color: var(--text-main);
+    }
 
-FACTIONS = ("Ezomyte", "Maraketh", "Karui")
-MAX_LIVE_HISTORY_POINTS = 168     # 7 days inside castles_data.json
-MAX_ARCHIVE_TIMELINE = 2500       # ~104 days hourly inside castles_history.json
-MAX_ARCHIVE_EVENTS = 2500         # Latest 2,500 war events per league
+    .ui-panel {
+      background: var(--bg-panel);
+      border-color: var(--border-ui);
+      box-shadow: var(--shadow-ui);
+      backdrop-filter: blur(10px);
+    }
+    .ui-solid {
+      background: var(--bg-panel-solid);
+      border-color: var(--border-ui);
+    }
+    .ui-card {
+      background: var(--bg-card);
+      border-color: var(--border-soft);
+    }
+    .ui-card-btn {
+      background: var(--bg-card);
+      border-color: var(--border-soft);
+    }
+    .ui-card-btn:hover {
+      background: var(--bg-card-hover);
+    }
+    .ui-input {
+      background: var(--bg-input);
+      border-color: var(--border-ui);
+      color: var(--text-main);
+    }
+    .txt-main  { color: var(--text-main); }
+    .txt-sub   { color: var(--text-sub); }
+    .txt-muted { color: var(--text-muted); }
+    .txt-title { color: var(--accent-title); }
 
-# Verified piecewise-linear anchor table: (castles_held, full_100pct_power)
-POWER_ANCHORS = [
-    (10, 8_285_714),
-    (20, 4_000_000),
-    (30, 1_000_000),
-    (40, 700_000),
-    (50, 400_000),
-    (60, 300_000),
-]
+    .map-canvas {
+      background-image: var(--canvas-dots), var(--canvas-bg);
+      background-size: 26px 26px, 100% 100%;
+      cursor: grab;
+      user-select: none;
+    }
+    .map-canvas.dragging { cursor: grabbing; }
+    .sov-cell { transition: fill-opacity 0.14s ease; cursor: pointer; }
+    .castle-node { cursor: pointer; transition: opacity 0.14s ease; }
+    .castle-link, .castle-link-casing, .hostile-marker {
+      transition: stroke-opacity 0.14s ease, stroke-width 0.14s ease, opacity 0.14s ease;
+      pointer-events: none;
+    }
+    .castle-label {
+      paint-order: stroke;
+      stroke-linejoin: round;
+    }
+    @keyframes pulseRing {
+      0%   { transform: scale(1); opacity: 0.9; }
+      70%  { transform: scale(2.05); opacity: 0; }
+      100% { transform: scale(2.05); opacity: 0; }
+    }
+    .pulse-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--scroll-track); }
+    ::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 4px; }
+  </style>
+</head>
+<body class="font-sans antialiased flex flex-col h-screen">
 
+  <!-- Top Compact War Header -->
+  <header class="shrink-0 ui-solid border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20">
+    <div class="flex flex-wrap items-center gap-2.5">
+      <h1 class="text-base sm:text-lg font-bold tracking-tight txt-title">🗺️ Wraeclast Atlas SovMap</h1>
+      <nav class="flex items-center gap-1.5 text-xs">
+        <a href="./castles.html" class="px-2.5 py-1 rounded-md ui-card-btn border txt-main font-medium transition">Telemetry</a>
+        <a href="./history.html" class="px-2.5 py-1 rounded-md ui-card-btn border txt-main font-medium transition">History</a>
+        <a href="./index.html" class="px-2.5 py-1 rounded-md ui-card-btn border txt-sub transition">Creator Pulse</a>
+      </nav>
+    </div>
 
-def estimate_faction_max_power(castles_held: int) -> int:
-    """Interpolate a faction's 100% Full Castle Power from its held castle count N."""
-    n = max(1, int(castles_held))
-    if n <= POWER_ANCHORS[0][0]:
-        n0, p0 = POWER_ANCHORS[0]
-        n1, p1 = POWER_ANCHORS[1]
-        slope = (p1 - p0) / (n1 - n0)
-        return int(round(p0 + (n - n0) * slope))
-    for i in range(len(POWER_ANCHORS) - 1):
-        n0, p0 = POWER_ANCHORS[i]
-        n1, p1 = POWER_ANCHORS[i + 1]
-        if n0 <= n <= n1:
-            t = (n - n0) / (n1 - n0)
-            return int(round(p0 + t * (p1 - p0)))
-    # Above 60 castles: gentle decay floored at 100,000
-    n_last, p_last = POWER_ANCHORS[-1]
-    return max(100_000, int(round(p_last - (n - n_last) * 5_000)))
+    <!-- Live Sovereignty Progress Bar -->
+    <div class="flex-1 max-w-md min-w-[220px] hidden md:block">
+      <div class="flex items-center justify-between text-[11px] font-semibold mb-1" id="sovBarLabels"></div>
+      <div class="h-2.5 w-full rounded-full overflow-hidden flex border" style="background:var(--bg-card);border-color:var(--border-ui)" id="sovBarTrack"></div>
+    </div>
 
+    <div class="flex items-center gap-2">
+      <select id="leagueSelect" class="ui-input border rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none">
+        <option value="">Loading...</option>
+      </select>
+      <button id="btnTheme" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Switch between Soft Pastel Parchment and Pastel Dusk">
+        ☀️ Pastel
+      </button>
+      <span id="layoutBadge" class="hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono ui-card border txt-sub">Atlas 45°</span>
+    </div>
+  </header>
 
-def http_get_json(url: str, timeout: int = 15) -> tuple[int, Any]:
-    req = urllib.request.Request(
-        url,
-        headers={
-            "User-Agent": USER_AGENT,
-            "Accept": "application/json",
+  <!-- Main Workspace: Interactive Map + Collapsible Inspector Sidebar -->
+  <div class="flex-1 flex min-h-0 relative overflow-hidden">
+
+    <!-- Map Container -->
+    <main class="flex-1 relative min-w-0 h-full overflow-hidden">
+
+      <!-- Floating Top-Left Filter, Search & My Army Power Bar -->
+      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-6rem)] pointer-events-auto">
+        <div class="flex items-center ui-panel border rounded-lg px-2.5 py-1">
+          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-36 sm:w-44 focus:outline-none placeholder:opacity-60" />
+          <button onclick="clearSearch()" id="btnClearSearch" class="hidden txt-muted hover:opacity-100 text-xs ml-1">✕</button>
+        </div>
+
+        <div class="flex items-center gap-1.5 ui-panel border rounded-lg px-2.5 py-1" title="Enter your Army Power (e.g. 550000 or 550k) to check which castles you can siege">
+          <span class="text-[11px] txt-muted font-semibold">⚔️ My Power:</span>
+          <input id="myPowerInput" type="text" placeholder="e.g. 550k" class="bg-transparent text-xs font-mono font-semibold txt-main w-20 focus:outline-none placeholder:opacity-50" />
+          <button onclick="clearMyPower()" id="btnClearPower" class="hidden txt-muted hover:opacity-100 text-xs">✕</button>
+        </div>
+
+        <select id="highlightFilter" class="ui-panel border rounded-lg px-2.5 py-1.5 text-xs txt-main focus:outline-none">
+          <option value="ALL">Show: All Castles</option>
+          <option value="SIEGEABLE">🎯 Siegeable by Me</option>
+          <option value="BLOOD_MOON">🩸 Blood Moons</option>
+          <option value="UNDER_ATTACK">⚔️ Under Attack</option>
+          <option value="WEAPON">⚡ Superweapon Active</option>
+          <option value="BLEEDING">📉 Bleeding Borders</option>
+          <option value="BORDER">Frontline Borders</option>
+          <option value="Ezomyte">🛡️ Ezomyte Only</option>
+          <option value="Maraketh">🔥 Maraketh Only</option>
+          <option value="Karui">🌊 Karui Only</option>
+        </select>
+
+        <select id="sizeMode" class="ui-panel border rounded-lg px-2.5 py-1.5 text-xs txt-main focus:outline-none">
+          <option value="commanders">Node Size: Commanders</option>
+          <option value="siege">Node Size: Siege Power</option>
+          <option value="strength">Node Size: Strength %</option>
+          <option value="uniform">Node Size: Uniform</option>
+        </select>
+
+        <div class="flex items-center gap-1 ui-panel border rounded-lg p-1 text-[11px]">
+          <button id="togSov" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded font-semibold transition">Territories</button>
+          <button id="togLinks" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
+          <button id="togLabels" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
+          <button id="togRotate" onclick="rotateMap()" class="px-2 py-0.5 rounded txt-sub hover:opacity-100 transition" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
+        </div>
+      </div>
+
+      <!-- Floating Top-Right Zoom Controls -->
+      <div class="absolute top-3 right-3 z-10 flex flex-col gap-1 ui-panel border rounded-lg p-1">
+        <button onclick="zoomBy(1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom In">+</button>
+        <button onclick="zoomBy(1/1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom Out">−</button>
+        <button onclick="fitToView()" class="w-7 h-7 rounded ui-card-btn txt-title text-xs font-bold" title="Fit Map">⌖</button>
+      </div>
+
+      <!-- Floating Bottom-Left Legend -->
+      <div class="absolute bottom-3 left-3 z-10 ui-panel border rounded-lg px-3 py-2 text-[11px] txt-sub space-y-1 pointer-events-none">
+        <div class="flex flex-wrap items-center gap-3" id="legendItems"></div>
+        <div class="text-[10px] txt-muted">
+          Scroll to zoom • Drag to pan • Hover for Enemy Power, Siege Req &amp; linked owners • Click for history &amp; details
+        </div>
+      </div>
+
+      <!-- Error / Loading Notice -->
+      <div id="mapNotice" class="hidden absolute inset-x-4 top-16 z-20 max-w-xl mx-auto rounded-xl px-4 py-3 text-xs ui-panel border txt-main"></div>
+
+      <!-- Interactive SVG Canvas -->
+      <svg id="sovSvg" class="w-full h-full map-canvas block">
+        <defs>
+          <filter id="glowStrong" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g id="viewportGroup">
+          <g id="layerBackdrop"></g>
+          <g id="layerTerritories"></g>
+          <g id="layerTerritoryBorders"></g>
+          <g id="layerLandmarks"></g>
+          <g id="layerLinks"></g>
+          <g id="layerNodes"></g>
+          <g id="layerLabels"></g>
+        </g>
+      </svg>
+
+      <!-- Floating Hover Tooltip -->
+      <div id="hoverTooltip" class="hidden fixed z-40 pointer-events-none w-80 rounded-xl ui-panel border p-3 text-xs space-y-2"></div>
+    </main>
+
+    <!-- Right-Hand Castle Detail Drawer (Opens on Click) -->
+    <aside id="inspectorDrawer" class="hidden w-full sm:w-[400px] lg:w-[430px] shrink-0 ui-solid border-l flex flex-col h-full z-30 shadow-2xl">
+      <div class="p-4 border-b flex items-start justify-between gap-2 ui-card" style="border-color:var(--border-ui)">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap" id="drawerTitleRow"></div>
+          <div id="drawerSub" class="text-[11px] txt-muted mt-1 truncate"></div>
+        </div>
+        <button onclick="deselectCastle()" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub shrink-0">✕</button>
+      </div>
+
+      <!-- Inspector Tabs -->
+      <div class="px-4 pt-3 pb-2 border-b flex items-center gap-1.5 text-xs" style="border-color:var(--border-soft)">
+        <button id="tabBtnOverview" onclick="setDrawerTab('overview')" class="px-3 py-1.5 rounded-md font-semibold transition">Overview</button>
+        <button id="tabBtnLinks" onclick="setDrawerTab('links')" class="px-3 py-1.5 rounded-md transition">Linked Castles</button>
+        <button id="tabBtnHistory" onclick="setDrawerTab('history')" class="px-3 py-1.5 rounded-md transition">History</button>
+      </div>
+
+      <!-- Inspector Content -->
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs"></div>
+    </aside>
+  </div>
+
+  <script>
+    // Soft Pastel Faction Palettes (Pastel Blue = Ezomyte, Pastel Orange = Maraketh, Pastel Green = Karui)
+    const THEMES = {
+      pastel: {
+        factions: {
+          Ezomyte:   { node: '#7bbce8', fill: '#99ccf0', coast: '#4e91c4', text: '#245d8a', badgeBg: '#e2f1fc', badgeBorder: '#9bc9ec', icon: '🛡️' },
+          Maraketh:  { node: '#f5a872', fill: '#fac398', coast: '#cf7c44', text: '#8f4718', badgeBg: '#fdf0e4', badgeBorder: '#f0bc92', icon: '🔥' },
+          Karui:     { node: '#7ecfa0', fill: '#9ee0b9', coast: '#4b9e6e', text: '#1f633d', badgeBg: '#e4f7ec', badgeBorder: '#9adab5', icon: '🌊' },
+          Unclaimed: { node: '#b8b2a6', fill: '#d6d0c4', coast: '#8a8479', text: '#57534e', badgeBg: '#ece7de', badgeBorder: '#cdc6b8', icon: '⚪' },
         },
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw = resp.read().decode("utf-8", errors="replace")
-            return resp.getcode(), json.loads(raw)
-    except urllib.error.HTTPError as e:
-        return e.code, None
-    except Exception:
-        return 0, None
-
-
-def load_json_file(path: Path, default: dict) -> dict:
-    if path.exists():
-        try:
-            with open(path, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except Exception:
-            pass
-    return default
-
-
-def parse_iso(iso_str: str) -> datetime.datetime | None:
-    if not iso_str:
-        return None
-    try:
-        return datetime.datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
-    except Exception:
-        return None
-
-
-def mins_between(start_iso: str, end_dt: datetime.datetime) -> int | None:
-    start_dt = parse_iso(start_iso)
-    if not start_dt:
-        return None
-    diff = int(round((end_dt - start_dt).total_seconds() / 60.0))
-    return max(0, diff)
-
-
-def pick(obj: dict, *keys: str, default: Any = None) -> Any:
-    if not isinstance(obj, dict):
-        return default
-    lower_map = {k.lower(): v for k, v in obj.items()}
-    for key in keys:
-        if key in obj and obj[key] is not None:
-            return obj[key]
-        lk = key.lower()
-        if lk in lower_map and lower_map[lk] is not None:
-            return lower_map[lk]
-    return default
-
-
-def to_num_or_none(val: Any) -> int | float | None:
-    if val is None or val == "":
-        return None
-    try:
-        f = float(val)
-        return int(f) if f.is_integer() else f
-    except Exception:
-        return None
-
-
-def normalize_faction(val: Any) -> str:
-    if isinstance(val, dict):
-        val = pick(val, "name", "id", "faction", default="")
-    s = str(val or "").strip().lower()
-    if "ezom" in s:
-        return "Ezomyte"
-    if "mara" in s:
-        return "Maraketh"
-    if "karu" in s:
-        return "Karui"
-    return "Unclaimed"
-
-
-def normalize_owner(raw_castle: dict) -> str:
-    val = pick(
-        raw_castle,
-        "account",
-        "account_name",
-        "accountName",
-        "owner",
-        "owner_account",
-        "ownerAccount",
-        "holder",
-        default="",
-    )
-    if isinstance(val, dict):
-        name = pick(val, "name", "accountName", "account_name", "id", default="")
-        disc = pick(val, "discriminator", "tag", default="")
-        if name and disc and "#" not in str(name):
-            return f"{name}#{disc}"
-        return str(name or "Unclaimed").strip()
-    s = str(val or "").strip()
-    return s if s else "Unclaimed"
-
-
-def normalize_timestamp(val: Any) -> str:
-    if val is None or val == "":
-        return ""
-    if isinstance(val, (int, float)):
-        ts = val / 1000.0 if val > 10_000_000_000 else val
-        try:
-            return datetime.datetime.fromtimestamp(ts, tz=datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-        except Exception:
-            return ""
-    s = str(val).strip()
-    if s.isdigit():
-        return normalize_timestamp(int(s))
-    return s
-
-
-def normalize_flags(raw_castle: dict) -> tuple[bool, bool, list[str]]:
-    blood_moon = False
-    under_attack = False
-    extra_flags: list[str] = []
-
-    raw_flags = pick(raw_castle, "flags", "status_flags", "statusFlags", "state", default=None)
-    if isinstance(raw_flags, dict):
-        if raw_flags.get("BloodMoon"):
-            blood_moon = True
-        if raw_flags.get("UnderAttack"):
-            under_attack = True
-        for k, v in raw_flags.items():
-            if not v or k in ("BloodMoon", "UnderAttack"):
-                continue
-            kl = str(k).lower().replace("_", " ").replace("-", " ")
-            if "blood" in kl and "moon" in kl:
-                blood_moon = True
-            elif "attack" in kl or "siege" in kl:
-                under_attack = True
-            else:
-                extra_flags.append(str(k))
-    elif isinstance(raw_flags, list):
-        for f in raw_flags:
-            fs = str(f).strip()
-            fl = fs.lower().replace("_", " ").replace("-", " ")
-            if "blood" in fl and "moon" in fl:
-                blood_moon = True
-            elif "attack" in fl or "siege" in fl:
-                under_attack = True
-            elif fs:
-                extra_flags.append(fs)
-    elif isinstance(raw_flags, str) and raw_flags.strip():
-        fl = raw_flags.lower()
-        if "blood" in fl:
-            blood_moon = True
-        if "attack" in fl or "siege" in fl:
-            under_attack = True
-
-    if bool(pick(raw_castle, "BloodMoon", "blood_moon", "bloodMoon", "is_blood_moon", default=False)):
-        blood_moon = True
-    if bool(pick(raw_castle, "UnderAttack", "under_attack", "underAttack", "is_under_attack", default=False)):
-        under_attack = True
-
-    return blood_moon, under_attack, extra_flags
-
-
-def extract_ggg_last_update(payload: Any) -> str:
-    if not isinstance(payload, dict):
-        return ""
-    meta = payload.get("meta")
-    if isinstance(meta, dict):
-        return normalize_timestamp(pick(meta, "last_update", "lastUpdate", "updated_at", default=""))
-    if isinstance(meta, list):
-        for entry in meta:
-            if isinstance(entry, dict):
-                ts = normalize_timestamp(pick(entry, "last_update", "lastUpdate", "updated_at", default=""))
-                if ts:
-                    return ts
-    return ""
-
-
-def extract_raw_castle_list(payload: Any) -> list[dict]:
-    if isinstance(payload, list):
-        return [x for x in payload if isinstance(x, dict)]
-    if isinstance(payload, dict):
-        for key in ("data", "castles", "entries", "nodes", "strongholds"):
-            if isinstance(payload.get(key), list):
-                return [x for x in payload[key] if isinstance(x, dict)]
-        dict_vals = []
-        for k, v in payload.items():
-            if isinstance(v, dict) and k != "meta":
-                item = dict(v)
-                item.setdefault("_key_index", k)
-                dict_vals.append(item)
-        if dict_vals:
-            return dict_vals
-    return []
-
-
-def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
-    raw_list = extract_raw_castle_list(payload)
-    detected_fields = sorted(list(raw_list[0].keys())) if raw_list else []
-
-    parsed: list[dict] = []
-    raw_strengths: list[float] = []
-
-    for pos, item in enumerate(raw_list):
-        idx_raw = pick(item, "index", "castle_index", "castleIndex", "id", "_key_index", default=pos)
-        try:
-            idx = int(idx_raw)
-        except Exception:
-            idx = pos
-
-        faction = normalize_faction(
-            pick(item, "faction", "owner_faction", "ownerFaction", "current_faction", default="")
-        )
-        castle_type = pick(item, "castle_type", "castleType", "type", "tier", "kind", default="Castle")
-        if isinstance(castle_type, dict):
-            castle_type = pick(castle_type, "name", "id", default="Castle")
-        castle_type = str(castle_type or "Castle").strip()
-
-        block_x = to_num_or_none(pick(item, "block_x", "blockX", "x", default=None))
-        block_y = to_num_or_none(pick(item, "block_y", "blockY", "y", default=None))
-
-        raw_block = pick(item, "block", "castle_block", "castleBlock", "atlas_block", default=None)
-        if block_x is not None and block_y is not None:
-            block_str = f"{block_x}, {block_y}"
-        elif isinstance(raw_block, dict):
-            block_x = to_num_or_none(pick(raw_block, "x", "block_x", default=None))
-            block_y = to_num_or_none(pick(raw_block, "y", "block_y", default=None))
-            block_str = f"{block_x}, {block_y}" if (block_x is not None and block_y is not None) else json.dumps(raw_block, separators=(",", ":"))
-        else:
-            block_str = str(raw_block) if raw_block is not None else ""
-
-        strength_raw = pick(
-            item,
-            "relative_strength",
-            "relativeStrength",
-            "strength",
-            "power_percent",
-            "powerPercent",
-            "power",
-            default=0.0,
-        )
-        try:
-            strength_val = float(strength_raw)
-        except Exception:
-            strength_val = 0.0
-        raw_strengths.append(strength_val)
-
-        cmd_raw = pick(
-            item,
-            "commanders",
-            "stationed_commanders",
-            "stationedCommanders",
-            "commander_count",
-            "commanderCount",
-            default=0,
-        )
-        if isinstance(cmd_raw, list):
-            commanders = len(cmd_raw)
-        else:
-            try:
-                commanders = int(cmd_raw)
-            except Exception:
-                commanders = 0
-
-        adj_raw = pick(
-            item,
-            "adjacent_castle_indices",
-            "adjacentCastleIndices",
-            "adjacent_castles",
-            "adjacentCastles",
-            "adjacent",
-            "neighbours",
-            "neighbors",
-            "connections",
-            default=[],
-        )
-        adjacent: list[int] = []
-        if isinstance(adj_raw, list):
-            for a in adj_raw:
-                try:
-                    adjacent.append(int(a["index"] if isinstance(a, dict) else a))
-                except Exception:
-                    pass
-
-        captured_at = normalize_timestamp(
-            pick(item, "captured", "captured_at", "capturedAt", "capture_time", "captureTime", "timestamp", default="")
-        )
-        owner = normalize_owner(item)
-        blood_moon, under_attack, extra_flags = normalize_flags(item)
-
-        parsed.append(
-            {
-                "index": idx,
-                "name": str(pick(item, "name", "castle_name", "castleName", default=f"Castle #{idx}")),
-                "faction": faction,
-                "castle_type": castle_type,
-                "block_x": block_x,
-                "block_y": block_y,
-                "block": block_str,
-                "owner": owner,
-                "captured_at": captured_at,
-                "strength_raw": strength_val,
-                "commanders": commanders,
-                "adjacent": sorted(set(adjacent)),
-                "blood_moon": blood_moon,
-                "under_attack": under_attack,
-                "extra_flags": extra_flags,
-            }
-        )
-
-    max_s = max(raw_strengths) if raw_strengths else 0.0
-    is_ratio = 0.0 < max_s <= 1.0
-    for c in parsed:
-        val = c.pop("strength_raw")
-        c["strength_pct"] = round(val * 100.0, 2) if is_ratio else round(val, 2)
-
-    # Compute faction castle counts to derive exact garrison & siege required power
-    faction_counts = Counter(c["faction"] for c in parsed if c["faction"] in FACTIONS)
-    faction_max_power = {
-        f: estimate_faction_max_power(faction_counts[f]) for f in FACTIONS if faction_counts[f] > 0
-    }
-
-    by_idx = {c["index"]: c for c in parsed}
-    for c in parsed:
-        hostile_neighbors = []
-        allied_neighbors = []
-        enemy_neighbor_cmds = 0
-
-        for nid in c["adjacent"]:
-            nb = by_idx.get(nid)
-            if not nb:
-                continue
-            if nb["faction"] == c["faction"]:
-                allied_neighbors.append(nid)
-            elif nb["faction"] in FACTIONS:
-                hostile_neighbors.append(nid)
-                enemy_neighbor_cmds += nb["commanders"]
-
-        is_border = len(hostile_neighbors) > 0
-        net_extra_cmds = max(0, c["commanders"] - enemy_neighbor_cmds) if is_border else 0
-        hourly_rate = round(
-            0.5 - (1.0 * len(hostile_neighbors)) + (0.05 * net_extra_cmds), 2
-        )
-
-        if c["blood_moon"]:
-            status = "Blood Moon"
-        elif c["under_attack"]:
-            status = "Under Attack"
-        elif not is_border:
-            status = "Safe Interior"
-        elif hourly_rate < 0:
-            status = "Bleeding"
-        elif hourly_rate > 0:
-            status = "Fortifying"
-        else:
-            status = "Holding"
-
-        max_pwr = faction_max_power.get(c["faction"], 0)
-        rel = max(0.0, min(1.0, c["strength_pct"] / 100.0))
-        est_enemy_power = int(round(max_pwr * (0.10 + 0.90 * rel))) if max_pwr else 0
-        est_required_power = (est_enemy_power * 2) // 3
-
-        c["hostile_neighbors"] = hostile_neighbors
-        c["allied_neighbors"] = allied_neighbors
-        c["hostile_count"] = len(hostile_neighbors)
-        c["enemy_neighbor_commanders"] = enemy_neighbor_cmds
-        c["net_extra_commanders"] = net_extra_cmds
-        c["hourly_rate_pp"] = hourly_rate
-        c["is_border"] = is_border
-        c["status"] = status
-        c["est_max_power"] = max_pwr
-        c["est_enemy_power"] = est_enemy_power
-        c["est_required_power"] = est_required_power
-
-    parsed.sort(key=lambda x: x["index"])
-    return parsed, detected_fields
-
-
-def summarize_league(castles: list[dict]) -> dict:
-    total_castles = len(castles)
-    total_commanders = sum(c["commanders"] for c in castles)
-
-    faction_stats: dict[str, dict] = {}
-    for f in FACTIONS:
-        fc = [c for c in castles if c["faction"] == f]
-        cmd_total = sum(c["commanders"] for c in fc)
-        border_fc = [c for c in fc if c["is_border"]]
-        interior_fc = [c for c in fc if not c["is_border"]]
-        border_cmds = sum(c["commanders"] for c in border_fc)
-        interior_cmds = sum(c["commanders"] for c in interior_fc)
-        avg_str = round(sum(c["strength_pct"] for c in fc) / len(fc), 1) if fc else 0.0
-        types_counter = Counter(c["castle_type"] for c in fc)
-        max_pwr = estimate_faction_max_power(len(fc)) if fc else 0
-        min_req = min((c["est_required_power"] for c in fc), default=0)
-
-        faction_stats[f] = {
-            "castles": len(fc),
-            "castle_share_pct": round((len(fc) / total_castles) * 100.0, 1) if total_castles else 0.0,
-            "iir_bonus_pct": len(fc),
-            "max_castle_power": max_pwr,
-            "floor_castle_power": int(round(max_pwr * 0.10)),
-            "min_siege_required": min_req,
-            "commanders": cmd_total,
-            "commander_share_pct": round((cmd_total / total_commanders) * 100.0, 1) if total_commanders else 0.0,
-            "border_castles": len(border_fc),
-            "interior_castles": len(interior_fc),
-            "border_commanders": border_cmds,
-            "interior_commanders": interior_cmds,
-            "avg_strength_pct": avg_str,
-            "blood_moons": sum(1 for c in fc if c["blood_moon"]),
-            "under_attack": sum(1 for c in fc if c["under_attack"]),
-            "bleeding_castles": sum(1 for c in fc if c["status"] == "Bleeding"),
-            "castle_types": dict(sorted(types_counter.items())),
-        }
-
-    account_agg: dict[str, dict] = {}
-    for c in castles:
-        owner = c["owner"]
-        if not owner or owner == "Unclaimed":
-            continue
-        rec = account_agg.setdefault(
-            owner,
-            {
-                "account": owner,
-                "faction": c["faction"],
-                "castles_held": 0,
-                "castle_indexes": [],
-                "total_commanders": 0,
-                "blood_moon_castles": 0,
-                "under_attack_castles": 0,
-                "latest_capture": "",
-            },
-        )
-        rec["castles_held"] += 1
-        rec["castle_indexes"].append(c["index"])
-        rec["total_commanders"] += c["commanders"]
-        if c["blood_moon"]:
-            rec["blood_moon_castles"] += 1
-        if c["under_attack"]:
-            rec["under_attack_castles"] += 1
-        if c["captured_at"] and c["captured_at"] > rec["latest_capture"]:
-            rec["latest_capture"] = c["captured_at"]
-            rec["faction"] = c["faction"]
-
-    top_accounts = sorted(
-        account_agg.values(),
-        key=lambda a: (a["castles_held"], a["total_commanders"], a["account"].lower()),
-        reverse=True,
-    )
-
-    top_garrisons = sorted(
-        castles,
-        key=lambda c: (c["commanders"], c["hostile_count"]),
-        reverse=True,
-    )[:20]
-
-    flashpoints = sorted(
-        [c for c in castles if c["blood_moon"] or c["under_attack"] or c["status"] == "Bleeding"],
-        key=lambda c: (
-            0 if c["blood_moon"] else (1 if c["under_attack"] else 2),
-            c["hourly_rate_pp"],
-            c["strength_pct"],
-        ),
-    )[:20]
-
-    return {
-        "total_castles": total_castles,
-        "total_commanders": total_commanders,
-        "unique_owners": len(account_agg),
-        "total_blood_moons": sum(1 for c in castles if c["blood_moon"]),
-        "total_under_attack": sum(1 for c in castles if c["under_attack"]),
-        "factions": faction_stats,
-        "top_accounts": top_accounts[:40],
-        "top_garrisons": [
-            {
-                "index": c["index"],
-                "name": c["name"],
-                "faction": c["faction"],
-                "owner": c["owner"],
-                "commanders": c["commanders"],
-                "strength_pct": c["strength_pct"],
-                "est_enemy_power": c["est_enemy_power"],
-                "est_required_power": c["est_required_power"],
-                "is_border": c["is_border"],
-                "hostile_count": c["hostile_count"],
-                "hourly_rate_pp": c["hourly_rate_pp"],
-                "status": c["status"],
-            }
-            for c in top_garrisons
-        ],
-        "flashpoints": [
-            {
-                "index": c["index"],
-                "name": c["name"],
-                "faction": c["faction"],
-                "owner": c["owner"],
-                "castle_type": c["castle_type"],
-                "strength_pct": c["strength_pct"],
-                "est_enemy_power": c["est_enemy_power"],
-                "est_required_power": c["est_required_power"],
-                "commanders": c["commanders"],
-                "hostile_count": c["hostile_count"],
-                "hourly_rate_pp": c["hourly_rate_pp"],
-                "blood_moon": c["blood_moon"],
-                "under_attack": c["under_attack"],
-                "status": c["status"],
-            }
-            for c in flashpoints
-        ],
-    }
-
-
-def update_league_history(
-    hist_league: dict,
-    league_id: str,
-    league_label: str,
-    prev_castles: list[dict],
-    curr_castles: list[dict],
-    timeline_point: dict,
-    seed_timeline: list[dict],
-    now_dt: datetime.datetime,
-    now_iso: str,
-) -> tuple[dict, int]:
-    if not hist_league:
-        hist_league = {
-            "id": league_id,
-            "label": league_label,
-            "tracking_since_utc": seed_timeline[0]["ts"] if seed_timeline else now_iso,
-            "last_updated_utc": now_iso,
-            "snapshots_recorded": len(seed_timeline),
-            "timeline": list(seed_timeline),
-            "events": [],
-            "castle_stats": {},
-            "conqueror_stats": {},
-            "active_flags": {},
-        }
-
-    timeline = list(hist_league.get("timeline", []))
-    bucket = now_iso[:15]
-    if timeline and timeline[-1].get("ts", "")[:15] == bucket:
-        timeline[-1] = timeline_point
-    else:
-        timeline.append(timeline_point)
-        hist_league["snapshots_recorded"] = int(hist_league.get("snapshots_recorded", 0)) + 1
-    hist_league["timeline"] = timeline[-MAX_ARCHIVE_TIMELINE:]
-
-    castle_stats: dict[str, dict] = hist_league.setdefault("castle_stats", {})
-    conqueror_stats: dict[str, dict] = hist_league.setdefault("conqueror_stats", {})
-    active_flags: dict[str, dict] = hist_league.setdefault("active_flags", {})
-    events: list[dict] = list(hist_league.get("events", []))
-
-    prev_map = {c["index"]: c for c in prev_castles}
-    new_events: list[dict] = []
-
-    for c in curr_castles:
-        idx = c["index"]
-        s_idx = str(idx)
-        cs = castle_stats.setdefault(
-            s_idx,
-            {
-                "index": idx,
-                "castle_type": c["castle_type"],
-                "current_faction": c["faction"],
-                "current_owner": c["owner"],
-                "current_captured_at": c["captured_at"],
-                "flips": 0,
-                "betrayals": 0,
-                "owner_changes": 0,
-                "blood_moons": 0,
-                "sieges": 0,
-                "last_event_ts": "",
-            },
-        )
-        cs["castle_type"] = c["castle_type"]
-        cs["current_faction"] = c["faction"]
-        cs["current_owner"] = c["owner"]
-        cs["current_captured_at"] = c["captured_at"]
-
-        af = active_flags.setdefault(s_idx, {})
-        old = prev_map.get(idx)
-
-        if old is None:
-            if c["blood_moon"] and not af.get("blood_moon_since"):
-                af["blood_moon_since"] = now_iso
-            if c["under_attack"] and not af.get("under_attack_since"):
-                af["under_attack_since"] = now_iso
-            continue
-
-        faction_changed = old.get("faction") != c["faction"]
-        owner_changed = old.get("owner") != c["owner"]
-        cap_changed = bool(c["captured_at"] and old.get("captured_at") and c["captured_at"] != old.get("captured_at"))
-
-        if faction_changed or owner_changed or cap_changed:
-            if faction_changed and not owner_changed and c["owner"] != "Unclaimed":
-                ev_type = "betrayal"
-                cs["flips"] += 1
-                cs["betrayals"] += 1
-            elif faction_changed:
-                ev_type = "faction_flip"
-                cs["flips"] += 1
-                cs["owner_changes"] += 1
-            else:
-                ev_type = "owner_change"
-                cs["owner_changes"] += 1
-
-            ev_ts = c["captured_at"] or now_iso
-            cs["last_event_ts"] = ev_ts
-
-            new_events.append(
-                {
-                    "id": f"{now_iso}_{idx}_{ev_type}",
-                    "ts": ev_ts,
-                    "detected_ts": now_iso,
-                    "type": ev_type,
-                    "castle_index": idx,
-                    "castle_type": c["castle_type"],
-                    "from_faction": old.get("faction", "Unclaimed"),
-                    "to_faction": c["faction"],
-                    "from_owner": old.get("owner", "Unclaimed"),
-                    "to_owner": c["owner"],
-                    "strength_pct": c["strength_pct"],
-                    "commanders": c["commanders"],
-                    "blood_moon": c["blood_moon"],
-                    "duration_mins": None,
-                }
-            )
-
-            if ev_type in ("faction_flip", "owner_change") and c["owner"] != "Unclaimed":
-                conq = conqueror_stats.setdefault(
-                    c["owner"],
-                    {
-                        "account": c["owner"],
-                        "last_faction": c["faction"],
-                        "captures": 0,
-                        "faction_flips": 0,
-                        "castles_taken": [],
-                        "last_capture_ts": "",
-                    },
-                )
-                conq["captures"] += 1
-                if ev_type == "faction_flip":
-                    conq["faction_flips"] += 1
-                conq["last_faction"] = c["faction"]
-                if idx not in conq["castles_taken"]:
-                    conq["castles_taken"].append(idx)
-                conq["last_capture_ts"] = ev_ts
-
-        old_bm = bool(old.get("blood_moon"))
-        if c["blood_moon"] and not old_bm:
-            af["blood_moon_since"] = now_iso
-            cs["blood_moons"] += 1
-            cs["last_event_ts"] = now_iso
-            new_events.append(
-                {
-                    "id": f"{now_iso}_{idx}_bm_start",
-                    "ts": now_iso,
-                    "detected_ts": now_iso,
-                    "type": "blood_moon_start",
-                    "castle_index": idx,
-                    "castle_type": c["castle_type"],
-                    "from_faction": c["faction"],
-                    "to_faction": c["faction"],
-                    "from_owner": c["owner"],
-                    "to_owner": c["owner"],
-                    "strength_pct": c["strength_pct"],
-                    "commanders": c["commanders"],
-                    "blood_moon": True,
-                    "duration_mins": None,
-                }
-            )
-        elif not c["blood_moon"] and old_bm:
-            dur = mins_between(af.pop("blood_moon_since", ""), now_dt)
-            new_events.append(
-                {
-                    "id": f"{now_iso}_{idx}_bm_end",
-                    "ts": now_iso,
-                    "detected_ts": now_iso,
-                    "type": "blood_moon_end",
-                    "castle_index": idx,
-                    "castle_type": c["castle_type"],
-                    "from_faction": c["faction"],
-                    "to_faction": c["faction"],
-                    "from_owner": c["owner"],
-                    "to_owner": c["owner"],
-                    "strength_pct": c["strength_pct"],
-                    "commanders": c["commanders"],
-                    "blood_moon": False,
-                    "duration_mins": dur,
-                }
-            )
-
-        old_ua = bool(old.get("under_attack"))
-        if c["under_attack"] and not old_ua:
-            af["under_attack_since"] = now_iso
-            cs["sieges"] += 1
-            cs["last_event_ts"] = now_iso
-            new_events.append(
-                {
-                    "id": f"{now_iso}_{idx}_ua_start",
-                    "ts": now_iso,
-                    "detected_ts": now_iso,
-                    "type": "attack_start",
-                    "castle_index": idx,
-                    "castle_type": c["castle_type"],
-                    "from_faction": c["faction"],
-                    "to_faction": c["faction"],
-                    "from_owner": c["owner"],
-                    "to_owner": c["owner"],
-                    "strength_pct": c["strength_pct"],
-                    "commanders": c["commanders"],
-                    "blood_moon": c["blood_moon"],
-                    "duration_mins": None,
-                }
-            )
-        elif not c["under_attack"] and old_ua:
-            dur = mins_between(af.pop("under_attack_since", ""), now_dt)
-            new_events.append(
-                {
-                    "id": f"{now_iso}_{idx}_ua_end",
-                    "ts": now_iso,
-                    "detected_ts": now_iso,
-                    "type": "attack_end",
-                    "castle_index": idx,
-                    "castle_type": c["castle_type"],
-                    "from_faction": c["faction"],
-                    "to_faction": c["faction"],
-                    "from_owner": c["owner"],
-                    "to_owner": c["owner"],
-                    "strength_pct": c["strength_pct"],
-                    "commanders": c["commanders"],
-                    "blood_moon": c["blood_moon"],
-                    "duration_mins": dur,
-                }
-            )
-
-        if not c["blood_moon"]:
-            af.pop("blood_moon_since", None)
-        if not c["under_attack"]:
-            af.pop("under_attack_since", None)
-        if not af:
-            active_flags.pop(s_idx, None)
-
-    if new_events:
-        events = new_events + events
-        hist_league["events"] = events[:MAX_ARCHIVE_EVENTS]
-
-    hist_league["last_updated_utc"] = now_iso
-    return hist_league, len(new_events)
-
-
-def main() -> None:
-    existing_live = load_json_file(DATA_FILE, {"leagues": {}})
-    existing_leagues = existing_live.get("leagues", {})
-
-    existing_history = load_json_file(HISTORY_FILE, {"leagues": {}})
-    history_leagues = existing_history.get("leagues", {})
-
-    now_utc = datetime.datetime.now(datetime.timezone.utc)
-    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
-    label_utc = now_utc.strftime("%b %d %H:%M")
-
-    output_leagues: dict[str, dict] = {}
-    output_history_leagues: dict[str, dict] = {}
-    status_parts: list[str] = []
-
-    for lg in LEAGUES:
-        lid = lg["id"]
-        encoded = urllib.parse.quote(lid, safe="")
-        url = f"https://web.poecdn.com/api/endgame-castles/{encoded}"
-        code, payload = http_get_json(url)
-
-        if code != 200 or payload is None:
-            status_parts.append(f"{lg['label']}: HTTP {code}")
-            if lid in existing_leagues:
-                output_leagues[lid] = existing_leagues[lid]
-            if lid in history_leagues:
-                output_history_leagues[lid] = history_leagues[lid]
-            continue
-
-        castles, detected_fields = normalize_castles(payload)
-        if not castles:
-            status_parts.append(f"{lg['label']}: 0 castles")
-            if lid in history_leagues:
-                output_history_leagues[lid] = history_leagues[lid]
-            continue
-
-        ggg_last_update = extract_ggg_last_update(payload)
-        summary = summarize_league(castles)
-        prev_league = existing_leagues.get(lid, {})
-        prev_castles = prev_league.get("castles", [])
-        prev_live_history = prev_league.get("history", [])
-
-        point = {
-            "ts": now_iso,
-            "label": label_utc,
-            "Ezomyte": summary["factions"]["Ezomyte"]["castles"],
-            "Maraketh": summary["factions"]["Maraketh"]["castles"],
-            "Karui": summary["factions"]["Karui"]["castles"],
-            "cmd_Ezomyte": summary["factions"]["Ezomyte"]["commanders"],
-            "cmd_Maraketh": summary["factions"]["Maraketh"]["commanders"],
-            "cmd_Karui": summary["factions"]["Karui"]["commanders"],
-            "blood_moons": summary["total_blood_moons"],
-            "under_attack": summary["total_under_attack"],
-        }
-
-        live_hist = list(prev_live_history)
-        if live_hist and live_hist[-1].get("ts", "")[:15] == now_iso[:15]:
-            live_hist[-1] = point
-        else:
-            live_hist.append(point)
-        live_hist = live_hist[-MAX_LIVE_HISTORY_POINTS:]
-
-        updated_hist, ev_count = update_league_history(
-            hist_league=history_leagues.get(lid, {}),
-            league_id=lid,
-            league_label=lg["label"],
-            prev_castles=prev_castles,
-            curr_castles=castles,
-            timeline_point=point,
-            seed_timeline=prev_live_history,
-            now_dt=now_utc,
-            now_iso=now_iso,
-        )
-        output_history_leagues[lid] = updated_hist
-
-        edge_count = sum(len(c["adjacent"]) for c in castles) // 2
-        coord_count = sum(1 for c in castles if c["block_x"] is not None and c["block_y"] is not None)
-
-        output_leagues[lid] = {
-            "id": lid,
-            "label": lg["label"],
-            "source_url": url,
-            "updated_utc": now_iso,
-            "ggg_last_update_utc": ggg_last_update,
-            "detected_fields": detected_fields,
-            "summary": summary,
-            "history": live_hist,
-            "castles": castles,
-        }
-        status_parts.append(
-            f"{lg['label']}: {summary['total_castles']} castles, {coord_count} coords, {edge_count} links, +{ev_count} events"
-        )
-
-    default_league = (
-        "Conquerors of Wraeclast"
-        if "Conquerors of Wraeclast" in output_leagues
-        else next(iter(output_leagues.keys()), "Conquerors of Wraeclast")
-    )
-
-    live_result = {
-        "meta": {
-            "title": "PoE 2 1.0 Live Castle War Telemetry",
-            "last_updated_utc": now_iso,
-            "next_update_note": "Auto-synced hourly from GGG Endgame Castles API",
-            "default_league": default_league,
-            "status": " | ".join(status_parts),
+        fillOpacity: 0.44,
+        fillOpacityFocus: 0.68,
+        fillOpacityNeighbor: 0.52,
+        fillOpacityDim: 0.14,
+        frontierColor: '#4c4654',
+        internalColorOpacity: 0.24,
+        linkCasing: 'rgba(252, 249, 243, 0.84)',
+        alliedLink: '#4a5568',
+        hostileLink: '#d95b38',
+        focusAllyLink: '#2563eb',
+        focusHostileLink: '#dc2626',
+        nodeStroke: '#2b2834',
+        ringTrack: 'rgba(43, 40, 52, 0.22)',
+        labelColor: '#1f2330',
+        labelHalo: '#f7f3eb',
+        compassStroke: 'rgba(110, 100, 88, 0.14)',
+        landmarkFill: '#faf6ef',
+        landmarkStroke: '#7e7567',
+        landmarkText: '#625a4e',
+      },
+      dusk: {
+        factions: {
+          Ezomyte:   { node: '#93c5fd', fill: '#7db7f2', coast: '#93c5fd', text: '#bfdbfe', badgeBg: 'rgba(59,130,246,0.18)', badgeBorder: 'rgba(147,197,253,0.45)', icon: '🛡️' },
+          Maraketh:  { node: '#fdba74', fill: '#f6a868', coast: '#fdba74', text: '#fed7aa', badgeBg: 'rgba(249,115,22,0.18)', badgeBorder: 'rgba(253,186,116,0.45)', icon: '🔥' },
+          Karui:     { node: '#86efac', fill: '#75d99c', coast: '#86efac', text: '#bbf7d0', badgeBg: 'rgba(34,197,94,0.18)',  badgeBorder: 'rgba(134,239,172,0.45)', icon: '🌊' },
+          Unclaimed: { node: '#94a3b8', fill: '#64748b', coast: '#94a3b8', text: '#cbd5e1', badgeBg: 'rgba(148,163,184,0.15)', badgeBorder: 'rgba(148,163,184,0.35)', icon: '⚪' },
         },
-        "leagues": output_leagues,
+        fillOpacity: 0.30,
+        fillOpacityFocus: 0.56,
+        fillOpacityNeighbor: 0.40,
+        fillOpacityDim: 0.10,
+        frontierColor: '#f8fafc',
+        internalColorOpacity: 0.14,
+        linkCasing: 'rgba(20, 23, 34, 0.85)',
+        alliedLink: '#cbd5e1',
+        hostileLink: '#fb923c',
+        focusAllyLink: '#fde047',
+        focusHostileLink: '#fb7185',
+        nodeStroke: '#181b28',
+        ringTrack: 'rgba(15, 18, 28, 0.6)',
+        labelColor: '#f8fafc',
+        labelHalo: '#181b28',
+        compassStroke: 'rgba(203, 213, 225, 0.10)',
+        landmarkFill: '#1e2231',
+        landmarkStroke: '#94a3b8',
+        landmarkText: '#cbd5e1',
+      },
+    };
+
+    // Verified piecewise-linear anchor table for 100% Full Castle Power by faction castle count N
+    const POWER_ANCHORS = [
+      [10, 8285714],
+      [20, 4000000],
+      [30, 1000000],
+      [40, 700000],
+      [50, 400000],
+      [60, 300000],
+    ];
+
+    function estimateFactionMaxPower(nHeld) {
+      const n = Math.max(1, Number(nHeld || 0));
+      if (n <= POWER_ANCHORS[0][0]) {
+        const [n0, p0] = POWER_ANCHORS[0];
+        const [n1, p1] = POWER_ANCHORS[1];
+        return Math.round(p0 + ((n - n0) * (p1 - p0)) / (n1 - n0));
+      }
+      for (let i = 0; i < POWER_ANCHORS.length - 1; i++) {
+        const [n0, p0] = POWER_ANCHORS[i];
+        const [n1, p1] = POWER_ANCHORS[i + 1];
+        if (n >= n0 && n <= n1) {
+          return Math.round(p0 + ((n - n0) / (n1 - n0)) * (p1 - p0));
+        }
+      }
+      const [nl, pl] = POWER_ANCHORS[POWER_ANCHORS.length - 1];
+      return Math.max(100000, Math.round(pl - (n - nl) * 5000));
     }
 
-    history_result = {
-        "meta": {
-            "title": "PoE 2 1.0 Castle War Historical Archive",
-            "last_updated_utc": now_iso,
-            "default_league": default_league,
-            "status": " | ".join(status_parts),
-        },
-        "leagues": output_history_leagues,
+    function enrichPowerFields(list, lg) {
+      const counts = { Ezomyte: 0, Maraketh: 0, Karui: 0 };
+      for (const c of list) {
+        if (counts[c.faction] !== undefined) counts[c.faction]++;
+      }
+      for (const c of list) {
+        const nHeld = lg?.summary?.factions?.[c.faction]?.castles ?? counts[c.faction] ?? 0;
+        const maxPwr = c.est_max_power || (nHeld > 0 ? estimateFactionMaxPower(nHeld) : 0);
+        const rel = Math.max(0, Math.min(1, Number(c.strength_pct || 0) / 100));
+        const enemyPwr = c.est_enemy_power || (maxPwr ? Math.round(maxPwr * (0.10 + 0.90 * rel)) : 0);
+        const reqPwr = c.est_required_power || Math.floor((enemyPwr * 2) / 3);
+        c.est_max_power = maxPwr;
+        c.est_enemy_power = enemyPwr;
+        c.est_required_power = reqPwr;
+        c.faction_held_count = nHeld;
+      }
     }
 
-    with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(live_result, f, indent=2, ensure_ascii=False)
+    function parsePowerInput(raw) {
+      if (!raw) return 0;
+      const cleaned = String(raw).replace(/,/g, '').trim().toLowerCase();
+      const m = cleaned.match(/^(\d+(?:\.\d+)?)\s*([km])?$/);
+      if (!m) return 0;
+      const num = parseFloat(m[1]);
+      const mult = m[2] === 'm' ? 1_000_000 : m[2] === 'k' ? 1_000 : 1;
+      return Math.round(num * mult);
+    }
 
-    with open(HISTORY_FILE, "w", encoding="utf-8") as f:
-        json.dump(history_result, f, indent=2, ensure_ascii=False)
+    function fmtShortPower(n) {
+      const v = Number(n || 0);
+      if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+      if (v >= 1_000) return `${Math.round(v / 1_000)}k`;
+      return String(v);
+    }
 
-    print("Castle sync + history archive complete:", live_result["meta"]["status"])
+    let currentTheme = localStorage.getItem('poe2_sovmap_theme') || 'pastel';
+    let myArmyPower = parsePowerInput(localStorage.getItem('poe2_sovmap_mypower') || '');
+    let livePayload = null;
+    let historyPayload = null;
+    let activeLeagueId = null;
 
+    let castles = [];
+    let castleByIdx = {};
+    let edges = [];
+    let originScreen = { px: 0, py: 0 };
+    let gridScale = 22;
 
-if __name__ == "__main__":
-    main()
+    let rotationDeg = Number(localStorage.getItem('poe2_sovmap_rot') ?? 45);
+    let layers = { sov: true, links: true, labels: true };
+    let hoveredIdx = null;
+    let selectedIdx = null;
+    let drawerTab = 'overview';
+
+    // Pan & Zoom state
+    let view = { x: 0, y: 0, scale: 1 };
+    let isDragging = false;
+    let dragMoved = false;
+    let dragStart = { x: 0, y: 0, vx: 0, vy: 0 };
+
+    function T() { return THEMES[currentTheme] || THEMES.pastel; }
+    function FM(f) { return T().factions[f] || T().factions.Unclaimed; }
+
+    function applyThemeClass() {
+      document.body.classList.toggle('theme-dusk', currentTheme === 'dusk');
+      document.getElementById('btnTheme').textContent = currentTheme === 'dusk' ? '🌙 Dusk' : '☀️ Pastel';
+      renderLegend();
+      updateDrawerTabStyles();
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'pastel' ? 'dusk' : 'pastel';
+      localStorage.setItem('poe2_sovmap_theme', currentTheme);
+      applyThemeClass();
+      if (livePayload) renderMap(false);
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function fmtNum(n) { return Number(n || 0).toLocaleString(); }
+
+    function fmtRelative(iso) {
+      if (!iso) return 'Unknown';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return esc(iso);
+      const sec = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 1000));
+      if (sec < 60) return `${sec}s ago`;
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 48) return `${hr}h ${min % 60}m ago`;
+      return `${Math.floor(hr / 24)}d ago`;
+    }
+
+    function fmtLocalTime(iso) {
+      if (!iso) return '—';
+      const dt = new Date(iso);
+      if (isNaN(dt.getTime())) return esc(iso);
+      return dt.toLocaleString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtDuration(mins) {
+      if (mins === null || mins === undefined) return '';
+      const m = Number(mins);
+      if (m < 60) return `${m}m`;
+      const h = Math.floor(m / 60);
+      const rem = m % 60;
+      return rem ? `${h}h ${rem}m` : `${h}h`;
+    }
+
+    function factionBadge(f) {
+      const m = FM(f);
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold border" style="background:${m.badgeBg};border-color:${m.badgeBorder};color:${m.text}">${m.icon} ${esc(f)}</span>`;
+    }
+
+    function statusBadge(c) {
+      const dark = currentTheme === 'dusk';
+      const pill = (bgL, brL, txL, bgD, brD, txD, label) =>
+        `<span class="px-2 py-0.5 rounded font-semibold border" style="background:${dark ? bgD : bgL};border-color:${dark ? brD : brL};color:${dark ? txD : txL}">${label}</span>`;
+
+      if (c.blood_moon) return pill('#fde8e8', '#f5a5a5', '#9b1c1c', 'rgba(239,68,68,0.22)', 'rgba(248,113,113,0.55)', '#fca5a5', '🩸 Blood Moon');
+      if (c.under_attack) return pill('#fef3dc', '#f0c376', '#9a540c', 'rgba(245,158,11,0.22)', 'rgba(251,191,36,0.55)', '#fde68a', '⚔️ Under Attack');
+      if (c.status === 'Bleeding') return pill('#fdeee4', '#f2b895', '#a3441b', 'rgba(249,115,22,0.20)', 'rgba(251,146,60,0.45)', '#fdba74', '📉 Bleeding');
+      if (c.status === 'Fortifying') return pill('#e4f7ec', '#9adab5', '#1f633d', 'rgba(34,197,94,0.18)', 'rgba(134,239,172,0.45)', '#bbf7d0', '🛡️ Fortifying');
+      if (c.status === 'Holding') return pill('#e2f1fc', '#9bc9ec', '#245d8a', 'rgba(59,130,246,0.18)', 'rgba(147,197,253,0.45)', '#bfdbfe', '⚖️ Holding');
+      return pill('#ece7de', '#d5cdbf', '#625d6b', 'rgba(148,163,184,0.16)', 'rgba(148,163,184,0.32)', '#cbd5e1', 'Safe Interior');
+    }
+
+    function siegeReadinessBadge(reqPower) {
+      if (!myArmyPower || !reqPower) return '';
+      const dark = currentTheme === 'dusk';
+      if (myArmyPower >= reqPower) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(34,197,94,0.2)' : '#dcfce7'};border-color:${dark ? 'rgba(134,239,172,0.5)' : '#86efac'};color:${dark ? '#86efac' : '#166534'}">✓ In Range</span>`;
+      }
+      const need = reqPower - myArmyPower;
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(239,68,68,0.18)' : '#fee2e2'};border-color:${dark ? 'rgba(248,113,113,0.45)' : '#fca5a5'};color:${dark ? '#fca5a5' : '#991b1b'}">Need +${fmtShortPower(need)}</span>`;
+    }
+
+    function extraFlagsHtml(c) {
+      const flags = c.extra_flags || [];
+      if (!flags.length) return '';
+      const dark = currentTheme === 'dusk';
+      return flags.map(fl =>
+        `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border" style="background:${dark ? 'rgba(168,85,247,0.22)' : '#f3e8ff'};border-color:${dark ? 'rgba(192,132,252,0.5)' : '#d8b4fe'};color:${dark ? '#e9d5ff' : '#6b21a8'}">⚡ ${esc(fl)}</span>`
+      ).join(' ');
+    }
+
+    function rateText(rate) {
+      const n = Number(rate || 0);
+      const sign = n > 0 ? '+' : '';
+      const dark = currentTheme === 'dusk';
+      const color = n < 0 ? (dark ? '#fda4af' : '#c2410c') : n > 0 ? (dark ? '#86efac' : '#15803d') : 'var(--text-muted)';
+      return `<span class="font-semibold" style="color:${color}">${sign}${n.toFixed(2)}%/h</span>`;
+    }
+
+    function renderLegend() {
+      const t = T();
+      document.getElementById('legendItems').innerHTML = `
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border" style="background:${t.factions.Ezomyte.node};border-color:${t.factions.Ezomyte.coast}"></span>Ezomyte</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border" style="background:${t.factions.Maraketh.node};border-color:${t.factions.Maraketh.coast}"></span>Maraketh</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border" style="background:${t.factions.Karui.node};border-color:${t.factions.Karui.coast}"></span>Karui</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background:${t.alliedLink}"></span>Allied Link</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="border-top:2px dashed ${t.hostileLink}"></span>Hostile Link</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-red-500"></span>Blood Moon</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-amber-500"></span>Under Attack</span>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 1. Exact 45° PoE 2 Atlas Projection
+    // -----------------------------------------------------------------------
+    function projectAtlasCoord(bx, by) {
+      const rad = (rotationDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const rx = bx * cos - by * sin;
+      const ry = bx * sin + by * cos;
+      return { x: rx, y: -ry };
+    }
+
+    function parseRawCoord(c) {
+      if (typeof c.block_x === 'number' && typeof c.block_y === 'number') {
+        return { x: c.block_x, y: c.block_y };
+      }
+      const b = c.block;
+      if (b !== null && b !== undefined && b !== '') {
+        const m = String(b).trim().match(/(-?\d+(?:\.\d+)?)\s*[,:\s_]+\s*(-?\d+(?:\.\d+)?)/);
+        if (m) return { x: parseFloat(m[1]), y: parseFloat(m[2]) };
+      }
+      return null;
+    }
+
+    function computeMapPositions(list) {
+      const projected = list.map((c, i) => {
+        const raw = parseRawCoord(c);
+        if (raw) return projectAtlasCoord(raw.x, raw.y);
+        const angle = i * 2.399963229728653;
+        return { x: Math.cos(angle) * Math.sqrt(i + 1) * 2.5, y: Math.sin(angle) * Math.sqrt(i + 1) * 2.5 };
+      });
+
+      const originProj = projectAtlasCoord(0, 0);
+      const xs = projected.map(p => p.x).concat([originProj.x]);
+      const ys = projected.map(p => p.y).concat([originProj.y]);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
+      const spanX = Math.max(1e-6, maxX - minX);
+      const spanY = Math.max(1e-6, maxY - minY);
+
+      gridScale = Math.min(920 / spanX, 820 / spanY);
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+
+      list.forEach((c, i) => {
+        c.px = (projected[i].x - cx) * gridScale;
+        c.py = (projected[i].y - cy) * gridScale;
+      });
+      originScreen = {
+        px: (originProj.x - cx) * gridScale,
+        py: (originProj.y - cy) * gridScale,
+      };
+
+      document.getElementById('togRotate').textContent = `↻ ${rotationDeg}°`;
+      document.getElementById('layoutBadge').textContent = `Atlas ${rotationDeg}° (1:1)`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Smooth Circle-Clipped Voronoi Territories
+    // -----------------------------------------------------------------------
+    function clipPolygonByHalfPlane(poly, ax, ay, bx, by, centerSign) {
+      if (!poly || poly.length < 3) return [];
+      const ex = bx - ax, ey = by - ay;
+      const inside = p => ((ex * (p[1] - ay) - ey * (p[0] - ax)) * centerSign) >= -1e-6;
+      const intersect = (p1, p2) => {
+        const d1 = ex * (p1[1] - ay) - ey * (p1[0] - ax);
+        const d2 = ex * (p2[1] - ay) - ey * (p2[0] - ax);
+        const denom = d1 - d2;
+        if (Math.abs(denom) < 1e-9) return p1;
+        const t = d1 / denom;
+        return [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])];
+      };
+
+      const out = [];
+      let prev = poly[poly.length - 1];
+      let prevIn = inside(prev);
+      for (let i = 0; i < poly.length; i++) {
+        const curr = poly[i];
+        const currIn = inside(curr);
+        if (currIn) {
+          if (!prevIn) out.push(intersect(prev, curr));
+          out.push(curr);
+        } else if (prevIn) {
+          out.push(intersect(prev, curr));
+        }
+        prev = curr;
+        prevIn = currIn;
+      }
+      return out;
+    }
+
+    function computeRoundedVoronoi(list) {
+      if (!list.length || typeof d3 === 'undefined' || !d3.Delaunay) {
+        return { paths: [], borderSegments: [] };
+      }
+
+      const territoryRadius = gridScale * 2.85;
+      const circleSteps = 32;
+
+      const xs = list.map(c => c.px);
+      const ys = list.map(c => c.py);
+      const pad = territoryRadius * 3;
+      const bounds = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
+
+      const delaunay = d3.Delaunay.from(list.map(c => [c.px, c.py]));
+      const voronoi = delaunay.voronoi(bounds);
+
+      const clippedPolys = list.map((c, i) => {
+        let poly = [];
+        for (let k = 0; k < circleSteps; k++) {
+          const ang = (k / circleSteps) * Math.PI * 2;
+          poly.push([c.px + Math.cos(ang) * territoryRadius, c.py + Math.sin(ang) * territoryRadius]);
+        }
+
+        const vCell = voronoi.cellPolygon(i);
+        if (vCell && vCell.length >= 4) {
+          for (let k = 0; k < vCell.length - 1; k++) {
+            const [ax, ay] = vCell[k];
+            const [bx, by] = vCell[k + 1];
+            const sign = (bx - ax) * (c.py - ay) - (by - ay) * (c.px - ax);
+            if (Math.abs(sign) < 1e-9) continue;
+            poly = clipPolygonByHalfPlane(poly, ax, ay, bx, by, sign > 0 ? 1 : -1);
+            if (poly.length < 3) break;
+          }
+        }
+        return poly;
+      });
+
+      const paths = clippedPolys.map(poly => {
+        if (!poly || poly.length < 3) return '';
+        return 'M' + poly.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+      });
+
+      const borderSegments = [];
+      for (let i = 0; i < list.length; i++) {
+        const poly = clippedPolys[i];
+        if (!poly || poly.length < 3) continue;
+        const c = list[i];
+        const neighborIds = Array.from(delaunay.neighbors(i));
+
+        for (let k = 0; k < poly.length; k++) {
+          const p1 = poly[k];
+          const p2 = poly[(k + 1) % poly.length];
+          const mx = (p1[0] + p2[0]) / 2;
+          const my = (p1[1] + p2[1]) / 2;
+          const di = Math.hypot(mx - c.px, my - c.py);
+
+          let sharedIdx = -1;
+          for (const j of neighborIds) {
+            const dj = Math.hypot(mx - list[j].px, my - list[j].py);
+            if (Math.abs(di - dj) < 0.75) {
+              sharedIdx = j;
+              break;
+            }
+          }
+
+          if (sharedIdx === -1) {
+            borderSegments.push({ x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], kind: 'coast', faction: c.faction });
+          } else if (i < sharedIdx) {
+            const same = c.faction === list[sharedIdx].faction;
+            borderSegments.push({
+              x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+              kind: same ? 'internal' : 'frontier',
+              faction: c.faction,
+            });
+          }
+        }
+      }
+
+      return { paths, borderSegments };
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Map Rendering
+    // -----------------------------------------------------------------------
+    function getNodeRadius(c, maxCmd, maxReq) {
+      const mode = document.getElementById('sizeMode').value;
+      if (mode === 'uniform') return 7.6;
+      if (mode === 'strength') return 5.8 + (Math.max(0, Math.min(100, c.strength_pct || 0)) / 100) * 6.5;
+      if (mode === 'siege') {
+        const ratio = Math.sqrt((c.est_required_power || 0) / Math.max(1, maxReq));
+        return 5.8 + ratio * 8.5;
+      }
+      const ratio = Math.log10((c.commanders || 0) + 1) / Math.max(1, Math.log10(maxCmd + 1));
+      return 6.2 + ratio * 8.5;
+    }
+
+    function matchesActiveFilters(c) {
+      const f = document.getElementById('highlightFilter').value;
+      const q = document.getElementById('mapSearch').value.trim().toLowerCase();
+
+      let passFilter = true;
+      if (f === 'SIEGEABLE') passFilter = myArmyPower > 0 && c.est_required_power > 0 && myArmyPower >= c.est_required_power;
+      else if (f === 'BLOOD_MOON') passFilter = !!c.blood_moon;
+      else if (f === 'UNDER_ATTACK') passFilter = !!c.under_attack;
+      else if (f === 'WEAPON') passFilter = (c.extra_flags || []).length > 0;
+      else if (f === 'BLEEDING') passFilter = c.status === 'Bleeding';
+      else if (f === 'BORDER') passFilter = !!c.is_border;
+      else if (f !== 'ALL') passFilter = c.faction === f;
+
+      let passSearch = true;
+      if (q) {
+        const hay = `#${c.index} ${c.name} ${c.owner} ${c.faction} ${c.block} ${(c.extra_flags || []).join(' ')}`.toLowerCase();
+        passSearch = hay.includes(q);
+      }
+
+      return passFilter && passSearch;
+    }
+
+    function buildSovBar(lg) {
+      const f = lg.summary.factions;
+      const t = T();
+      const total = Math.max(1, lg.summary.total_castles);
+
+      document.getElementById('sovBarLabels').innerHTML = `
+        <span style="color:${t.factions.Ezomyte.text}">🛡️ Ezomyte ${f.Ezomyte.castles} (${fmtShortPower(estimateFactionMaxPower(f.Ezomyte.castles))} cap)</span>
+        <span style="color:${t.factions.Maraketh.text}">🔥 Maraketh ${f.Maraketh.castles} (${fmtShortPower(estimateFactionMaxPower(f.Maraketh.castles))} cap)</span>
+        <span style="color:${t.factions.Karui.text}">🌊 Karui ${f.Karui.castles} (${fmtShortPower(estimateFactionMaxPower(f.Karui.castles))} cap)</span>`;
+
+      document.getElementById('sovBarTrack').innerHTML = `
+        <div class="h-full transition-all" style="width:${(f.Ezomyte.castles / total) * 100}%;background:${t.factions.Ezomyte.node}"></div>
+        <div class="h-full transition-all" style="width:${(f.Maraketh.castles / total) * 100}%;background:${t.factions.Maraketh.node}"></div>
+        <div class="h-full transition-all" style="width:${(f.Karui.castles / total) * 100}%;background:${t.factions.Karui.node}"></div>`;
+    }
+
+    function renderMap(resetView = true) {
+      const lg = livePayload?.leagues?.[activeLeagueId];
+      if (!lg) return;
+      const t = T();
+
+      buildSovBar(lg);
+      castles = lg.castles.map(c => ({ ...c }));
+      enrichPowerFields(castles, lg);
+      castleByIdx = Object.fromEntries(castles.map(c => [c.index, c]));
+      computeMapPositions(castles);
+
+      const edgeSet = new Set();
+      edges = [];
+      for (const c of castles) {
+        for (const nid of (c.adjacent || [])) {
+          const nb = castleByIdx[nid];
+          if (!nb) continue;
+          const a = Math.min(c.index, nid), b = Math.max(c.index, nid);
+          const key = `${a}-${b}`;
+          if (edgeSet.has(key)) continue;
+          edgeSet.add(key);
+          edges.push({
+            a, b,
+            ca: castleByIdx[a],
+            cb: castleByIdx[b],
+            hostile: castleByIdx[a].faction !== castleByIdx[b].faction,
+          });
+        }
+      }
+
+      const { paths, borderSegments } = computeRoundedVoronoi(castles);
+      const maxCmd = Math.max(10, ...castles.map(c => c.commanders || 0));
+      const maxReq = Math.max(100000, ...castles.map(c => c.est_required_power || 0));
+
+      // 0. Subtle Cartographic Compass Rings Centered on Ziggurat Refuge (0,0)
+      const ox = originScreen.px, oy = originScreen.py;
+      const rings = [8, 15, 22.5].map(r => (r * gridScale).toFixed(1));
+      const rayLen = (25 * gridScale).toFixed(1);
+      document.getElementById('layerBackdrop').innerHTML = `
+        <g pointer-events="none">
+          ${rings.map((r, i) => `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${r}" fill="none" stroke="${t.compassStroke}" stroke-width="1" ${i === 1 ? 'stroke-dasharray="5 5"' : ''} />`).join('')}
+          <line x1="${(ox - Number(rayLen)).toFixed(1)}" y1="${oy.toFixed(1)}" x2="${(ox + Number(rayLen)).toFixed(1)}" y2="${oy.toFixed(1)}" stroke="${t.compassStroke}" stroke-width="0.9" />
+          <line x1="${ox.toFixed(1)}" y1="${(oy - Number(rayLen)).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy + Number(rayLen)).toFixed(1)}" stroke="${t.compassStroke}" stroke-width="0.9" />
+        </g>`;
+
+      // 1. Rounded Pastel Territory Fills
+      document.getElementById('layerTerritories').innerHTML = castles.map((c, i) => {
+        const m = FM(c.faction);
+        return `<path class="sov-cell" data-idx="${c.index}" d="${paths[i] || ''}" fill="${m.fill}" fill-opacity="${t.fillOpacity}" stroke="none" />`;
+      }).join('');
+
+      // 2. Smooth Coastlines & Rival Frontlines
+      document.getElementById('layerTerritoryBorders').innerHTML = borderSegments.map(s => {
+        if (s.kind === 'internal') {
+          const m = FM(s.faction);
+          return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${m.coast}" stroke-opacity="${t.internalColorOpacity}" stroke-width="0.9" pointer-events="none" />`;
+        }
+        if (s.kind === 'coast') {
+          const m = FM(s.faction);
+          return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${m.coast}" stroke-opacity="0.78" stroke-width="2.1" stroke-linecap="round" pointer-events="none" />`;
+        }
+        return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${t.frontierColor}" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" pointer-events="none" />`;
+      }).join('');
+
+      // 3. Atlas Origin Landmark — Ziggurat Refuge (0, 0)
+      document.getElementById('layerLandmarks').innerHTML = `
+        <g pointer-events="none">
+          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="10.5" fill="${t.landmarkFill}" fill-opacity="0.9" stroke="${t.landmarkStroke}" stroke-width="1.5" />
+          <polygon points="${ox.toFixed(1)},${(oy - 5).toFixed(1)} ${(ox + 5).toFixed(1)},${oy.toFixed(1)} ${ox.toFixed(1)},${(oy + 5).toFixed(1)} ${(ox - 5).toFixed(1)},${oy.toFixed(1)}" fill="${t.landmarkStroke}" />
+          <text x="${ox.toFixed(1)}" y="${(oy + 22).toFixed(1)}" text-anchor="middle" fill="${t.landmarkText}" font-size="8.5" font-weight="700" letter-spacing="1.2" class="castle-label" stroke="${t.labelHalo}" stroke-width="2.6">ZIGGURAT REFUGE (0,0)</text>
+        </g>`;
+
+      // 4. Prominent Connecting Castle Links
+      document.getElementById('layerLinks').innerHTML = edges.map(e => {
+        const x1 = e.ca.px.toFixed(1), y1 = e.ca.py.toFixed(1);
+        const x2 = e.cb.px.toFixed(1), y2 = e.cb.py.toFixed(1);
+        const mx = ((e.ca.px + e.cb.px) / 2).toFixed(1);
+        const my = ((e.ca.py + e.cb.py) / 2).toFixed(1);
+        const stroke = e.hostile ? t.hostileLink : t.alliedLink;
+        const dash = e.hostile ? 'stroke-dasharray="6 4"' : '';
+        const wMain = e.hostile ? 2.9 : 2.1;
+        const wCasing = e.hostile ? 5.2 : 4.2;
+
+        const marker = e.hostile
+          ? `<circle class="hostile-marker" data-a="${e.a}" data-b="${e.b}" cx="${mx}" cy="${my}" r="2.7" fill="${t.hostileLink}" stroke="${t.linkCasing}" stroke-width="1.4" />`
+          : '';
+
+        return `
+          <line class="castle-link-casing" data-a="${e.a}" data-b="${e.b}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${t.linkCasing}" stroke-opacity="0.88" stroke-width="${wCasing}" stroke-linecap="round" />
+          <line class="castle-link" data-a="${e.a}" data-b="${e.b}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${stroke}" stroke-opacity="${e.hostile ? 0.96 : 0.78}" stroke-width="${wMain}" stroke-linecap="round" ${dash} />
+          ${marker}`;
+      }).join('');
+
+      // 5. Castle Nodes
+      document.getElementById('layerNodes').innerHTML = castles.map(c => {
+        const m = FM(c.faction);
+        const r = getNodeRadius(c, maxCmd, maxReq);
+        const circ = 2 * Math.PI * (r + 2.6);
+        const pct = Math.max(0, Math.min(100, c.strength_pct || 0)) / 100;
+        const dashOff = circ * (1 - pct);
+        const hasWeapon = (c.extra_flags || []).length > 0;
+        const inRange = myArmyPower > 0 && c.est_required_power > 0 && myArmyPower >= c.est_required_power;
+
+        const bmPulse = c.blood_moon
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4.5}" fill="none" stroke="#ef4444" stroke-width="2.4" class="pulse-ring" />` : '';
+        const uaPulse = c.under_attack
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4}" fill="none" stroke="#f59e0b" stroke-width="2.2" class="pulse-ring" />` : '';
+        const wpRing = hasWeapon
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 5.2}" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3 2" />` : '';
+        const rangeRing = inRange
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 5.8}" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-opacity="0.85" />` : '';
+
+        return `
+          <g class="castle-node" data-idx="${c.index}">
+            ${bmPulse}
+            ${uaPulse}
+            ${wpRing}
+            ${rangeRing}
+            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="${t.ringTrack}" stroke-width="2.8" />
+            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="${m.coast}" stroke-opacity="0.92" stroke-width="2"
+              stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"
+              transform="rotate(-90 ${c.px} ${c.py})" />
+            <circle class="node-core" cx="${c.px}" cy="${c.py}" r="${r}" fill="${m.node}" stroke="${t.nodeStroke}" stroke-width="1.6" />
+            ${c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.42}" fill="#b91c1c" />` : ''}
+            ${c.under_attack && !c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.36}" fill="#fef3c7" stroke="#b45309" stroke-width="0.9" />` : ''}
+          </g>`;
+      }).join('');
+
+      // 6. Labels Layer
+      document.getElementById('layerLabels').innerHTML = castles.map(c => {
+        const r = getNodeRadius(c, maxCmd, maxReq);
+        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px}" y="${c.py + r + 11}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="2.8" font-size="8.5" font-weight="700">#${c.index}</text>`;
+      }).join('');
+
+      bindMapInteractions();
+      applyLayerVisibility();
+      updateVisualHighlights();
+      if (resetView) fitToView();
+
+      if (selectedIdx !== null && castleByIdx[selectedIdx]) {
+        renderInspector(castleByIdx[selectedIdx]);
+      }
+    }
+
+    function bindMapInteractions() {
+      const attach = el => {
+        const idx = Number(el.dataset.idx);
+        el.addEventListener('mouseenter', e => {
+          hoveredIdx = idx;
+          updateVisualHighlights();
+          showTooltip(castleByIdx[idx], e);
+        });
+        el.addEventListener('mousemove', e => {
+          if (hoveredIdx === idx) positionTooltip(e);
+        });
+        el.addEventListener('mouseleave', () => {
+          if (hoveredIdx === idx) {
+            hoveredIdx = null;
+            updateVisualHighlights();
+            hideTooltip();
+          }
+        });
+        el.addEventListener('click', e => {
+          if (dragMoved) return;
+          e.stopPropagation();
+          selectCastle(idx, false);
+        });
+      };
+
+      document.querySelectorAll('#layerNodes .castle-node').forEach(attach);
+      document.querySelectorAll('#layerTerritories .sov-cell').forEach(attach);
+    }
+
+    function updateVisualHighlights() {
+      const t = T();
+      const focusIdx = hoveredIdx !== null ? hoveredIdx : selectedIdx;
+      const focusCastle = focusIdx !== null ? castleByIdx[focusIdx] : null;
+      const neighborSet = new Set(focusCastle ? [focusIdx, ...(focusCastle.adjacent || [])] : []);
+      const filterActive = document.getElementById('highlightFilter').value !== 'ALL' || document.getElementById('mapSearch').value.trim() !== '';
+
+      document.querySelectorAll('#layerTerritories .sov-cell').forEach(el => {
+        const idx = Number(el.dataset.idx);
+        const c = castleByIdx[idx];
+        const pass = matchesActiveFilters(c);
+
+        if (focusCastle) {
+          if (idx === focusIdx) el.setAttribute('fill-opacity', String(t.fillOpacityFocus));
+          else if (neighborSet.has(idx)) el.setAttribute('fill-opacity', String(t.fillOpacityNeighbor));
+          else el.setAttribute('fill-opacity', String(t.fillOpacityDim));
+        } else if (filterActive) {
+          el.setAttribute('fill-opacity', pass ? String(t.fillOpacityFocus) : String(t.fillOpacityDim));
+        } else {
+          el.setAttribute('fill-opacity', String(t.fillOpacity));
+        }
+      });
+
+      document.querySelectorAll('#layerNodes .castle-node').forEach(el => {
+        const idx = Number(el.dataset.idx);
+        const c = castleByIdx[idx];
+        const core = el.querySelector('.node-core');
+        const pass = matchesActiveFilters(c);
+
+        if (idx === selectedIdx) {
+          core.setAttribute('stroke', '#d97706');
+          core.setAttribute('stroke-width', '3.2');
+          el.setAttribute('filter', 'url(#glowStrong)');
+        } else if (focusCastle && neighborSet.has(idx)) {
+          const isHostile = idx !== focusIdx && c.faction !== focusCastle.faction;
+          core.setAttribute('stroke', isHostile ? t.focusHostileLink : t.focusAllyLink);
+          core.setAttribute('stroke-width', '2.6');
+          el.removeAttribute('filter');
+        } else {
+          core.setAttribute('stroke', t.nodeStroke);
+          core.setAttribute('stroke-width', '1.6');
+          el.removeAttribute('filter');
+        }
+
+        let op = 1;
+        if (focusCastle && !neighborSet.has(idx)) op = 0.25;
+        else if (!focusCastle && filterActive && !pass) op = 0.20;
+        el.style.opacity = op;
+      });
+
+      document.querySelectorAll('#layerLinks .castle-link-casing').forEach(el => {
+        const a = Number(el.dataset.a), b = Number(el.dataset.b);
+        if (focusCastle) {
+          const connected = a === focusIdx || b === focusIdx;
+          el.setAttribute('stroke-opacity', connected ? '0.96' : '0.12');
+          el.setAttribute('stroke-width', connected ? '6.6' : '3.0');
+        } else {
+          const isHostile = castleByIdx[a]?.faction !== castleByIdx[b]?.faction;
+          el.setAttribute('stroke-opacity', '0.88');
+          el.setAttribute('stroke-width', isHostile ? '5.2' : '4.2');
+        }
+      });
+
+      document.querySelectorAll('#layerLinks .castle-link').forEach(el => {
+        const a = Number(el.dataset.a), b = Number(el.dataset.b);
+        const isHostile = castleByIdx[a]?.faction !== castleByIdx[b]?.faction;
+        if (focusCastle) {
+          const connected = a === focusIdx || b === focusIdx;
+          el.setAttribute('stroke-opacity', connected ? '1' : '0.12');
+          el.setAttribute('stroke-width', connected ? '3.8' : '1.4');
+          el.setAttribute('stroke', connected ? (isHostile ? t.focusHostileLink : t.focusAllyLink) : t.alliedLink);
+        } else {
+          el.setAttribute('stroke-opacity', isHostile ? '0.96' : '0.78');
+          el.setAttribute('stroke-width', isHostile ? '2.9' : '2.1');
+          el.setAttribute('stroke', isHostile ? t.hostileLink : t.alliedLink);
+        }
+      });
+
+      document.querySelectorAll('#layerLinks .hostile-marker').forEach(el => {
+        const a = Number(el.dataset.a), b = Number(el.dataset.b);
+        if (focusCastle) {
+          const connected = a === focusIdx || b === focusIdx;
+          el.style.opacity = connected ? '1' : '0.12';
+        } else {
+          el.style.opacity = '1';
+        }
+      });
+
+      document.querySelectorAll('#layerLabels .castle-label').forEach(el => {
+        const idx = Number(el.dataset.idx);
+        const c = castleByIdx[idx];
+        const pass = matchesActiveFilters(c);
+        if (focusCastle) el.style.opacity = neighborSet.has(idx) ? '1' : '0.18';
+        else if (filterActive) el.style.opacity = pass ? '1' : '0.18';
+        else el.style.opacity = '0.96';
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. Hover Tooltip (Enemy Power, Siege Required & Linked Owners)
+    // -----------------------------------------------------------------------
+    function showTooltip(c, event) {
+      if (!c) return;
+      const tip = document.getElementById('hoverTooltip');
+      const pct = Math.max(0, Math.min(100, c.strength_pct || 0));
+      const barCol = pct <= 20 ? '#ef4444' : pct <= 55 ? '#f59e0b' : '#22c55e';
+
+      const adj = (c.adjacent || [])
+        .map(id => castleByIdx[id])
+        .filter(Boolean)
+        .sort((a, b) => (a.faction !== c.faction ? -1 : 1) - (b.faction !== c.faction ? -1 : 1));
+
+      const linkedPreview = adj.slice(0, 4).map(nb => {
+        const m = FM(nb.faction);
+        const hostileTag = nb.faction !== c.faction
+          ? `<span class="font-bold" style="color:#dc2626">H</span>`
+          : `<span class="txt-muted">A</span>`;
+        return `
+          <div class="flex items-center justify-between gap-2 text-[10px]">
+            <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
+              <span class="w-2 h-2 rounded-full shrink-0 border" style="background:${m.node};border-color:${m.coast}"></span>
+              <span class="font-bold txt-main">#${nb.index}</span>
+              ${hostileTag}
+              <span class="txt-sub truncate">${esc(nb.owner)}</span>
+            </span>
+            <span class="txt-main shrink-0 font-mono">${fmtShortPower(nb.est_required_power)} req</span>
+          </div>`;
+      }).join('');
+
+      tip.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-sm txt-title">Castle #${c.index}</span>
+          ${factionBadge(c.faction)}
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+          <span class="txt-muted font-mono">${c.block ? `(${esc(c.block)})` : ''}</span>
+          <div class="flex items-center gap-1">${statusBadge(c)} ${extraFlagsHtml(c)}</div>
+        </div>
+        <div class="p-2.5 rounded-lg ui-card border space-y-1.5">
+          <div class="flex justify-between gap-2">
+            <span class="txt-muted">Owner:</span>
+            <span class="font-semibold txt-main truncate max-w-[180px]">${esc(c.owner)}</span>
+          </div>
+          <div class="flex justify-between gap-2">
+            <span class="txt-muted">Est. Enemy Power:</span>
+            <span class="font-mono font-bold txt-main">${fmtNum(c.est_enemy_power)}</span>
+          </div>
+          <div class="flex justify-between items-center gap-2">
+            <span class="txt-muted">Siege Required (2/3):</span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="font-mono font-bold txt-title">${fmtNum(c.est_required_power)}</span>
+              ${siegeReadinessBadge(c.est_required_power)}
+            </span>
+          </div>
+          <div class="space-y-1 pt-0.5">
+            <div class="flex justify-between text-[11px]">
+              <span class="txt-muted">Strength</span>
+              <span class="font-mono font-bold txt-main">${pct.toFixed(1)}% • ${rateText(c.hourly_rate_pp)}</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--border-ui)">
+              <div class="h-full" style="width:${pct}%;background:${barCol}"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between text-[11px] txt-sub">
+          <span>⚔️ <strong class="txt-main">${fmtNum(c.commanders)}</strong> Cmds</span>
+          <span>🔗 <strong style="color:${c.hostile_count ? '#dc2626' : '#16a34a'}">${c.hostile_count}</strong> hostile / ${(c.allied_neighbors || []).length} ally</span>
+        </div>
+        ${adj.length ? `
+          <div class="border-t pt-1.5 space-y-1" style="border-color:var(--border-soft)">
+            <div class="text-[10px] uppercase tracking-wider txt-muted">Linked Castles (${adj.length})</div>
+            ${linkedPreview}
+            ${adj.length > 4 ? `<div class="text-[10px] txt-muted">+${adj.length - 4} more linked...</div>` : ''}
+          </div>` : ''}
+        <div class="text-[10px] txt-title font-medium text-center border-t pt-1.5" style="border-color:var(--border-soft)">
+          Click castle for full history &amp; linked details
+        </div>`;
+
+      tip.classList.remove('hidden');
+      positionTooltip(event);
+    }
+
+    function positionTooltip(e) {
+      const tip = document.getElementById('hoverTooltip');
+      const pad = 16;
+      const w = tip.offsetWidth || 320;
+      const h = tip.offsetHeight || 310;
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+      if (left + w > window.innerWidth - 12) left = e.clientX - w - pad;
+      if (top + h > window.innerHeight - 12) top = e.clientY - h - pad;
+      tip.style.left = Math.max(8, left) + 'px';
+      tip.style.top = Math.max(8, top) + 'px';
+    }
+
+    function hideTooltip() {
+      document.getElementById('hoverTooltip').classList.add('hidden');
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. Click-to-Inspect Side Drawer (Overview + Linked Castles + History)
+    // -----------------------------------------------------------------------
+    function selectCastle(idx, flyTo = false) {
+      const c = castleByIdx[idx];
+      if (!c) return;
+      selectedIdx = idx;
+      document.getElementById('inspectorDrawer').classList.remove('hidden');
+      renderInspector(c);
+      updateVisualHighlights();
+      if (flyTo) centerOnCastle(c);
+    }
+
+    function deselectCastle() {
+      selectedIdx = null;
+      document.getElementById('inspectorDrawer').classList.add('hidden');
+      updateVisualHighlights();
+    }
+
+    function updateDrawerTabStyles() {
+      const setTab = (id, active) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (active) {
+          el.style.background = 'var(--accent-btn)';
+          el.style.color = 'var(--accent-btn-text)';
+          el.className = 'px-3 py-1.5 rounded-md font-semibold transition';
+        } else {
+          el.style.background = 'transparent';
+          el.style.color = 'var(--text-sub)';
+          el.className = 'px-3 py-1.5 rounded-md hover:opacity-100 transition';
+        }
+      };
+      setTab('tabBtnOverview', drawerTab === 'overview');
+      setTab('tabBtnLinks', drawerTab === 'links');
+      setTab('tabBtnHistory', drawerTab === 'history');
+    }
+
+    function setDrawerTab(tab) {
+      drawerTab = tab;
+      updateDrawerTabStyles();
+      if (selectedIdx !== null && castleByIdx[selectedIdx]) {
+        renderInspector(castleByIdx[selectedIdx]);
+      }
+    }
+
+    function getCastleHistoryBundle(idx) {
+      const hlg = historyPayload?.leagues?.[activeLeagueId];
+      if (!hlg) return null;
+      const sIdx = String(idx);
+      return {
+        stats: hlg.castle_stats?.[sIdx] || null,
+        activeFlags: hlg.active_flags?.[sIdx] || null,
+        events: (hlg.events || []).filter(e => Number(e.castle_index) === Number(idx)),
+        since: hlg.tracking_since_utc || '',
+      };
+    }
+
+    function renderInspector(c) {
+      document.getElementById('drawerTitleRow').innerHTML = `
+        <span class="text-base font-bold txt-title">Castle #${c.index}</span>
+        ${factionBadge(c.faction)}
+        ${statusBadge(c)}
+        ${extraFlagsHtml(c)}`;
+      document.getElementById('drawerSub').textContent =
+        `${c.block ? 'Atlas Block (' + c.block + ') • ' : ''}Captured ${fmtRelative(c.captured_at)}`;
+
+      const adjList = (c.adjacent || []).map(id => castleByIdx[id]).filter(Boolean);
+      const hist = getCastleHistoryBundle(c.index);
+
+      document.getElementById('tabBtnLinks').textContent = `Linked Castles (${adjList.length})`;
+      document.getElementById('tabBtnHistory').textContent = `History (${hist ? hist.events.length : 0})`;
+
+      const body = document.getElementById('drawerBody');
+      const dark = currentTheme === 'dusk';
+
+      if (drawerTab === 'overview') {
+        const pct = Math.max(0, Math.min(100, c.strength_pct || 0));
+        const barCol = pct <= 20 ? '#ef4444' : pct <= 55 ? '#f59e0b' : '#22c55e';
+        const af = hist?.activeFlags;
+
+        let flagTimerHtml = '';
+        if (af && (af.under_attack_since || af.blood_moon_since)) {
+          const items = [];
+          if (af.blood_moon_since) {
+            const mins = Math.max(0, Math.round((Date.now() - new Date(af.blood_moon_since).getTime()) / 60000));
+            items.push(`<div style="color:${dark ? '#fca5a5' : '#b91c1c'}">🩸 Blood Moon active for <strong>${fmtDuration(mins)}</strong> (since ${fmtLocalTime(af.blood_moon_since)})</div>`);
+          }
+          if (af.under_attack_since) {
+            const mins = Math.max(0, Math.round((Date.now() - new Date(af.under_attack_since).getTime()) / 60000));
+            const warn = mins >= 120 ? ` <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">POSSIBLE STUCK LOCK</span>` : '';
+            items.push(`<div style="color:${dark ? '#fde68a' : '#9a540c'}">⚔️ Under Attack for <strong>${fmtDuration(mins)}</strong>${warn}</div>`);
+          }
+          flagTimerHtml = `<div class="p-3 rounded-lg border space-y-1" style="background:${dark ? 'rgba(245,158,11,0.12)' : '#fef6e7'};border-color:${dark ? 'rgba(251,191,36,0.4)' : '#efc37d'}">${items.join('')}</div>`;
+        }
+
+        const quickLinksPreview = adjList
+          .slice()
+          .sort((a, b) => (a.faction !== c.faction ? -1 : 1) - (b.faction !== c.faction ? -1 : 1))
+          .slice(0, 5)
+          .map(nb => {
+            const hostile = nb.faction !== c.faction && nb.faction !== 'Unclaimed';
+            return `
+              <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-2.5 rounded-lg ui-card-btn border flex items-center justify-between gap-2 transition" style="${hostile ? 'border-color:#e07a5f' : ''}">
+                <div class="min-w-0">
+                  <div class="font-semibold txt-main">#${nb.index} ${hostile ? '<span class="text-[10px] font-bold" style="color:#dc2626">HOSTILE</span>' : '<span class="text-[10px] font-semibold" style="color:#16a34a">ALLY</span>'}</div>
+                  <div class="text-[11px] txt-sub truncate">${esc(nb.owner)}</div>
+                </div>
+                <div class="text-right shrink-0">
+                  ${factionBadge(nb.faction)}
+                  <div class="text-[10px] txt-muted mt-0.5 font-mono">${fmtShortPower(nb.est_required_power)} req • ${nb.strength_pct}%</div>
+                </div>
+              </button>`;
+          }).join('');
+
+        body.innerHTML = `
+          ${flagTimerHtml}
+
+          <!-- Siege Power Estimate Cards -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-xl ui-card border">
+              <div class="text-[10px] uppercase txt-muted">Est. Enemy Power</div>
+              <div class="text-lg font-mono font-bold txt-main mt-0.5">${fmtNum(c.est_enemy_power)}</div>
+              <div class="text-[10px] txt-muted mt-0.5">100% cap: ${fmtNum(c.est_max_power)}</div>
+            </div>
+            <div class="p-3 rounded-xl ui-card border">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] uppercase txt-muted">Siege Required</span>
+                ${siegeReadinessBadge(c.est_required_power)}
+              </div>
+              <div class="text-lg font-mono font-bold txt-title mt-0.5">${fmtNum(c.est_required_power)}</div>
+              <div class="text-[10px] txt-muted mt-0.5">Floor (0%): ${fmtNum(Math.floor((c.est_max_power * 0.10 * 2) / 3))} req</div>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl ui-card border space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="txt-muted">Current Owner</span>
+              <span class="font-bold txt-main">${esc(c.owner)}</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="txt-muted">Captured At</span>
+              <span class="txt-sub">${fmtLocalTime(c.captured_at)} (${fmtRelative(c.captured_at)})</span>
+            </div>
+            ${c.block ? `
+            <div class="flex items-center justify-between">
+              <span class="txt-muted">Atlas Coordinates</span>
+              <span class="font-mono txt-main">(${esc(c.block)})</span>
+            </div>` : ''}
+            <div class="space-y-1 pt-1">
+              <div class="flex justify-between">
+                <span class="txt-muted">Relative Strength</span>
+                <span class="font-mono font-bold txt-main">${pct.toFixed(1)}%</span>
+              </div>
+              <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--border-ui)">
+                <div class="h-full" style="width:${pct}%;background:${barCol}"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded-lg ui-card border">
+              <div class="text-[10px] uppercase txt-muted">Stationed Commanders</div>
+              <div class="text-lg font-bold txt-title mt-0.5">${fmtNum(c.commanders)}</div>
+            </div>
+            <div class="p-3 rounded-lg ui-card border">
+              <div class="text-[10px] uppercase txt-muted">Hourly Attrition</div>
+              <div class="text-lg mt-0.5">${rateText(c.hourly_rate_pp)}</div>
+            </div>
+            <div class="p-3 rounded-lg ui-card border">
+              <div class="text-[10px] uppercase txt-muted">Hostile Neighbors</div>
+              <div class="text-lg font-bold mt-0.5" style="color:${c.hostile_count ? '#dc2626' : '#16a34a'}">${c.hostile_count} <span class="text-xs font-normal txt-muted">/ ${adjList.length}</span></div>
+            </div>
+            <div class="p-3 rounded-lg ui-card border">
+              <div class="text-[10px] uppercase txt-muted">Enemy Border Cmds</div>
+              <div class="text-lg font-bold txt-main mt-0.5">${fmtNum(c.enemy_neighbor_commanders)}</div>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-lg ui-card border text-[11px] txt-sub leading-relaxed space-y-1">
+            <div><strong class="txt-main">Power Model (${c.faction_held_count} castles):</strong> ${fmtNum(c.est_max_power)} × (10% + 90% × ${pct.toFixed(1)}%) = <strong class="txt-main">${fmtNum(c.est_enemy_power)}</strong> • Siege Req = 2/3.</div>
+            <div><strong class="txt-main">Hourly Regen:</strong> +0.50 − (${c.hostile_count} hostile × 1.00) + (${fmtNum(c.net_extra_commanders)} net cmds × 0.05) = ${rateText(c.hourly_rate_pp)}</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider txt-sub">Linked Castles Preview</span>
+              <button onclick="setDrawerTab('links')" class="text-[11px] txt-title font-semibold hover:underline">View all ${adjList.length} →</button>
+            </div>
+            <div class="space-y-1.5">${quickLinksPreview || '<div class="txt-muted">No linked castles in API data.</div>'}</div>
+          </div>`;
+
+      } else if (drawerTab === 'links') {
+        const hostileLinks = adjList.filter(nb => nb.faction !== c.faction && nb.faction !== 'Unclaimed');
+        const alliedLinks = adjList.filter(nb => nb.faction === c.faction || nb.faction === 'Unclaimed');
+
+        const renderGroup = (title, items, isHostile) => {
+          if (!items.length) return '';
+          return `
+            <div class="space-y-2">
+              <div class="text-[11px] font-bold uppercase tracking-wider" style="color:${isHostile ? '#dc2626' : '#16a34a'}">${title} (${items.length})</div>
+              ${items.map(nb => `
+                <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl ui-card-btn border space-y-2 transition" style="${isHostile ? 'border-color:#e07a5f' : ''}">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-bold txt-title">Castle #${nb.index}</span>
+                    <div class="flex items-center gap-1.5">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="txt-muted">Owner: <strong class="txt-main">${esc(nb.owner)}</strong></span>
+                    <span class="txt-muted">${fmtRelative(nb.captured_at)}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] txt-sub pt-1 border-t" style="border-color:var(--border-soft)">
+                    <span>Power: <strong class="txt-main font-mono">${fmtNum(nb.est_enemy_power)}</strong></span>
+                    <span>Req: <strong class="txt-title font-mono">${fmtNum(nb.est_required_power)}</strong> ${siegeReadinessBadge(nb.est_required_power)}</span>
+                  </div>
+                  <div class="flex items-center justify-between text-[10px] txt-muted">
+                    <span>Strength: ${nb.strength_pct}% (${rateText(nb.hourly_rate_pp)})</span>
+                    <span>Cmds: ${fmtNum(nb.commanders)}</span>
+                  </div>
+                </button>`).join('')}
+            </div>`;
+        };
+
+        body.innerHTML = adjList.length
+          ? `<p class="text-[11px] txt-muted">Click any linked castle below to fly the map directly to it and inspect its neighbors and history.</p>
+             ${renderGroup('Hostile Border Castles', hostileLinks, true)}
+             ${renderGroup('Allied / Adjacent Castles', alliedLinks, false)}`
+          : `<div class="txt-muted py-8 text-center">No adjacent castle links reported for Castle #${c.index}.</div>`;
+
+      } else {
+        if (!hist) {
+          body.innerHTML = `
+            <div class="p-4 rounded-xl ui-card border txt-sub space-y-2">
+              <div class="font-semibold txt-title">History archive not loaded yet</div>
+              <p>Once <code>castles_history.json</code> is generated by your hourly GitHub Action, every flip, betrayal, Blood Moon, and siege for Castle #${c.index} will appear here automatically.</p>
+            </div>`;
+          return;
+        }
+
+        const st = hist.stats || { flips: 0, betrayals: 0, owner_changes: 0, blood_moons: 0, sieges: 0 };
+        const evLabels = {
+          faction_flip:     '🏰 Faction Flip',
+          betrayal:         '🗡️ Betrayal',
+          owner_change:     '👤 Owner Change',
+          blood_moon_start: '🩸 Blood Moon ON',
+          blood_moon_end:   '🌑 Blood Moon OFF',
+          attack_start:     '⚔️ Siege Started',
+          attack_end:       '🛡️ Siege Cleared',
+        };
+
+        const evHtml = hist.events.length
+          ? hist.events.slice(0, 60).map(e => {
+              const lbl = evLabels[e.type] || esc(e.type);
+              let line = '';
+              if (e.type === 'faction_flip' || e.type === 'betrayal') {
+                line = `${factionBadge(e.from_faction)} → ${factionBadge(e.to_faction)}<div class="text-[11px] txt-sub mt-1">${esc(e.from_owner)} → <strong class="txt-main">${esc(e.to_owner)}</strong></div>`;
+              } else if (e.type === 'owner_change') {
+                line = `<div class="text-[11px] txt-sub">${esc(e.from_owner)} → <strong class="txt-main">${esc(e.to_owner)}</strong></div>`;
+              } else {
+                const dur = e.duration_mins !== null && e.duration_mins !== undefined
+                  ? ` • Active <strong class="txt-main">${fmtDuration(e.duration_mins)}</strong>` : '';
+                line = `<div class="text-[11px] txt-sub">Owner: <span class="txt-main">${esc(e.to_owner)}</span>${dur}</div>`;
+              }
+              return `
+                <div class="p-3 rounded-lg ui-card border space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="px-2 py-0.5 rounded font-semibold border text-[11px] ui-solid txt-main">${lbl}</span>
+                    <span class="text-[10px] txt-muted">${fmtLocalTime(e.ts)}</span>
+                  </div>
+                  <div>${line}</div>
+                </div>`;
+            }).join('')
+          : `<div class="txt-muted py-6 text-center">No flips or flag changes recorded for Castle #${c.index} since ${fmtLocalTime(hist.since)}.</div>`;
+
+        body.innerHTML = `
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-lg ui-card border">
+              <div class="text-[10px] txt-muted">Flips</div>
+              <div class="text-base font-bold txt-title">${st.flips}</div>
+            </div>
+            <div class="p-2 rounded-lg ui-card border">
+              <div class="text-[10px] txt-muted">Owners</div>
+              <div class="text-base font-bold txt-main">${st.owner_changes}</div>
+            </div>
+            <div class="p-2 rounded-lg ui-card border">
+              <div class="text-[10px] txt-muted">Blood Moons</div>
+              <div class="text-base font-bold" style="color:#dc2626">${st.blood_moons}</div>
+            </div>
+            <div class="p-2 rounded-lg ui-card border">
+              <div class="text-[10px] txt-muted">Sieges</div>
+              <div class="text-base font-bold" style="color:#d97706">${st.sieges}</div>
+            </div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] txt-muted">
+            <span>Recorded Events (${hist.events.length})</span>
+            <a href="./history.html" class="txt-title font-semibold hover:underline">Full League Log →</a>
+          </div>
+          <div class="space-y-2">${evHtml}</div>`;
+      }
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. Pan, Zoom, Fly-To, Rotation & Layer Toggles
+    // -----------------------------------------------------------------------
+    function applyTransform() {
+      document.getElementById('viewportGroup').setAttribute(
+        'transform',
+        `translate(${view.x.toFixed(1)}, ${view.y.toFixed(1)}) scale(${view.scale.toFixed(4)})`
+      );
+    }
+
+    function fitToView() {
+      const svg = document.getElementById('sovSvg');
+      const w = svg.clientWidth || 1000;
+      const h = svg.clientHeight || 700;
+      if (!castles.length) return;
+
+      const pad = gridScale * 3.5;
+      const xs = castles.map(c => c.px);
+      const ys = castles.map(c => c.py);
+      const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
+      const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
+      const spanX = Math.max(100, maxX - minX);
+      const spanY = Math.max(100, maxY - minY);
+
+      view.scale = Math.min(w / spanX, h / spanY) * 0.92;
+      view.x = w / 2 - ((minX + maxX) / 2) * view.scale;
+      view.y = h / 2 - ((minY + maxY) / 2) * view.scale;
+      applyTransform();
+    }
+
+    function zoomBy(factor, cx, cy) {
+      const svg = document.getElementById('sovSvg');
+      const mx = cx !== undefined ? cx : (svg.clientWidth / 2);
+      const my = cy !== undefined ? cy : (svg.clientHeight / 2);
+      const next = Math.max(0.35, Math.min(6, view.scale * factor));
+      const ratio = next / view.scale;
+      view.x = mx - (mx - view.x) * ratio;
+      view.y = my - (my - view.y) * ratio;
+      view.scale = next;
+      applyTransform();
+    }
+
+    function centerOnCastle(c) {
+      const svg = document.getElementById('sovSvg');
+      const w = svg.clientWidth || 1000;
+      const h = svg.clientHeight || 700;
+      view.scale = Math.max(view.scale, 1.35);
+      view.x = w / 2 - c.px * view.scale;
+      view.y = h / 2 - c.py * view.scale;
+      applyTransform();
+    }
+
+    function applyLayerVisibility() {
+      document.getElementById('layerTerritories').style.display = layers.sov ? '' : 'none';
+      document.getElementById('layerTerritoryBorders').style.display = layers.sov ? '' : 'none';
+      document.getElementById('layerLinks').style.display = layers.links ? '' : 'none';
+      document.getElementById('layerLabels').style.display = layers.labels ? '' : 'none';
+
+      const setBtn = (id, on) => {
+        const el = document.getElementById(id);
+        if (on) {
+          el.style.background = 'var(--accent-btn)';
+          el.style.color = 'var(--accent-btn-text)';
+        } else {
+          el.style.background = 'transparent';
+          el.style.color = 'var(--text-muted)';
+        }
+      };
+      setBtn('togSov', layers.sov);
+      setBtn('togLinks', layers.links);
+      setBtn('togLabels', layers.labels);
+    }
+
+    function toggleLayer(key) {
+      layers[key] = !layers[key];
+      applyLayerVisibility();
+    }
+
+    function rotateMap() {
+      rotationDeg = (rotationDeg + 45) % 360;
+      localStorage.setItem('poe2_sovmap_rot', String(rotationDeg));
+      renderMap(true);
+    }
+
+    function clearSearch() {
+      document.getElementById('mapSearch').value = '';
+      document.getElementById('btnClearSearch').classList.add('hidden');
+      updateVisualHighlights();
+    }
+
+    function clearMyPower() {
+      document.getElementById('myPowerInput').value = '';
+      document.getElementById('btnClearPower').classList.add('hidden');
+      myArmyPower = 0;
+      localStorage.removeItem('poe2_sovmap_mypower');
+      if (livePayload) renderMap(false);
+    }
+
+    function setupCanvasEvents() {
+      const svg = document.getElementById('sovSvg');
+
+      // Restore saved My Army Power input
+      const savedPwr = localStorage.getItem('poe2_sovmap_mypower') || '';
+      if (savedPwr) {
+        document.getElementById('myPowerInput').value = savedPwr;
+        document.getElementById('btnClearPower').classList.remove('hidden');
+      }
+
+      svg.addEventListener('wheel', e => {
+        e.preventDefault();
+        const rect = svg.getBoundingClientRect();
+        zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15, e.clientX - rect.left, e.clientY - rect.top);
+      }, { passive: false });
+
+      svg.addEventListener('mousedown', e => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        dragMoved = false;
+        dragStart = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y };
+        svg.classList.add('dragging');
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        if (Math.hypot(dx, dy) > 4) dragMoved = true;
+        view.x = dragStart.vx + dx;
+        view.y = dragStart.vy + dy;
+        applyTransform();
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        svg.classList.remove('dragging');
+      });
+
+      svg.addEventListener('click', () => {
+        if (!dragMoved && selectedIdx !== null) {
+          deselectCastle();
+        }
+      });
+
+      document.getElementById('mapSearch').addEventListener('input', e => {
+        document.getElementById('btnClearSearch').classList.toggle('hidden', !e.target.value.trim());
+        updateVisualHighlights();
+      });
+
+      document.getElementById('mapSearch').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          const hit = castles.find(matchesActiveFilters);
+          if (hit) selectCastle(hit.index, true);
+        }
+      });
+
+      document.getElementById('myPowerInput').addEventListener('input', e => {
+        const raw = e.target.value.trim();
+        document.getElementById('btnClearPower').classList.toggle('hidden', !raw);
+        myArmyPower = parsePowerInput(raw);
+        if (raw) localStorage.setItem('poe2_sovmap_mypower', raw);
+        else localStorage.removeItem('poe2_sovmap_mypower');
+        if (livePayload) renderMap(false);
+      });
+
+      document.getElementById('highlightFilter').addEventListener('change', updateVisualHighlights);
+      document.getElementById('sizeMode').addEventListener('change', () => renderMap(false));
+      window.addEventListener('resize', () => applyTransform());
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. Boot
+    // -----------------------------------------------------------------------
+    async function init() {
+      applyThemeClass();
+      setupCanvasEvents();
+      try {
+        const [liveRes, histRes] = await Promise.allSettled([
+          fetch('./castles_data.json'),
+          fetch('./castles_history.json'),
+        ]);
+
+        if (liveRes.status !== 'fulfilled' || !liveRes.value.ok) {
+          throw new Error(`Could not load castles_data.json (HTTP ${liveRes.value?.status || 'ERR'})`);
+        }
+        livePayload = await liveRes.value.json();
+
+        if (histRes.status === 'fulfilled' && histRes.value.ok) {
+          historyPayload = await histRes.value.json();
+        }
+
+        const leagues = Object.values(livePayload.leagues || {});
+        if (!leagues.length) throw new Error('No leagues found in castles_data.json yet.');
+
+        const sel = document.getElementById('leagueSelect');
+        sel.innerHTML = leagues.map(l => `<option value="${esc(l.id)}">${esc(l.label)}</option>`).join('');
+        activeLeagueId = livePayload.meta?.default_league || leagues[0].id;
+        sel.value = activeLeagueId;
+
+        sel.addEventListener('change', () => {
+          activeLeagueId = sel.value;
+          selectedIdx = null;
+          document.getElementById('inspectorDrawer').classList.add('hidden');
+          renderMap(true);
+        });
+
+        renderMap(true);
+      } catch (err) {
+        const box = document.getElementById('mapNotice');
+        box.textContent = `${err.message}. Run your "PoE 2 Live Castle API Sync" workflow first to generate castles_data.json.`;
+        box.classList.remove('hidden');
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
