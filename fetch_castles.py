@@ -14,7 +14,7 @@ USER_AGENT = "PoE2-Faction-War-Pulse/3.2 (github-pages-castle-sovmap)"
 
 LEAGUES = [
     {"id": "Conquerors of Wraeclast", "label": "Softcore Trade"},
-    {"id": "Hardcore Conquerors of Wraeclast", "label": "Hardcore Trade"},
+    {"id": "HC Conquerors of Wraeclast", "label": "Hardcore Trade"},
     {"id": "SSF Conquerors of Wraeclast", "label": "SSF Softcore"},
     {"id": "HC SSF Conquerors of Wraeclast", "label": "HC SSF"},
 ]
