@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PoE 2 1.0 — Avatar Dynasty's Wraeclast Interactive Wraeclast Map</title>
+  <title>Avatar Dynasty's Wraeclast Atlas Map — PoE 2 1.0</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/d3-delaunay@6/dist/d3-delaunay.min.js"></script>
   <style>
@@ -24,11 +24,11 @@
       --accent-btn-text: #ffffff;
       --shadow-ui: 0 8px 26px rgba(49, 41, 32, 0.12);
       --canvas-bg:
-        radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.22) 0%, transparent 46%),
-        radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.22) 0%, transparent 48%),
-        radial-gradient(circle at 52% 84%, rgba(134, 239, 172, 0.20) 0%, transparent 48%),
-        radial-gradient(circle at 50% 48%, #f8f4ec 0%, #ede6d8 64%, #e2d9c8 100%);
-      --canvas-dots: radial-gradient(rgba(107, 99, 86, 0.14) 1px, transparent 1px);
+        radial-gradient(circle at 20% 24%, rgba(147, 197, 253, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 70% 18%, rgba(253, 186, 116, 0.18) 0%, transparent 45%),
+        radial-gradient(circle at 38% 72%, rgba(134, 239, 172, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 46% 44%, #f8f4ec 0%, #ede6d8 64%, #e2d9c8 100%);
+      --canvas-dots: radial-gradient(rgba(107, 99, 86, 0.13) 1px, transparent 1px);
       --scroll-track: #efe9de;
       --scroll-thumb: #c8beae;
     }
@@ -50,11 +50,11 @@
       --accent-btn-text: #1b1e2b;
       --shadow-ui: 0 10px 28px rgba(8, 10, 18, 0.45);
       --canvas-bg:
-        radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.13) 0%, transparent 48%),
-        radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.12) 0%, transparent 50%),
-        radial-gradient(circle at 52% 84%, rgba(134, 239, 172, 0.11) 0%, transparent 50%),
-        radial-gradient(circle at 50% 48%, #282d3f 0%, #1e2231 65%, #161925 100%);
-      --canvas-dots: radial-gradient(rgba(203, 213, 225, 0.10) 1px, transparent 1px);
+        radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.10) 0%, transparent 46%),
+        radial-gradient(circle at 72% 20%, rgba(253, 186, 116, 0.10) 0%, transparent 48%),
+        radial-gradient(circle at 42% 76%, rgba(134, 239, 172, 0.09) 0%, transparent 48%),
+        radial-gradient(circle at 48% 45%, #282d3f 0%, #1e2231 65%, #161925 100%);
+      --canvas-dots: radial-gradient(rgba(203, 213, 225, 0.09) 1px, transparent 1px);
       --scroll-track: #1b1e2b;
       --scroll-thumb: #454d6b;
     }
@@ -156,7 +156,7 @@
     </div>
 
     <!-- Live Sovereignty Progress Bar -->
-    <div class="flex-1 max-w-md min-w-[210px] hidden xl:block">
+    <div class="flex-1 max-w-md min-w-[200px] hidden xl:block">
       <div class="flex items-center justify-between text-[11px] font-semibold mb-1" id="sovBarLabels"></div>
       <div class="h-2.5 w-full rounded-full overflow-hidden flex border" style="background:var(--bg-card);border-color:var(--border-ui)" id="sovBarTrack"></div>
     </div>
@@ -231,6 +231,7 @@
           <button id="togSov" type="button" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded font-semibold transition">Territories</button>
           <button id="togLinks" type="button" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
           <button id="togLabels" type="button" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
+          <button id="togCoast" type="button" onclick="toggleLayer('coast')" class="px-2 py-0.5 rounded font-semibold transition" title="Toggle Southeast Ocean &amp; Coastline">Coast</button>
           <button id="togRotate" type="button" onclick="rotateMap()" class="px-2 py-0.5 rounded txt-sub hover:opacity-100 transition" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
         </div>
       </div>
@@ -269,7 +270,7 @@
 
       <!-- Interactive SVG Canvas -->
       <svg id="sovSvg" class="w-full h-full map-canvas block">
-        <defs>
+        <defs id="svgDefs">
           <filter id="glowStrong" x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
             <feMerge>
@@ -284,8 +285,14 @@
               <feMergeNode in="SourceGraphic" />
             </feMerge>
           </filter>
+          <linearGradient id="oceanGrad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="200">
+            <stop id="oceanStop0" offset="0%" stop-color="#cfe4e6" />
+            <stop id="oceanStop1" offset="38%" stop-color="#bad6dc" />
+            <stop id="oceanStop2" offset="100%" stop-color="#9fc2cd" />
+          </linearGradient>
         </defs>
         <g id="viewportGroup">
+          <g id="layerOcean"></g>
           <g id="layerBackdrop"></g>
           <g id="layerTerritories"></g>
           <g id="layerTerritoryBorders"></g>
@@ -473,6 +480,18 @@
         landmarkText: '#625a4e',
         targetRing: '#059669',
         targetGlow: '#10b981',
+        // Sea-glass aqua ocean distinct from Ezomyte pastel blue
+        oceanStops: ['#d4e8e6', '#bdd9dc', '#9fc4ce'],
+        oceanShallow: '#e2f1ef',
+        oceanMidShelf: '#c8e0e2',
+        shoreSand: '#d9cbb3',
+        shoreLine: '#6e8c8f',
+        shoreFoam: 'rgba(255, 253, 248, 0.78)',
+        waveStroke: 'rgba(72, 114, 122, 0.26)',
+        seaText: 'rgba(54, 94, 104, 0.48)',
+        seaRose: 'rgba(54, 94, 104, 0.42)',
+        isletFill: '#dfd5c3',
+        isletStroke: '#8d9b94',
       },
       dusk: {
         fillOpacity: 0.30,
@@ -498,10 +517,21 @@
         landmarkText: '#cbd5e1',
         targetRing: '#34d399',
         targetGlow: '#4ade80',
+        // Deep abyssal teal-navy sea matching the in-game Atlas vibe
+        oceanStops: ['#183442', '#122735', '#0b1925'],
+        oceanShallow: '#1f4252',
+        oceanMidShelf: '#15303f',
+        shoreSand: '#3f4656',
+        shoreLine: '#5e96a4',
+        shoreFoam: 'rgba(165, 224, 232, 0.34)',
+        waveStroke: 'rgba(125, 198, 212, 0.18)',
+        seaText: 'rgba(148, 210, 222, 0.36)',
+        seaRose: 'rgba(148, 210, 222, 0.34)',
+        isletFill: '#2f3848',
+        isletStroke: '#578390',
       },
     };
 
-    // Verified piecewise-linear anchor table for 100% Full Castle Power by faction castle count N
     const POWER_ANCHORS = [
       [10, 8285714],
       [20, 4000000],
@@ -564,7 +594,7 @@
       return String(v);
     }
 
-    // Load persisted viewer preferences
+    // Persisted viewer preferences
     let currentTheme = localStorage.getItem('poe2_sovmap_theme') || 'pastel';
     let factionSwatches = (() => {
       try {
@@ -610,10 +640,11 @@
     let castleByIdx = {};
     let edges = [];
     let originScreen = { px: 0, py: 0 };
+    let mapCenter = { cx: 0, cy: 0 };
     let gridScale = 22;
 
     let rotationDeg = Number(localStorage.getItem('poe2_sovmap_rot') ?? 45);
-    let layers = { sov: true, links: true, labels: true };
+    let layers = { sov: true, links: true, labels: true, coast: true };
     let hoveredIdx = null;
     let selectedIdx = null;
     let drawerTab = 'overview';
@@ -742,7 +773,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // Theme, Menu Panels & Custom Color Picker (4 Blues, 4 Orange-Reds, 4 Greens)
+    // Theme, Menu Panels & Custom Color Picker
     // -----------------------------------------------------------------------
     function applyThemeClass() {
       document.body.classList.toggle('theme-dusk', currentTheme === 'dusk');
@@ -842,6 +873,7 @@
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border" style="background:${ez.node};border-color:${ez.coast}"></span>Ezomyte</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border" style="background:${mk.node};border-color:${mk.coast}"></span>Maraketh</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border" style="background:${ka.node};border-color:${ka.coast}"></span>Karui</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-2.5 rounded-sm border" style="background:${t.oceanStops[1]};border-color:${t.shoreLine}"></span>SE Sea</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2" style="border-color:${t.targetRing}"></span>Attackable</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background:${t.alliedLink}"></span>Allied</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="border-top:2px dashed ${t.hostileLink}"></span>Hostile</span>
@@ -850,7 +882,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // Early Warning Alert System (Web Audio Chime + Desktop Notifications)
+    // Early Warning Alert System
     // -----------------------------------------------------------------------
     function saveAlertCfg() {
       localStorage.setItem('poe2_sovmap_alerts', JSON.stringify(alertCfg));
@@ -860,11 +892,9 @@
 
     function updateAlertButtonStatus() {
       const dot = document.getElementById('alertStatusDot');
-      if (alertCfg.enabled) {
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
-      } else {
-        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
-      }
+      dot.className = alertCfg.enabled
+        ? 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse'
+        : 'w-2 h-2 rounded-full bg-slate-400';
     }
 
     function syncAlertUiFromCfg() {
@@ -898,8 +928,7 @@
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
         const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99];
-        notes.forEach((freq, i) => {
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'triangle';
@@ -1069,7 +1098,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 1. Exact 45° PoE 2 Atlas Projection
+    // 1. Exact 45° PoE 2 Atlas Projection + Helper
     // -----------------------------------------------------------------------
     function projectAtlasCoord(bx, by) {
       const rad = (rotationDeg * Math.PI) / 180;
@@ -1078,6 +1107,14 @@
       const rx = bx * cos - by * sin;
       const ry = bx * sin + by * cos;
       return { x: rx, y: -ry };
+    }
+
+    function atlasToScreen(bx, by) {
+      const p = projectAtlasCoord(bx, by);
+      return {
+        px: (p.x - mapCenter.cx) * gridScale,
+        py: (p.y - mapCenter.cy) * gridScale,
+      };
     }
 
     function parseRawCoord(c) {
@@ -1109,23 +1146,143 @@
       const spanY = Math.max(1e-6, maxY - minY);
 
       gridScale = Math.min(920 / spanX, 820 / spanY);
-      const cx = (minX + maxX) / 2;
-      const cy = (minY + maxY) / 2;
+      mapCenter = { cx: (minX + maxX) / 2, cy: (minY + maxY) / 2 };
 
       list.forEach((c, i) => {
-        c.px = (projected[i].x - cx) * gridScale;
-        c.py = (projected[i].y - cy) * gridScale;
+        c.px = (projected[i].x - mapCenter.cx) * gridScale;
+        c.py = (projected[i].y - mapCenter.cy) * gridScale;
       });
-      originScreen = {
-        px: (originProj.x - cx) * gridScale,
-        py: (originProj.y - cy) * gridScale,
-      };
+      originScreen = atlasToScreen(0, 0);
 
       document.getElementById('togRotate').textContent = `↻ ${rotationDeg}°`;
     }
 
     // -----------------------------------------------------------------------
-    // 2. Smooth Circle-Clipped Voronoi Territories
+    // 2. Southeast Coastline & Uncharted Waters Ocean Layer
+    // -----------------------------------------------------------------------
+    function coastY(bx) {
+      // Sits just SE of block_y = 0 (range -1.68 to -2.58) with organic coves & headlands
+      return -2.12 + Math.sin(bx * 0.27 + 0.5) * 0.34 + Math.cos(bx * 0.64 - 0.3) * 0.16;
+    }
+
+    function renderSoutheastOcean() {
+      const t = T();
+      const grad = document.getElementById('oceanGrad');
+      const gStart = atlasToScreen(0, -1.8);
+      const gEnd = atlasToScreen(0, -18);
+      grad.setAttribute('x1', gStart.px.toFixed(1));
+      grad.setAttribute('y1', gStart.py.toFixed(1));
+      grad.setAttribute('x2', gEnd.px.toFixed(1));
+      grad.setAttribute('y2', gEnd.py.toFixed(1));
+      document.getElementById('oceanStop0').setAttribute('stop-color', t.oceanStops[0]);
+      document.getElementById('oceanStop1').setAttribute('stop-color', t.oceanStops[1]);
+      document.getElementById('oceanStop2').setAttribute('stop-color', t.oceanStops[2]);
+
+      const xMin = -72, xMax = 72, step = 1.0;
+      const shorePts = [];
+      const shallowPts = [];
+      const midPts = [];
+      const foamPts = [];
+
+      for (let bx = xMin; bx <= xMax; bx += step) {
+        const cy = coastY(bx);
+        shorePts.push(atlasToScreen(bx, cy));
+        foamPts.push(atlasToScreen(bx, cy - 0.52 - Math.sin(bx * 0.55) * 0.08));
+        shallowPts.push(atlasToScreen(bx, cy - 1.9 - Math.sin(bx * 0.35 + 1.1) * 0.35));
+        midPts.push(atlasToScreen(bx, cy - 5.2 - Math.cos(bx * 0.22 - 0.6) * 0.55));
+      }
+
+      const farSE1 = atlasToScreen(xMax + 15, -95);
+      const farSEMid = atlasToScreen(0, -125);
+      const farSE2 = atlasToScreen(xMin - 15, -95);
+
+      const toPoly = pts =>
+        'M ' + pts.map(p => `${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(' L ') +
+        ` L ${farSE1.px.toFixed(1)},${farSE1.py.toFixed(1)} L ${farSEMid.px.toFixed(1)},${farSEMid.py.toFixed(1)} L ${farSE2.px.toFixed(1)},${farSE2.py.toFixed(1)} Z`;
+
+      const toLine = pts =>
+        'M ' + pts.map(p => `${p.px.toFixed(1)},${p.py.toFixed(1)}`).join(' L ');
+
+      // Gentle nautical wave chevrons scattered across the SE sea
+      const waveCoords = [
+        [-18, -5.5], [-11, -7.2], [-6, -4.6], [-2, -7.8], [3, -4.8], [9, -6.5],
+        [16, -5.2], [21, -7.4], [-14, -10.5], [-5, -11.4], [5, -10.8], [14, -9.8],
+        [-9, -14.2], [1, -14.8], [11, -13.6], [24, -10.2], [-22, -8.5],
+      ];
+      const coastAngle = -rotationDeg;
+      const wavesHtml = waveCoords.map(([bx, by], i) => {
+        const p = atlasToScreen(bx, by);
+        const w = 13 + (i % 3) * 4;
+        return `
+          <g transform="translate(${p.px.toFixed(1)}, ${p.py.toFixed(1)}) rotate(${coastAngle})">
+            <path d="M ${-w} 0 Q ${-w * 0.5} -3.2 0 0 T ${w} 0" fill="none" stroke="${t.waveStroke}" stroke-width="1.35" stroke-linecap="round" />
+            <path d="M ${-w * 0.6} 4.5 Q ${-w * 0.25} 2.2 ${w * 0.1} 4.5 T ${w * 0.75} 4.5" fill="none" stroke="${t.waveStroke}" stroke-width="1.05" stroke-linecap="round" opacity="0.7" />
+          </g>`;
+      }).join('');
+
+      // Small decorative offshore sea-islets (echoing PoE 2's Uncharted Waters islands)
+      const islets = [
+        [-13.5, -5.4, 5.2, 3.4, 18],
+        [-3.2, -5.8, 4.4, 2.9, -12],
+        [8.4, -4.9, 5.8, 3.6, 25],
+        [15.8, -7.2, 4.8, 3.1, -20],
+        [3.6, -9.4, 5.5, 3.5, 8],
+        [-8.6, -9.2, 4.2, 2.6, -28],
+      ];
+      const isletsHtml = islets.map(([bx, by, rx, ry, rot]) => {
+        const p = atlasToScreen(bx, by);
+        return `
+          <g transform="translate(${p.px.toFixed(1)}, ${p.py.toFixed(1)}) rotate(${rot})">
+            <ellipse cx="0" cy="0" rx="${(rx + 4).toFixed(1)}" ry="${(ry + 3.2).toFixed(1)}" fill="${t.oceanShallow}" fill-opacity="0.55" />
+            <ellipse cx="0" cy="0" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${t.isletFill}" stroke="${t.isletStroke}" stroke-width="1.1" />
+          </g>`;
+      }).join('');
+
+      // Classic Cartographic Compass Rose in the SE open sea
+      const rosePos = atlasToScreen(-1.5, -11.5);
+      const compassRose = `
+        <g transform="translate(${rosePos.px.toFixed(1)}, ${rosePos.py.toFixed(1)})" opacity="0.92">
+          <circle cx="0" cy="0" r="24" fill="none" stroke="${t.seaRose}" stroke-width="1" stroke-dasharray="3 3" />
+          <circle cx="0" cy="0" r="16" fill="none" stroke="${t.seaRose}" stroke-width="1.1" />
+          <polygon points="0,-28 4.2,-4.2 28,0 4.2,4.2 0,28 -4.2,4.2 -28,0 -4.2,-4.2" fill="${t.seaRose}" fill-opacity="0.22" stroke="${t.seaRose}" stroke-width="1.1" />
+          <polygon points="0,-28 4.2,-4.2 0,0" fill="${t.seaRose}" fill-opacity="0.7" />
+          <circle cx="0" cy="0" r="2.6" fill="${t.seaRose}" />
+          <text x="0" y="-32" text-anchor="middle" fill="${t.seaText}" font-size="8.5" font-weight="800" letter-spacing="1">N</text>
+          <text x="0" y="38" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="700">S</text>
+          <text x="34" y="3" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="700">E</text>
+          <text x="-34" y="3" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="700">W</text>
+        </g>`;
+
+      // Nautical sea label running parallel to the SE coastline
+      const seaLblPos = atlasToScreen(3.5, -6.2);
+      const seaLabel = `
+        <g transform="translate(${seaLblPos.px.toFixed(1)}, ${seaLblPos.py.toFixed(1)}) rotate(${coastAngle})">
+          <text x="0" y="0" text-anchor="middle" fill="${t.seaText}" font-size="13" font-weight="700" letter-spacing="6.5" style="font-style:italic">UNCHARTED WATERS</text>
+          <text x="0" y="13" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="600" letter-spacing="3" opacity="0.75">EASTERN COASTLINE</text>
+        </g>`;
+
+      document.getElementById('layerOcean').innerHTML = `
+        <g pointer-events="none">
+          <!-- Warm coastal beach rim -->
+          <path d="${toLine(shorePts)}" fill="none" stroke="${t.shoreSand}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
+          <!-- Shallow coastal shelf -->
+          <path d="${toPoly(shorePts)}" fill="${t.oceanShallow}" />
+          <!-- Mid-depth shelf -->
+          <path d="${toPoly(shallowPts)}" fill="${t.oceanMidShelf}" />
+          <!-- Deep open ocean gradient -->
+          <path d="${toPoly(midPts)}" fill="url(#oceanGrad)" />
+          <!-- Crisp shoreline edge + delicate surf foam -->
+          <path d="${toLine(shorePts)}" fill="none" stroke="${t.shoreLine}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="${toLine(foamPts)}" fill="none" stroke="${t.shoreFoam}" stroke-width="1.4" stroke-dasharray="10 7 4 7" stroke-linecap="round" />
+          ${wavesHtml}
+          ${isletsHtml}
+          ${seaLabel}
+          ${compassRose}
+        </g>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 3. Smooth Circle-Clipped Voronoi Territories (Hugs the SE Coastline)
     // -----------------------------------------------------------------------
     function clipPolygonByHalfPlane(poly, ax, ay, bx, by, centerSign) {
       if (!poly || poly.length < 3) return [];
@@ -1171,6 +1328,12 @@
       const pad = territoryRadius * 3;
       const bounds = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
 
+      // Coastline clipping line in screen space (block_y >= -1.78) so territories hug the shore cleanly
+      const cA = atlasToScreen(-60, -1.78);
+      const cB = atlasToScreen(60, -1.78);
+      const cLand = atlasToScreen(0, 12);
+      const coastSign = ((cB.px - cA.px) * (cLand.py - cA.py) - (cB.py - cA.py) * (cLand.px - cA.px)) > 0 ? 1 : -1;
+
       const delaunay = d3.Delaunay.from(list.map(c => [c.px, c.py]));
       const voronoi = delaunay.voronoi(bounds);
 
@@ -1191,6 +1354,10 @@
             poly = clipPolygonByHalfPlane(poly, ax, ay, bx, by, sign > 0 ? 1 : -1);
             if (poly.length < 3) break;
           }
+        }
+
+        if (layers.coast && poly.length >= 3) {
+          poly = clipPolygonByHalfPlane(poly, cA.px, cA.py, cB.px, cB.py, coastSign);
         }
         return poly;
       });
@@ -1240,7 +1407,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. Map Rendering (Actual Castle Icons + High-Visibility Attackable Halo)
+    // 4. Map Rendering
     // -----------------------------------------------------------------------
     function getCastleScale(c, maxCmd, maxReq) {
       const mode = document.getElementById('sizeMode').value;
@@ -1361,19 +1528,19 @@
         }
       }
 
+      // 0a. Southeast Coastline & Ocean
+      renderSoutheastOcean();
+
       const { paths, borderSegments } = computeRoundedVoronoi(castles);
       const maxCmd = Math.max(10, ...castles.map(c => c.commanders || 0));
       const maxReq = Math.max(100000, ...castles.map(c => c.est_required_power || 0));
 
-      // 0. Subtle Cartographic Compass Rings Centered on Ziggurat Refuge (0,0)
+      // 0b. Subtle Cartographic Rings Centered on Ziggurat Refuge (0,0)
       const ox = originScreen.px, oy = originScreen.py;
       const rings = [8, 15, 22.5].map(r => (r * gridScale).toFixed(1));
-      const rayLen = (25 * gridScale).toFixed(1);
       document.getElementById('layerBackdrop').innerHTML = `
         <g pointer-events="none">
           ${rings.map((r, i) => `<circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="${r}" fill="none" stroke="${t.compassStroke}" stroke-width="1" ${i === 1 ? 'stroke-dasharray="5 5"' : ''} />`).join('')}
-          <line x1="${(ox - Number(rayLen)).toFixed(1)}" y1="${oy.toFixed(1)}" x2="${(ox + Number(rayLen)).toFixed(1)}" y2="${oy.toFixed(1)}" stroke="${t.compassStroke}" stroke-width="0.9" />
-          <line x1="${ox.toFixed(1)}" y1="${(oy - Number(rayLen)).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(oy + Number(rayLen)).toFixed(1)}" stroke="${t.compassStroke}" stroke-width="0.9" />
         </g>`;
 
       // 1. Rounded Pastel Territory Fills
@@ -1395,12 +1562,12 @@
         return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${t.frontierColor}" stroke-opacity="0.72" stroke-width="2.2" stroke-linecap="round" pointer-events="none" />`;
       }).join('');
 
-      // 3. Atlas Origin Landmark — Ziggurat Refuge (0, 0)
+      // 3. Atlas Origin Landmark — Ziggurat Refuge (0, 0) right on the coast
       document.getElementById('layerLandmarks').innerHTML = `
         <g pointer-events="none">
-          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="10.5" fill="${t.landmarkFill}" fill-opacity="0.9" stroke="${t.landmarkStroke}" stroke-width="1.5" />
+          <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="10.5" fill="${t.landmarkFill}" fill-opacity="0.92" stroke="${t.landmarkStroke}" stroke-width="1.6" />
           <polygon points="${ox.toFixed(1)},${(oy - 5).toFixed(1)} ${(ox + 5).toFixed(1)},${oy.toFixed(1)} ${ox.toFixed(1)},${(oy + 5).toFixed(1)} ${(ox - 5).toFixed(1)},${oy.toFixed(1)}" fill="${t.landmarkStroke}" />
-          <text x="${ox.toFixed(1)}" y="${(oy + 22).toFixed(1)}" text-anchor="middle" fill="${t.landmarkText}" font-size="8.5" font-weight="700" letter-spacing="1.2" class="castle-label" stroke="${t.labelHalo}" stroke-width="2.6">ZIGGURAT REFUGE (0,0)</text>
+          <text x="${ox.toFixed(1)}" y="${(oy + 22).toFixed(1)}" text-anchor="middle" fill="${t.landmarkText}" font-size="8.5" font-weight="700" letter-spacing="1.2" class="castle-label" stroke="${t.labelHalo}" stroke-width="2.8">ZIGGURAT REFUGE (0,0)</text>
         </g>`;
 
       // 4. Prominent Connecting Castle Links
@@ -1638,7 +1805,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. Hover Tooltip (Enemy Power, Siege Required & Linked Owners)
+    // 5. Hover Tooltip (Enemy Power, Siege Required & Linked Owners)
     // -----------------------------------------------------------------------
     function showTooltip(c, event) {
       if (!c) return;
@@ -1739,7 +1906,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 5. Click-to-Inspect Side Drawer (Overview + Linked Castles + History)
+    // 6. Click-to-Inspect Side Drawer
     // -----------------------------------------------------------------------
     function selectCastle(idx, flyTo = false) {
       const c = castleByIdx[idx];
@@ -2040,7 +2207,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6. Pan, Zoom, Fly-To, Rotation & Layer Toggles
+    // 7. Pan, Zoom, Fly-To, Rotation & Layer Toggles
     // -----------------------------------------------------------------------
     function applyTransform() {
       document.getElementById('viewportGroup').setAttribute(
@@ -2055,7 +2222,7 @@
       const h = svg.clientHeight || 700;
       if (!castles.length) return;
 
-      const pad = gridScale * 3.5;
+      const pad = gridScale * 3.8;
       const xs = castles.map(c => c.px);
       const ys = castles.map(c => c.py);
       const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
@@ -2063,7 +2230,7 @@
       const spanX = Math.max(100, maxX - minX);
       const spanY = Math.max(100, maxY - minY);
 
-      view.scale = Math.min(w / spanX, h / spanY) * 0.92;
+      view.scale = Math.min(w / spanX, h / spanY) * 0.90;
       view.x = w / 2 - ((minX + maxX) / 2) * view.scale;
       view.y = h / 2 - ((minY + maxY) / 2) * view.scale;
       applyTransform();
@@ -2096,9 +2263,11 @@
       document.getElementById('layerTerritoryBorders').style.display = layers.sov ? '' : 'none';
       document.getElementById('layerLinks').style.display = layers.links ? '' : 'none';
       document.getElementById('layerLabels').style.display = layers.labels ? '' : 'none';
+      document.getElementById('layerOcean').style.display = layers.coast ? '' : 'none';
 
       const setBtn = (id, on) => {
         const el = document.getElementById(id);
+        if (!el) return;
         if (on) {
           el.style.background = 'var(--accent-btn)';
           el.style.color = 'var(--accent-btn-text)';
@@ -2110,11 +2279,16 @@
       setBtn('togSov', layers.sov);
       setBtn('togLinks', layers.links);
       setBtn('togLabels', layers.labels);
+      setBtn('togCoast', layers.coast);
     }
 
     function toggleLayer(key) {
       layers[key] = !layers[key];
-      applyLayerVisibility();
+      if (key === 'coast' && livePayload) {
+        renderMap(false);
+      } else {
+        applyLayerVisibility();
+      }
     }
 
     function rotateMap() {
@@ -2227,7 +2401,6 @@
       document.getElementById('highlightFilter').addEventListener('change', updateVisualHighlights);
       document.getElementById('sizeMode').addEventListener('change', () => renderMap(false));
 
-      // Alert menu bindings
       document.getElementById('alertEnabled').addEventListener('change', e => {
         alertCfg.enabled = e.target.checked;
         saveAlertCfg();
@@ -2264,7 +2437,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 7. Boot + Live 2-Minute Background Auto-Polling (ETag-friendly)
+    // 8. Boot + Live 2-Minute Background Auto-Polling
     // -----------------------------------------------------------------------
     async function loadData(isInitial = false) {
       const fetchOpts = isInitial ? {} : { cache: 'no-cache' };
