@@ -2,9 +2,8 @@ name: PoE 2 Live Castle API Sync (Every 10m)
 
 on:
   schedule:
-    # Runs every 10 minutes on off-peak minutes (:07, :17, :27, :37, :47, :57)
-    # Stays safely under GitHub Pages' 10 builds/hour soft limit while dodging :00/:15/:30/:45 queues
-    - cron: "7,17,27,37,47,57 * * * *"
+    # Wakes up ~once per hour and loops 6 passes at 10-minute intervals (~51m total)
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,6 +16,7 @@ concurrency:
 jobs:
   sync-castles:
     runs-on: ubuntu-latest
+    timeout-minutes: 58
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -26,17 +26,32 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Fetch GGG Endgame Castles API
-        run: python fetch_castles.py
-
-      - name: Commit and push updated castle telemetry and history
+      - name: Sync GGG Endgame Castles API (6x10m loop on schedule, 1x on manual)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add castles_data.json castles_history.json
-          if git diff --cached --quiet; then
-            echo "No changes to castle files."
+
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            PASSES=6
           else
-            git commit -m "chore: 10m GGG castle API & history sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
-            git push
+            PASSES=1
           fi
+
+          for i in $(seq 1 $PASSES); do
+            echo "=== Sync pass $i of $PASSES ($(date -u +'%Y-%m-%d %H:%M:%SZ')) ==="
+            git pull --rebase origin main
+            python fetch_castles.py
+            git add castles_data.json castles_history.json
+            if git diff --cached --quiet; then
+              echo "No changes to castle files."
+            else
+              git commit -m "chore: 10m GGG castle API & history sync ($(date -u +'%Y-%m-%d %H:%MZ'))"
+              git pull --rebase origin main
+              git push
+            fi
+
+            if [ "$i" -lt "$PASSES" ]; then
+              echo "Sleeping 10 minutes before next pass..."
+              sleep 600
+            fi
+          done
