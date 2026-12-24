@@ -10,8 +10,8 @@
     html, body { height: 100%; margin: 0; overflow: hidden; background: #020617; }
     .map-canvas {
       background:
-        radial-gradient(circle at 50% 45%, rgba(30, 41, 59, 0.48) 0%, rgba(2, 6, 23, 0.97) 74%),
-        radial-gradient(rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+        radial-gradient(circle at 50% 48%, rgba(30, 41, 59, 0.45) 0%, rgba(2, 6, 23, 0.98) 74%),
+        radial-gradient(rgba(148, 163, 184, 0.07) 1px, transparent 1px);
       background-size: 100% 100%, 28px 28px;
       cursor: grab;
       user-select: none;
@@ -22,8 +22,8 @@
     .castle-link { transition: stroke-opacity 0.14s ease, stroke-width 0.14s ease; pointer-events: none; }
     @keyframes pulseRing {
       0%   { transform: scale(1); opacity: 0.9; }
-      70%  { transform: scale(2.0); opacity: 0; }
-      100% { transform: scale(2.0); opacity: 0; }
+      70%  { transform: scale(2.05); opacity: 0; }
+      100% { transform: scale(2.05); opacity: 0; }
     }
     .pulse-ring {
       transform-box: fill-box;
@@ -63,7 +63,7 @@
       <select id="leagueSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-200 focus:outline-none focus:border-amber-500">
         <option value="">Loading...</option>
       </select>
-      <span id="layoutBadge" class="hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono bg-slate-900 border border-slate-800 text-slate-400"></span>
+      <span id="layoutBadge" class="hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono bg-emerald-950/60 border border-emerald-700/60 text-emerald-300">Atlas 45°</span>
     </div>
   </header>
 
@@ -84,6 +84,7 @@
           <option value="ALL">Show: All Castles</option>
           <option value="BLOOD_MOON">🩸 Blood Moons</option>
           <option value="UNDER_ATTACK">⚔️ Under Attack</option>
+          <option value="WEAPON">⚡ Superweapon Active</option>
           <option value="BLEEDING">📉 Bleeding Borders</option>
           <option value="BORDER">Frontline Borders</option>
           <option value="Ezomyte">🛡️ Ezomyte Only</option>
@@ -101,7 +102,7 @@
           <button id="togSov" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">Territories</button>
           <button id="togLinks" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">Links</button>
           <button id="togLabels" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded bg-amber-600 text-white font-semibold">#IDs</button>
-          <button id="togFlipY" onclick="toggleFlipY()" class="px-2 py-0.5 rounded text-slate-300 hover:bg-slate-800" title="Flip vertical Atlas orientation">⇅ Flip Y</button>
+          <button id="togRotate" onclick="rotateMap()" class="px-2 py-0.5 rounded text-slate-300 hover:bg-slate-800" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
         </div>
       </div>
 
@@ -121,9 +122,10 @@
           <span class="inline-flex items-center gap-1.5"><span class="w-3.5 h-0.5 bg-amber-400 inline-block"></span>Hostile Link</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-red-500"></span>Blood Moon</span>
           <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-amber-400"></span>Under Attack</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-purple-400"></span>Weapon</span>
         </div>
         <div class="text-[10px] text-slate-400">
-          Scroll to zoom • Drag to pan • Hover for quick intel &amp; linked owners • Click castle for full breakdown &amp; history
+          Scroll to zoom • Drag to pan • Hover for intel &amp; linked owners • Click castle for history &amp; linked details
         </div>
       </div>
 
@@ -144,6 +146,7 @@
         <g id="viewportGroup">
           <g id="layerTerritories"></g>
           <g id="layerTerritoryBorders"></g>
+          <g id="layerLandmarks"></g>
           <g id="layerLinks"></g>
           <g id="layerNodes"></g>
           <g id="layerLabels"></g>
@@ -191,10 +194,11 @@
     let castles = [];
     let castleByIdx = {};
     let edges = [];
-    let layoutSource = '';
-    // Default flipY=true because PoE2 world +Y goes North while SVG +Y goes South
-    let flipY = localStorage.getItem('poe2_sovmap_flipy_v2') !== '0';
+    let originScreen = { px: 0, py: 0 };
+    let gridScale = 22;
 
+    // 45° CCW matches PoE 2's in-game Atlas and Wraeclast SovMap
+    let rotationDeg = Number(localStorage.getItem('poe2_sovmap_rot') ?? 45);
     let layers = { sov: true, links: true, labels: true };
     let hoveredIdx = null;
     let selectedIdx = null;
@@ -257,6 +261,12 @@
       return `<span class="px-2 py-0.5 rounded bg-slate-800/90 text-slate-400">Safe Interior</span>`;
     }
 
+    function extraFlagsHtml(c) {
+      const flags = c.extra_flags || [];
+      if (!flags.length) return '';
+      return flags.map(fl => `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-950 text-purple-300 border border-purple-600/60">⚡ ${esc(fl)}</span>`).join(' ');
+    }
+
     function rateText(rate) {
       const n = Number(rate || 0);
       const sign = n > 0 ? '+' : '';
@@ -265,14 +275,22 @@
     }
 
     // -----------------------------------------------------------------------
-    // 1. Official GGG Atlas Coordinates (block_x, block_y) + Fallback
+    // 1. Exact 45° PoE 2 Atlas Projection (Matches In-Game & Wraeclast SovMap)
     // -----------------------------------------------------------------------
+    function projectAtlasCoord(bx, by) {
+      // Standard math coords: +bx = East, +by = North. Rotate CCW by rotationDeg.
+      const rad = (rotationDeg * Math.PI) / 180;
+      const cos = Math.cos(rad);
+      const sin = Math.sin(rad);
+      const rx = bx * cos - by * sin;
+      const ry = bx * sin + by * cos;
+      // Convert North-up (+ry) to SVG Y-down (-ry)
+      return { x: rx, y: -ry };
+    }
+
     function parseRawCoord(c) {
       if (typeof c.block_x === 'number' && typeof c.block_y === 'number') {
         return { x: c.block_x, y: c.block_y };
-      }
-      if (typeof c.x === 'number' && typeof c.y === 'number') {
-        return { x: c.x, y: c.y };
       }
       const b = c.block;
       if (b !== null && b !== undefined && b !== '') {
@@ -282,195 +300,168 @@
       return null;
     }
 
-    function computeGraphFallbackLayout(list) {
-      const n = list.length;
-      const idxToPos = {};
-      const coords = list.map((c, i) => {
-        idxToPos[c.index] = i;
+    function computeMapPositions(list) {
+      const projected = list.map((c, i) => {
+        const raw = parseRawCoord(c);
+        if (raw) return projectAtlasCoord(raw.x, raw.y);
         const angle = i * 2.399963229728653;
-        const r = 42 * Math.sqrt(i + 1);
-        return { x: Math.cos(angle) * r, y: Math.sin(angle) * r };
+        return { x: Math.cos(angle) * Math.sqrt(i + 1) * 2.5, y: Math.sin(angle) * Math.sqrt(i + 1) * 2.5 };
       });
 
-      const pairs = [];
-      for (let i = 0; i < n; i++) {
-        for (const nb of (list[i].adjacent || [])) {
-          const j = idxToPos[nb];
-          if (j !== undefined && j > i) pairs.push([i, j]);
-        }
-      }
-
-      const area = 960 * 740;
-      const k = Math.sqrt(area / Math.max(1, n)) * 0.92;
-      let temp = 160;
-      for (let step = 0; step < 220; step++) {
-        const disp = coords.map(() => ({ x: 0, y: 0 }));
-        for (let i = 0; i < n; i++) {
-          for (let j = i + 1; j < n; j++) {
-            const dx = coords[i].x - coords[j].x;
-            const dy = coords[i].y - coords[j].y;
-            const dist = Math.hypot(dx, dy) || 0.01;
-            const force = (k * k) / dist;
-            const fx = (dx / dist) * force;
-            const fy = (dy / dist) * force;
-            disp[i].x += fx; disp[i].y += fy;
-            disp[j].x -= fx; disp[j].y -= fy;
-          }
-        }
-        for (const [i, j] of pairs) {
-          const dx = coords[i].x - coords[j].x;
-          const dy = coords[i].y - coords[j].y;
-          const dist = Math.hypot(dx, dy) || 0.01;
-          const force = (dist * dist) / k;
-          const fx = (dx / dist) * force;
-          const fy = (dy / dist) * force;
-          disp[i].x -= fx; disp[i].y -= fy;
-          disp[j].x += fx; disp[j].y += fy;
-        }
-        for (let i = 0; i < n; i++) {
-          disp[i].x -= coords[i].x * 0.06;
-          disp[i].y -= coords[i].y * 0.06;
-          const d = Math.hypot(disp[i].x, disp[i].y) || 0.01;
-          const limited = Math.min(d, temp);
-          coords[i].x += (disp[i].x / d) * limited;
-          coords[i].y += (disp[i].y / d) * limited;
-        }
-        temp *= 0.975;
-      }
-      return coords;
-    }
-
-    function computeMapPositions(list) {
-      const parsed = list.map(parseRawCoord);
-      const validCount = parsed.filter(Boolean).length;
-      const uniqueCoords = new Set(parsed.filter(Boolean).map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`)).size;
-
-      let rawCoords;
-      if (validCount >= Math.max(3, list.length * 0.7) && uniqueCoords >= list.length * 0.5) {
-        layoutSource = 'Atlas Coords (block_x, block_y)';
-        const fallback = computeGraphFallbackLayout(list);
-        rawCoords = parsed.map((p, i) => p ? { x: p.x, y: flipY ? -p.y : p.y } : fallback[i]);
-      } else {
-        layoutSource = 'Adjacency Fallback (Run Sync)';
-        rawCoords = computeGraphFallbackLayout(list).map(p => ({ x: p.x, y: flipY ? -p.y : p.y }));
-      }
-
-      // Normalize into ~1020 x 760 world space preserving exact 1:1 Atlas proportions
-      const xs = rawCoords.map(p => p.x);
-      const ys = rawCoords.map(p => p.y);
+      const originProj = projectAtlasCoord(0, 0);
+      const xs = projected.map(p => p.x).concat([originProj.x]);
+      const ys = projected.map(p => p.y).concat([originProj.y]);
       const minX = Math.min(...xs), maxX = Math.max(...xs);
       const minY = Math.min(...ys), maxY = Math.max(...ys);
       const spanX = Math.max(1e-6, maxX - minX);
       const spanY = Math.max(1e-6, maxY - minY);
-      const scale = Math.min(1020 / spanX, 760 / spanY);
+
+      // True 1:1 isotropic scale (1 Atlas block = gridScale px)
+      gridScale = Math.min(920 / spanX, 820 / spanY);
       const cx = (minX + maxX) / 2;
       const cy = (minY + maxY) / 2;
 
       list.forEach((c, i) => {
-        c.px = (rawCoords[i].x - cx) * scale;
-        c.py = (rawCoords[i].y - cy) * scale;
+        c.px = (projected[i].x - cx) * gridScale;
+        c.py = (projected[i].y - cy) * gridScale;
       });
+      originScreen = {
+        px: (originProj.x - cx) * gridScale,
+        py: (originProj.y - cy) * gridScale,
+      };
 
-      const badge = document.getElementById('layoutBadge');
-      badge.textContent = layoutSource;
-      badge.className = layoutSource.startsWith('Atlas Coords')
-        ? 'hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono bg-emerald-950/60 border border-emerald-700/60 text-emerald-300'
-        : 'hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono bg-amber-950/60 border border-amber-700/60 text-amber-300';
+      document.getElementById('togRotate').textContent = `↻ ${rotationDeg}°`;
+      document.getElementById('layoutBadge').textContent = `Atlas ${rotationDeg}° (1:1)`;
     }
 
-    function computeOrganicVoronoi(list) {
+    // -----------------------------------------------------------------------
+    // 2. Smooth Circle-Clipped Voronoi Territories (Organic SovMap Blobs)
+    // -----------------------------------------------------------------------
+    function clipPolygonByHalfPlane(poly, ax, ay, bx, by, centerSign) {
+      if (!poly || poly.length < 3) return [];
+      const ex = bx - ax, ey = by - ay;
+      const inside = p => ((ex * (p[1] - ay) - ey * (p[0] - ax)) * centerSign) >= -1e-6;
+      const intersect = (p1, p2) => {
+        const d1 = ex * (p1[1] - ay) - ey * (p1[0] - ax);
+        const d2 = ex * (p2[1] - ay) - ey * (p2[0] - ax);
+        const denom = d1 - d2;
+        if (Math.abs(denom) < 1e-9) return p1;
+        const t = d1 / denom;
+        return [p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1])];
+      };
+
+      const out = [];
+      let prev = poly[poly.length - 1];
+      let prevIn = inside(prev);
+      for (let i = 0; i < poly.length; i++) {
+        const curr = poly[i];
+        const currIn = inside(curr);
+        if (currIn) {
+          if (!prevIn) out.push(intersect(prev, curr));
+          out.push(curr);
+        } else if (prevIn) {
+          out.push(intersect(prev, curr));
+        }
+        prev = curr;
+        prevIn = currIn;
+      }
+      return out;
+    }
+
+    function computeRoundedVoronoi(list) {
       if (!list.length || typeof d3 === 'undefined' || !d3.Delaunay) {
-        return { cells: [], borderSegments: [] };
+        return { paths: [], borderSegments: [] };
       }
 
-      const nnDists = list.map((a, i) => {
-        let best = Infinity;
-        for (let j = 0; j < list.length; j++) {
-          if (i === j) continue;
-          const d = Math.hypot(a.px - list[j].px, a.py - list[j].py);
-          if (d < best) best = d;
-        }
-        return best;
-      }).sort((a, b) => a - b);
-
-      const medNN = Math.max(38, Math.min(130, nnDists[Math.floor(nnDists.length / 2)] || 72));
+      // ~2.85 Atlas blocks matches Wraeclast SovMap's organic coastal radius
+      const territoryRadius = gridScale * 2.85;
+      const circleSteps = 32;
 
       const xs = list.map(c => c.px);
       const ys = list.map(c => c.py);
-      const pad = medNN * 2.0;
-      const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
-      const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
+      const pad = territoryRadius * 3;
+      const bounds = [Math.min(...xs) - pad, Math.min(...ys) - pad, Math.max(...xs) + pad, Math.max(...ys) + pad];
 
-      const realPts = list.map(c => [c.px, c.py]);
-      const ghostPts = [];
-      const step = medNN * 0.44;
-      const minGhostDist = medNN * 1.05;
-      const maxGhostDist = medNN * 1.85;
+      const delaunay = d3.Delaunay.from(list.map(c => [c.px, c.py]));
+      const voronoi = delaunay.voronoi(bounds);
 
-      for (let gx = minX; gx <= maxX; gx += step) {
-        for (let gy = minY; gy <= maxY; gy += step) {
-          let nearest = Infinity;
-          for (let i = 0; i < realPts.length; i++) {
-            const d = Math.hypot(gx - realPts[i][0], gy - realPts[i][1]);
-            if (d < nearest) nearest = d;
-            if (nearest < minGhostDist) break;
-          }
-          if (nearest >= minGhostDist && nearest <= maxGhostDist) {
-            ghostPts.push([gx, gy]);
+      const clippedPolys = list.map((c, i) => {
+        // Start with a smooth 32-gon circle around the castle
+        let poly = [];
+        for (let k = 0; k < circleSteps; k++) {
+          const ang = (k / circleSteps) * Math.PI * 2;
+          poly.push([c.px + Math.cos(ang) * territoryRadius, c.py + Math.sin(ang) * territoryRadius]);
+        }
+
+        // Clip circle against the castle's exact convex Voronoi cell
+        const vCell = voronoi.cellPolygon(i);
+        if (vCell && vCell.length >= 4) {
+          for (let k = 0; k < vCell.length - 1; k++) {
+            const [ax, ay] = vCell[k];
+            const [bx, by] = vCell[k + 1];
+            const sign = (bx - ax) * (c.py - ay) - (by - ay) * (c.px - ax);
+            if (Math.abs(sign) < 1e-9) continue;
+            poly = clipPolygonByHalfPlane(poly, ax, ay, bx, by, sign > 0 ? 1 : -1);
+            if (poly.length < 3) break;
           }
         }
-      }
+        return poly;
+      });
 
-      const allPts = realPts.concat(ghostPts);
-      const delaunay = d3.Delaunay.from(allPts);
-      const voronoi = delaunay.voronoi([minX - medNN, minY - medNN, maxX + medNN, maxY + medNN]);
+      const paths = clippedPolys.map(poly => {
+        if (!poly || poly.length < 3) return '';
+        return 'M' + poly.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('L') + 'Z';
+      });
 
-      const cells = list.map((_, i) => voronoi.renderCell(i));
-
-      // Classify every Voronoi edge into: contested frontier, outer coastline, or subtle internal seam
-      const segMap = new Map();
-      const ptKey = p => `${Math.round(p[0] * 2) / 2},${Math.round(p[1] * 2) / 2}`;
-
-      for (let i = 0; i < list.length; i++) {
-        const poly = voronoi.cellPolygon(i);
-        if (!poly || poly.length < 2) continue;
-        const c = list[i];
-        for (let k = 0; k < poly.length - 1; k++) {
-          const p1 = poly[k];
-          const p2 = poly[k + 1];
-          const k1 = ptKey(p1);
-          const k2 = ptKey(p2);
-          if (k1 === k2) continue;
-          const sk = k1 < k2 ? `${k1}|${k2}` : `${k2}|${k1}`;
-          if (!segMap.has(sk)) {
-            segMap.set(sk, { x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], owners: [] });
-          }
-          segMap.get(sk).owners.push({ idx: c.index, faction: c.faction });
-        }
-      }
-
+      // Classify every clipped edge into: outer coast, rival frontier, or faint internal seam
       const borderSegments = [];
-      for (const seg of segMap.values()) {
-        if (seg.owners.length === 1) {
-          borderSegments.push({ ...seg, kind: 'coast', faction: seg.owners[0].faction });
-        } else if (seg.owners.length >= 2) {
-          const same = seg.owners[0].faction === seg.owners[1].faction;
-          borderSegments.push({ ...seg, kind: same ? 'internal' : 'frontier', faction: seg.owners[0].faction });
+      for (let i = 0; i < list.length; i++) {
+        const poly = clippedPolys[i];
+        if (!poly || poly.length < 3) continue;
+        const c = list[i];
+        const neighborIds = Array.from(delaunay.neighbors(i));
+
+        for (let k = 0; k < poly.length; k++) {
+          const p1 = poly[k];
+          const p2 = poly[(k + 1) % poly.length];
+          const mx = (p1[0] + p2[0]) / 2;
+          const my = (p1[1] + p2[1]) / 2;
+          const di = Math.hypot(mx - c.px, my - c.py);
+
+          let sharedIdx = -1;
+          for (const j of neighborIds) {
+            const dj = Math.hypot(mx - list[j].px, my - list[j].py);
+            if (Math.abs(di - dj) < 0.75) {
+              sharedIdx = j;
+              break;
+            }
+          }
+
+          if (sharedIdx === -1) {
+            borderSegments.push({ x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1], kind: 'coast', faction: c.faction });
+          } else if (i < sharedIdx) {
+            const same = c.faction === list[sharedIdx].faction;
+            borderSegments.push({
+              x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
+              kind: same ? 'internal' : 'frontier',
+              faction: c.faction,
+            });
+          }
         }
       }
 
-      return { cells, borderSegments };
+      return { paths, borderSegments };
     }
 
     // -----------------------------------------------------------------------
-    // 2. Map Rendering
+    // 3. Map Rendering
     // -----------------------------------------------------------------------
     function getNodeRadius(c, maxCmd) {
       const mode = document.getElementById('sizeMode').value;
-      if (mode === 'uniform') return 8.5;
-      if (mode === 'strength') return 6.5 + (Math.max(0, Math.min(100, c.strength_pct || 0)) / 100) * 7.5;
+      if (mode === 'uniform') return 7.5;
+      if (mode === 'strength') return 5.8 + (Math.max(0, Math.min(100, c.strength_pct || 0)) / 100) * 6.5;
       const ratio = Math.log10((c.commanders || 0) + 1) / Math.max(1, Math.log10(maxCmd + 1));
-      return 6.8 + ratio * 9.5;
+      return 6.0 + ratio * 8.5;
     }
 
     function matchesActiveFilters(c) {
@@ -480,13 +471,14 @@
       let passFilter = true;
       if (f === 'BLOOD_MOON') passFilter = !!c.blood_moon;
       else if (f === 'UNDER_ATTACK') passFilter = !!c.under_attack;
+      else if (f === 'WEAPON') passFilter = (c.extra_flags || []).length > 0;
       else if (f === 'BLEEDING') passFilter = c.status === 'Bleeding';
       else if (f === 'BORDER') passFilter = !!c.is_border;
       else if (f !== 'ALL') passFilter = c.faction === f;
 
       let passSearch = true;
       if (q) {
-        const hay = `#${c.index} ${c.name} ${c.owner} ${c.faction} ${c.castle_type} ${c.block}`.toLowerCase();
+        const hay = `#${c.index} ${c.name} ${c.owner} ${c.faction} ${c.block} ${(c.extra_flags || []).join(' ')}`.toLowerCase();
         passSearch = hay.includes(q);
       }
 
@@ -516,7 +508,7 @@
       castleByIdx = Object.fromEntries(castles.map(c => [c.index, c]));
       computeMapPositions(castles);
 
-      // Build unique undirected links directly from adjacent_castle_indices
+      // Unique undirected castle links directly from adjacent_castle_indices
       const edgeSet = new Set();
       edges = [];
       for (const c of castles) {
@@ -536,68 +528,78 @@
         }
       }
 
-      const { cells, borderSegments } = computeOrganicVoronoi(castles);
+      const { paths, borderSegments } = computeRoundedVoronoi(castles);
       const maxCmd = Math.max(10, ...castles.map(c => c.commanders || 0));
 
-      // 1. Voronoi Fills (Fused contiguous sovereignty regions)
+      // 1. Rounded Territory Fills
       document.getElementById('layerTerritories').innerHTML = castles.map((c, i) => {
         const m = FACTION_META[c.faction] || FACTION_META.Unclaimed;
-        return `<path class="sov-cell" data-idx="${c.index}" d="${cells[i] || ''}" fill="${m.fill}" fill-opacity="0.25" stroke="none" />`;
+        return `<path class="sov-cell" data-idx="${c.index}" d="${paths[i] || ''}" fill="${m.fill}" fill-opacity="0.28" stroke="none" />`;
       }).join('');
 
-      // 2. Contiguous Territory Borders (Subtle allied seams, glowing coastlines & contested frontlines)
+      // 2. Smooth Coastlines & Crisp Rival Frontlines
       document.getElementById('layerTerritoryBorders').innerHTML = borderSegments.map(s => {
         if (s.kind === 'internal') {
           const m = FACTION_META[s.faction] || FACTION_META.Unclaimed;
-          return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${m.color}" stroke-opacity="0.16" stroke-width="0.9" pointer-events="none" />`;
+          return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${m.color}" stroke-opacity="0.11" stroke-width="0.8" pointer-events="none" />`;
         }
         if (s.kind === 'coast') {
           const m = FACTION_META[s.faction] || FACTION_META.Unclaimed;
-          return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${m.color}" stroke-opacity="0.62" stroke-width="1.8" stroke-linecap="round" pointer-events="none" />`;
+          return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="${m.color}" stroke-opacity="0.72" stroke-width="2.1" stroke-linecap="round" pointer-events="none" />`;
         }
-        return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="#f8fafc" stroke-opacity="0.62" stroke-width="1.9" stroke-linecap="round" pointer-events="none" />`;
+        return `<line x1="${s.x1.toFixed(1)}" y1="${s.y1.toFixed(1)}" x2="${s.x2.toFixed(1)}" y2="${s.y2.toFixed(1)}" stroke="#f8fafc" stroke-opacity="0.78" stroke-width="2.2" stroke-linecap="round" pointer-events="none" />`;
       }).join('');
 
-      // 3. Exact In-Game Castle Links
+      // 3. Atlas Origin Landmark — Ziggurat Refuge (0, 0)
+      document.getElementById('layerLandmarks').innerHTML = `
+        <g pointer-events="none">
+          <circle cx="${originScreen.px.toFixed(1)}" cy="${originScreen.py.toFixed(1)}" r="10" fill="#0f172a" fill-opacity="0.85" stroke="#94a3b8" stroke-width="1.4" />
+          <polygon points="${originScreen.px.toFixed(1)},${(originScreen.py - 5).toFixed(1)} ${(originScreen.px + 5).toFixed(1)},${originScreen.py.toFixed(1)} ${originScreen.px.toFixed(1)},${(originScreen.py + 5).toFixed(1)} ${(originScreen.px - 5).toFixed(1)},${originScreen.py.toFixed(1)}" fill="#e2e8f0" />
+          <text x="${originScreen.px.toFixed(1)}" y="${(originScreen.py + 21).toFixed(1)}" text-anchor="middle" fill="#94a3b8" font-size="8.5" font-weight="700" letter-spacing="1.2" style="text-shadow:0 1px 4px #000">ZIGGURAT REFUGE (0,0)</text>
+        </g>`;
+
+      // 4. Exact In-Game Castle Links
       document.getElementById('layerLinks').innerHTML = edges.map(e => {
         const stroke = e.hostile ? '#fbbf24' : '#64748b';
         const dash = e.hostile ? 'stroke-dasharray="4 3"' : '';
-        return `<line class="castle-link" data-a="${e.a}" data-b="${e.b}" x1="${e.ca.px.toFixed(1)}" y1="${e.ca.py.toFixed(1)}" x2="${e.cb.px.toFixed(1)}" y2="${e.cb.py.toFixed(1)}" stroke="${stroke}" stroke-opacity="${e.hostile ? 0.65 : 0.34}" stroke-width="${e.hostile ? 1.7 : 1.1}" ${dash} />`;
+        return `<line class="castle-link" data-a="${e.a}" data-b="${e.b}" x1="${e.ca.px.toFixed(1)}" y1="${e.ca.py.toFixed(1)}" x2="${e.cb.px.toFixed(1)}" y2="${e.cb.py.toFixed(1)}" stroke="${stroke}" stroke-opacity="${e.hostile ? 0.7 : 0.34}" stroke-width="${e.hostile ? 1.7 : 1.05}" ${dash} />`;
       }).join('');
 
-      // 4. Castle Nodes
+      // 5. Castle Nodes
       document.getElementById('layerNodes').innerHTML = castles.map(c => {
         const m = FACTION_META[c.faction] || FACTION_META.Unclaimed;
         const r = getNodeRadius(c, maxCmd);
-        const circ = 2 * Math.PI * (r + 2.6);
+        const circ = 2 * Math.PI * (r + 2.5);
         const pct = Math.max(0, Math.min(100, c.strength_pct || 0)) / 100;
         const dashOff = circ * (1 - pct);
+        const hasWeapon = (c.extra_flags || []).length > 0;
 
         const bmPulse = c.blood_moon
-          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4}" fill="none" stroke="#ef4444" stroke-width="2.2" class="pulse-ring" />`
-          : '';
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4}" fill="none" stroke="#ef4444" stroke-width="2.2" class="pulse-ring" />` : '';
         const uaPulse = c.under_attack
-          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 3.5}" fill="none" stroke="#f59e0b" stroke-width="2" class="pulse-ring" />`
-          : '';
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 3.5}" fill="none" stroke="#f59e0b" stroke-width="2" class="pulse-ring" />` : '';
+        const wpRing = hasWeapon
+          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 5}" fill="none" stroke="#c084fc" stroke-width="1.6" stroke-dasharray="3 2" />` : '';
 
         return `
           <g class="castle-node" data-idx="${c.index}">
             ${bmPulse}
             ${uaPulse}
-            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="#0f172a" stroke-width="2.6" />
-            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="${m.color}" stroke-opacity="0.78" stroke-width="1.8"
+            ${wpRing}
+            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.5}" fill="none" stroke="#0f172a" stroke-width="2.5" />
+            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.5}" fill="none" stroke="${m.color}" stroke-opacity="0.82" stroke-width="1.8"
               stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"
               transform="rotate(-90 ${c.px} ${c.py})" />
-            <circle class="node-core" cx="${c.px}" cy="${c.py}" r="${r}" fill="${m.color}" stroke="#020617" stroke-width="1.6" />
+            <circle class="node-core" cx="${c.px}" cy="${c.py}" r="${r}" fill="${m.color}" stroke="#020617" stroke-width="1.5" />
             ${c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.42}" fill="#7f1d1d" />` : ''}
             ${c.under_attack && !c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.36}" fill="#fef3c7" />` : ''}
           </g>`;
       }).join('');
 
-      // 5. Labels Layer
+      // 6. Labels Layer
       document.getElementById('layerLabels').innerHTML = castles.map(c => {
         const r = getNodeRadius(c, maxCmd);
-        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px}" y="${c.py + r + 10.5}" text-anchor="middle" fill="#e2e8f0" font-size="8.5" font-weight="600" style="text-shadow:0 1px 3px #000">#${c.index}</text>`;
+        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px}" y="${c.py + r + 10}" text-anchor="middle" fill="#e2e8f0" font-size="8" font-weight="600" style="text-shadow:0 1px 3px #000">#${c.index}</text>`;
       }).join('');
 
       bindMapInteractions();
@@ -651,13 +653,13 @@
         const pass = matchesActiveFilters(c);
 
         if (focusCastle) {
-          if (idx === focusIdx) el.setAttribute('fill-opacity', '0.54');
-          else if (neighborSet.has(idx)) el.setAttribute('fill-opacity', '0.38');
-          else el.setAttribute('fill-opacity', '0.08');
+          if (idx === focusIdx) el.setAttribute('fill-opacity', '0.58');
+          else if (neighborSet.has(idx)) el.setAttribute('fill-opacity', '0.40');
+          else el.setAttribute('fill-opacity', '0.09');
         } else if (filterActive) {
-          el.setAttribute('fill-opacity', pass ? '0.46' : '0.07');
+          el.setAttribute('fill-opacity', pass ? '0.48' : '0.07');
         } else {
-          el.setAttribute('fill-opacity', '0.25');
+          el.setAttribute('fill-opacity', '0.28');
         }
       });
 
@@ -678,7 +680,7 @@
           el.removeAttribute('filter');
         } else {
           core.setAttribute('stroke', '#020617');
-          core.setAttribute('stroke-width', '1.6');
+          core.setAttribute('stroke-width', '1.5');
           el.removeAttribute('filter');
         }
 
@@ -697,8 +699,8 @@
           el.setAttribute('stroke-width', connected ? '2.8' : '0.9');
           el.setAttribute('stroke', connected ? (isHostile ? '#fb7185' : '#facc15') : '#475569');
         } else {
-          el.setAttribute('stroke-opacity', isHostile ? '0.65' : '0.34');
-          el.setAttribute('stroke-width', isHostile ? '1.7' : '1.1');
+          el.setAttribute('stroke-opacity', isHostile ? '0.7' : '0.34');
+          el.setAttribute('stroke-width', isHostile ? '1.7' : '1.05');
           el.setAttribute('stroke', isHostile ? '#fbbf24' : '#64748b');
         }
       });
@@ -714,7 +716,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. Hover Tooltip (Basic Intel + Linked Castle Owner Preview)
+    // 4. Hover Tooltip (Quick Intel + Linked Castle Owner Preview)
     // -----------------------------------------------------------------------
     function showTooltip(c, event) {
       if (!c) return;
@@ -747,9 +749,9 @@
           <span class="font-bold text-sm text-amber-300">Castle #${c.index}</span>
           ${factionBadge(c.faction)}
         </div>
-        <div class="flex items-center justify-between gap-2 text-[11px]">
-          <span class="text-slate-400">${c.block ? `Coords (${esc(c.block)})` : esc(c.castle_type)}</span>
-          ${statusBadge(c)}
+        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+          <span class="text-slate-400 font-mono">${c.block ? `(${esc(c.block)})` : ''}</span>
+          <div class="flex items-center gap-1">${statusBadge(c)} ${extraFlagsHtml(c)}</div>
         </div>
         <div class="p-2 rounded-lg bg-slate-900 border border-slate-800 space-y-1.5">
           <div class="flex justify-between gap-2">
@@ -806,7 +808,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. Click-to-Inspect Side Drawer (Overview + Linked Castles + History)
+    // 5. Click-to-Inspect Side Drawer (Overview + Linked Castles + History)
     // -----------------------------------------------------------------------
     function selectCastle(idx, flyTo = false) {
       const c = castleByIdx[idx];
@@ -854,7 +856,8 @@
       document.getElementById('drawerTitleRow').innerHTML = `
         <span class="text-base font-bold text-amber-400">Castle #${c.index}</span>
         ${factionBadge(c.faction)}
-        ${statusBadge(c)}`;
+        ${statusBadge(c)}
+        ${extraFlagsHtml(c)}`;
       document.getElementById('drawerSub').textContent =
         `${c.block ? 'Atlas Block (' + c.block + ') • ' : ''}Captured ${fmtRelative(c.captured_at)}`;
 
@@ -961,7 +964,7 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Linked Castles Preview</span>
               <button onclick="setDrawerTab('links')" class="text-[11px] text-amber-400 hover:underline">View all ${adjList.length} →</button>
             </div>
-            <div class="space-y-1.5">${quickLinksPreview || '<div class="text-slate-500">No linked castles in API data yet — run the updated sync workflow.</div>'}</div>
+            <div class="space-y-1.5">${quickLinksPreview || '<div class="text-slate-500">No linked castles in API data.</div>'}</div>
           </div>`;
 
       } else if (drawerTab === 'links') {
@@ -1070,7 +1073,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 5. Pan, Zoom, Fly-To & Layer Toggles
+    // 6. Pan, Zoom, Fly-To, Rotation & Layer Toggles
     // -----------------------------------------------------------------------
     function applyTransform() {
       document.getElementById('viewportGroup').setAttribute(
@@ -1085,14 +1088,15 @@
       const h = svg.clientHeight || 700;
       if (!castles.length) return;
 
+      const pad = gridScale * 3.5;
       const xs = castles.map(c => c.px);
       const ys = castles.map(c => c.py);
-      const minX = Math.min(...xs) - 90, maxX = Math.max(...xs) + 90;
-      const minY = Math.min(...ys) - 90, maxY = Math.max(...ys) + 90;
+      const minX = Math.min(...xs) - pad, maxX = Math.max(...xs) + pad;
+      const minY = Math.min(...ys) - pad, maxY = Math.max(...ys) + pad;
       const spanX = Math.max(100, maxX - minX);
       const spanY = Math.max(100, maxY - minY);
 
-      view.scale = Math.min(w / spanX, h / spanY) * 0.9;
+      view.scale = Math.min(w / spanX, h / spanY) * 0.92;
       view.x = w / 2 - ((minX + maxX) / 2) * view.scale;
       view.y = h / 2 - ((minY + maxY) / 2) * view.scale;
       applyTransform();
@@ -1134,9 +1138,6 @@
       setBtn('togSov', layers.sov);
       setBtn('togLinks', layers.links);
       setBtn('togLabels', layers.labels);
-      document.getElementById('togFlipY').className = flipY
-        ? 'px-2 py-0.5 rounded bg-slate-700 text-amber-300 font-semibold'
-        : 'px-2 py-0.5 rounded text-slate-400 hover:bg-slate-800';
     }
 
     function toggleLayer(key) {
@@ -1144,9 +1145,9 @@
       applyLayerVisibility();
     }
 
-    function toggleFlipY() {
-      flipY = !flipY;
-      localStorage.setItem('poe2_sovmap_flipy_v2', flipY ? '1' : '0');
+    function rotateMap() {
+      rotationDeg = (rotationDeg + 45) % 360;
+      localStorage.setItem('poe2_sovmap_rot', String(rotationDeg));
       renderMap(true);
     }
 
@@ -1213,7 +1214,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6. Boot (Loads Live Snapshot + Optional History Archive Together)
+    // 7. Boot
     // -----------------------------------------------------------------------
     async function init() {
       setupCanvasEvents();
