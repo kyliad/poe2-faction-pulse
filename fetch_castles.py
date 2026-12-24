@@ -10,7 +10,7 @@ from typing import Any
 BASE_DIR = Path(__file__).resolve().parent
 DATA_FILE = BASE_DIR / "castles_data.json"
 HISTORY_FILE = BASE_DIR / "castles_history.json"
-USER_AGENT = "PoE2-Faction-War-Pulse/3.1 (github-pages-castle-history)"
+USER_AGENT = "PoE2-Faction-War-Pulse/3.2 (github-pages-castle-sovmap)"
 
 LEAGUES = [
     {"id": "Conquerors of Wraeclast", "label": "Softcore Trade"},
@@ -83,6 +83,16 @@ def pick(obj: dict, *keys: str, default: Any = None) -> Any:
     return default
 
 
+def to_num_or_none(val: Any) -> int | float | None:
+    if val is None or val == "":
+        return None
+    try:
+        f = float(val)
+        return int(f) if f.is_integer() else f
+    except Exception:
+        return None
+
+
 def normalize_faction(val: Any) -> str:
     if isinstance(val, dict):
         val = pick(val, "name", "id", "faction", default="")
@@ -139,7 +149,22 @@ def normalize_flags(raw_castle: dict) -> tuple[bool, bool, list[str]]:
     extra_flags: list[str] = []
 
     raw_flags = pick(raw_castle, "flags", "status_flags", "statusFlags", "state", default=None)
-    if isinstance(raw_flags, list):
+    if isinstance(raw_flags, dict):
+        if raw_flags.get("BloodMoon"):
+            blood_moon = True
+        if raw_flags.get("UnderAttack"):
+            under_attack = True
+        for k, v in raw_flags.items():
+            if not v or k in ("BloodMoon", "UnderAttack"):
+                continue
+            kl = str(k).lower().replace("_", " ").replace("-", " ")
+            if "blood" in kl and "moon" in kl:
+                blood_moon = True
+            elif "attack" in kl or "siege" in kl:
+                under_attack = True
+            else:
+                extra_flags.append(str(k))
+    elif isinstance(raw_flags, list):
         for f in raw_flags:
             fs = str(f).strip()
             fl = fs.lower().replace("_", " ").replace("-", " ")
@@ -149,17 +174,6 @@ def normalize_flags(raw_castle: dict) -> tuple[bool, bool, list[str]]:
                 under_attack = True
             elif fs:
                 extra_flags.append(fs)
-    elif isinstance(raw_flags, dict):
-        for k, v in raw_flags.items():
-            if not v:
-                continue
-            kl = str(k).lower().replace("_", " ").replace("-", " ")
-            if "blood" in kl and "moon" in kl:
-                blood_moon = True
-            elif "attack" in kl or "siege" in kl:
-                under_attack = True
-            else:
-                extra_flags.append(str(k))
     elif isinstance(raw_flags, str) and raw_flags.strip():
         fl = raw_flags.lower()
         if "blood" in fl:
@@ -167,24 +181,39 @@ def normalize_flags(raw_castle: dict) -> tuple[bool, bool, list[str]]:
         if "attack" in fl or "siege" in fl:
             under_attack = True
 
-    if bool(pick(raw_castle, "blood_moon", "bloodMoon", "is_blood_moon", "isBloodMoon", default=False)):
+    if bool(pick(raw_castle, "BloodMoon", "blood_moon", "bloodMoon", "is_blood_moon", default=False)):
         blood_moon = True
-    if bool(pick(raw_castle, "under_attack", "underAttack", "is_under_attack", "isUnderAttack", "currently_under_attack", default=False)):
+    if bool(pick(raw_castle, "UnderAttack", "under_attack", "underAttack", "is_under_attack", default=False)):
         under_attack = True
 
     return blood_moon, under_attack, extra_flags
+
+
+def extract_ggg_last_update(payload: Any) -> str:
+    if not isinstance(payload, dict):
+        return ""
+    meta = payload.get("meta")
+    if isinstance(meta, dict):
+        return normalize_timestamp(pick(meta, "last_update", "lastUpdate", "updated_at", default=""))
+    if isinstance(meta, list):
+        for entry in meta:
+            if isinstance(entry, dict):
+                ts = normalize_timestamp(pick(entry, "last_update", "lastUpdate", "updated_at", default=""))
+                if ts:
+                    return ts
+    return ""
 
 
 def extract_raw_castle_list(payload: Any) -> list[dict]:
     if isinstance(payload, list):
         return [x for x in payload if isinstance(x, dict)]
     if isinstance(payload, dict):
-        for key in ("castles", "data", "entries", "nodes", "strongholds"):
+        for key in ("data", "castles", "entries", "nodes", "strongholds"):
             if isinstance(payload.get(key), list):
                 return [x for x in payload[key] if isinstance(x, dict)]
         dict_vals = []
         for k, v in payload.items():
-            if isinstance(v, dict):
+            if isinstance(v, dict) and k != "meta":
                 item = dict(v)
                 item.setdefault("_key_index", k)
                 dict_vals.append(item)
@@ -208,18 +237,26 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
             idx = pos
 
         faction = normalize_faction(
-            pick(item, "faction", "owner_faction", "ownerFaction", "current_faction", "currentFaction", default="")
+            pick(item, "faction", "owner_faction", "ownerFaction", "current_faction", default="")
         )
-        castle_type = pick(item, "castle_type", "castleType", "type", "tier", "kind", default="Standard")
+        castle_type = pick(item, "castle_type", "castleType", "type", "tier", "kind", default="Castle")
         if isinstance(castle_type, dict):
-            castle_type = pick(castle_type, "name", "id", default="Standard")
-        castle_type = str(castle_type or "Standard").strip()
+            castle_type = pick(castle_type, "name", "id", default="Castle")
+        castle_type = str(castle_type or "Castle").strip()
 
-        block = pick(item, "block", "castle_block", "castleBlock", "atlas_block", "atlasBlock", "region", default="")
-        if isinstance(block, dict):
-            block = json.dumps(block, separators=(",", ":"))
+        # Official GGG schema uses block_x and block_y
+        block_x = to_num_or_none(pick(item, "block_x", "blockX", "x", default=None))
+        block_y = to_num_or_none(pick(item, "block_y", "blockY", "y", default=None))
+
+        raw_block = pick(item, "block", "castle_block", "castleBlock", "atlas_block", default=None)
+        if block_x is not None and block_y is not None:
+            block_str = f"{block_x}, {block_y}"
+        elif isinstance(raw_block, dict):
+            block_x = to_num_or_none(pick(raw_block, "x", "block_x", default=None))
+            block_y = to_num_or_none(pick(raw_block, "y", "block_y", default=None))
+            block_str = f"{block_x}, {block_y}" if (block_x is not None and block_y is not None) else json.dumps(raw_block, separators=(",", ":"))
         else:
-            block = str(block) if block is not None else ""
+            block_str = str(raw_block) if raw_block is not None else ""
 
         strength_raw = pick(
             item,
@@ -254,11 +291,14 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
             except Exception:
                 commanders = 0
 
+        # Official GGG schema uses adjacent_castle_indices
         adj_raw = pick(
             item,
-            "adjacent",
+            "adjacent_castle_indices",
+            "adjacentCastleIndices",
             "adjacent_castles",
             "adjacentCastles",
+            "adjacent",
             "neighbours",
             "neighbors",
             "connections",
@@ -273,7 +313,7 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
                     pass
 
         captured_at = normalize_timestamp(
-            pick(item, "captured_at", "capturedAt", "captured", "capture_time", "captureTime", "timestamp", default="")
+            pick(item, "captured", "captured_at", "capturedAt", "capture_time", "captureTime", "timestamp", default="")
         )
         owner = normalize_owner(item)
         blood_moon, under_attack, extra_flags = normalize_flags(item)
@@ -284,7 +324,9 @@ def normalize_castles(payload: Any) -> tuple[list[dict], list[str]]:
                 "name": str(pick(item, "name", "castle_name", "castleName", default=f"Castle #{idx}")),
                 "faction": faction,
                 "castle_type": castle_type,
-                "block": block,
+                "block_x": block_x,
+                "block_y": block_y,
+                "block": block_str,
                 "owner": owner,
                 "captured_at": captured_at,
                 "strength_raw": strength_val,
@@ -501,9 +543,8 @@ def update_league_history(
             "active_flags": {},
         }
 
-    # Append or update timeline point (dedupe within same 10-minute bucket)
     timeline = list(hist_league.get("timeline", []))
-    bucket = now_iso[:15]  # YYYY-MM-DDTHH:M (10-min precision)
+    bucket = now_iso[:15]
     if timeline and timeline[-1].get("ts", "")[:15] == bucket:
         timeline[-1] = timeline_point
     else:
@@ -546,7 +587,6 @@ def update_league_history(
         af = active_flags.setdefault(s_idx, {})
         old = prev_map.get(idx)
 
-        # If this is the very first snapshot ever, record currently active flags without fake flips
         if old is None:
             if c["blood_moon"] and not af.get("blood_moon_since"):
                 af["blood_moon_since"] = now_iso
@@ -558,7 +598,6 @@ def update_league_history(
         owner_changed = old.get("owner") != c["owner"]
         cap_changed = bool(c["captured_at"] and old.get("captured_at") and c["captured_at"] != old.get("captured_at"))
 
-        # 1. Territory Flip / Betrayal / Owner Change
         if faction_changed or owner_changed or cap_changed:
             if faction_changed and not owner_changed and c["owner"] != "Unclaimed":
                 ev_type = "betrayal"
@@ -594,7 +633,6 @@ def update_league_history(
                 }
             )
 
-            # Credit conqueror leaderboard (skip betrayals & unclaimed)
             if ev_type in ("faction_flip", "owner_change") and c["owner"] != "Unclaimed":
                 conq = conqueror_stats.setdefault(
                     c["owner"],
@@ -615,7 +653,6 @@ def update_league_history(
                     conq["castles_taken"].append(idx)
                 conq["last_capture_ts"] = ev_ts
 
-        # 2. Blood Moon Flag Transitions
         old_bm = bool(old.get("blood_moon"))
         if c["blood_moon"] and not old_bm:
             af["blood_moon_since"] = now_iso
@@ -660,7 +697,6 @@ def update_league_history(
                 }
             )
 
-        # 3. Under Attack Flag Transitions (also helps catch stuck siege locks)
         old_ua = bool(old.get("under_attack"))
         if c["under_attack"] and not old_ua:
             af["under_attack_since"] = now_iso
@@ -705,7 +741,6 @@ def update_league_history(
                 }
             )
 
-        # Clean empty active_flags entries
         if not c["blood_moon"]:
             af.pop("blood_moon_since", None)
         if not c["under_attack"]:
@@ -714,7 +749,6 @@ def update_league_history(
             active_flags.pop(s_idx, None)
 
     if new_events:
-        # Prepend newest events first
         events = new_events + events
         hist_league["events"] = events[:MAX_ARCHIVE_EVENTS]
 
@@ -758,6 +792,7 @@ def main() -> None:
                 output_history_leagues[lid] = history_leagues[lid]
             continue
 
+        ggg_last_update = extract_ggg_last_update(payload)
         summary = summarize_league(castles)
         prev_league = existing_leagues.get(lid, {})
         prev_castles = prev_league.get("castles", [])
@@ -783,7 +818,6 @@ def main() -> None:
             live_hist.append(point)
         live_hist = live_hist[-MAX_LIVE_HISTORY_POINTS:]
 
-        # Update persistent history archive & event diff log
         updated_hist, ev_count = update_league_history(
             hist_league=history_leagues.get(lid, {}),
             league_id=lid,
@@ -797,21 +831,22 @@ def main() -> None:
         )
         output_history_leagues[lid] = updated_hist
 
+        edge_count = sum(len(c["adjacent"]) for c in castles) // 2
+        coord_count = sum(1 for c in castles if c["block_x"] is not None and c["block_y"] is not None)
+
         output_leagues[lid] = {
             "id": lid,
             "label": lg["label"],
             "source_url": url,
             "updated_utc": now_iso,
+            "ggg_last_update_utc": ggg_last_update,
             "detected_fields": detected_fields,
             "summary": summary,
             "history": live_hist,
             "castles": castles,
         }
         status_parts.append(
-            f"{lg['label']}: {summary['total_castles']} castles, +{ev_count} events "
-            f"(EZ {summary['factions']['Ezomyte']['castles']} / "
-            f"MK {summary['factions']['Maraketh']['castles']} / "
-            f"KA {summary['factions']['Karui']['castles']})"
+            f"{lg['label']}: {summary['total_castles']} castles, {coord_count} coords, {edge_count} links, +{ev_count} events"
         )
 
     default_league = (
