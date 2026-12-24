@@ -9,7 +9,7 @@
   <style>
     :root {
       --bg-page: #efe9de;
-      --bg-panel: rgba(252, 249, 243, 0.92);
+      --bg-panel: rgba(252, 249, 243, 0.94);
       --bg-panel-solid: #faf6ef;
       --bg-card: #f2ece1;
       --bg-card-hover: #e8dfd0;
@@ -22,7 +22,7 @@
       --accent-title: #b96d3b;
       --accent-btn: #d98a54;
       --accent-btn-text: #ffffff;
-      --shadow-ui: 0 8px 26px rgba(49, 41, 32, 0.10);
+      --shadow-ui: 0 8px 26px rgba(49, 41, 32, 0.12);
       --canvas-bg:
         radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.22) 0%, transparent 46%),
         radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.22) 0%, transparent 48%),
@@ -35,7 +35,7 @@
 
     body.theme-dusk {
       --bg-page: #1b1e2b;
-      --bg-panel: rgba(31, 35, 50, 0.92);
+      --bg-panel: rgba(31, 35, 50, 0.94);
       --bg-panel-solid: #222637;
       --bg-card: #2a2f43;
       --bg-card-hover: #343a52;
@@ -48,7 +48,7 @@
       --accent-title: #f6b685;
       --accent-btn: #e0915a;
       --accent-btn-text: #1b1e2b;
-      --shadow-ui: 0 10px 28px rgba(8, 10, 18, 0.42);
+      --shadow-ui: 0 10px 28px rgba(8, 10, 18, 0.45);
       --canvas-bg:
         radial-gradient(circle at 22% 24%, rgba(147, 197, 253, 0.13) 0%, transparent 48%),
         radial-gradient(circle at 78% 22%, rgba(253, 186, 116, 0.12) 0%, transparent 50%),
@@ -116,14 +116,25 @@
       stroke-linejoin: round;
     }
     @keyframes pulseRing {
-      0%   { transform: scale(1); opacity: 0.9; }
+      0%   { transform: scale(1); opacity: 0.92; }
       70%  { transform: scale(2.05); opacity: 0; }
       100% { transform: scale(2.05); opacity: 0; }
+    }
+    @keyframes targetSonar {
+      0%   { transform: scale(0.95); opacity: 0.95; }
+      75%  { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
     }
     .pulse-ring {
       transform-box: fill-box;
       transform-origin: center;
       animation: pulseRing 2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+      pointer-events: none;
+    }
+    .target-sonar {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: targetSonar 1.85s cubic-bezier(0.15, 0.55, 0.3, 1) infinite;
       pointer-events: none;
     }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -134,9 +145,9 @@
 <body class="font-sans antialiased flex flex-col h-screen">
 
   <!-- Top Compact War Header -->
-  <header class="shrink-0 ui-solid border-b px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20">
+  <header class="shrink-0 ui-solid border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 z-20">
     <div class="flex flex-wrap items-center gap-2.5">
-      <h1 class="text-base sm:text-lg font-bold tracking-tight txt-title">🗺️ Wraeclast Atlas SovMap</h1>
+      <h1 class="text-base sm:text-lg font-bold tracking-tight txt-title">🏰 Wraeclast Atlas SovMap</h1>
       <nav class="flex items-center gap-1.5 text-xs">
         <a href="./castles.html" class="px-2.5 py-1 rounded-md ui-card-btn border txt-main font-medium transition">Telemetry</a>
         <a href="./history.html" class="px-2.5 py-1 rounded-md ui-card-btn border txt-main font-medium transition">History</a>
@@ -145,19 +156,25 @@
     </div>
 
     <!-- Live Sovereignty Progress Bar -->
-    <div class="flex-1 max-w-md min-w-[220px] hidden md:block">
+    <div class="flex-1 max-w-md min-w-[210px] hidden xl:block">
       <div class="flex items-center justify-between text-[11px] font-semibold mb-1" id="sovBarLabels"></div>
       <div class="h-2.5 w-full rounded-full overflow-hidden flex border" style="background:var(--bg-card);border-color:var(--border-ui)" id="sovBarTrack"></div>
     </div>
 
-    <div class="flex items-center gap-2">
-      <select id="leagueSelect" class="ui-input border rounded-lg px-2.5 py-1.5 text-xs font-semibold focus:outline-none">
+    <div class="flex flex-wrap items-center gap-1.5">
+      <select id="leagueSelect" class="ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold focus:outline-none">
         <option value="">Loading...</option>
       </select>
+      <button id="btnColors" onclick="togglePopover('colors')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Customize faction colors">
+        🎨 Colors
+      </button>
+      <button id="btnAlerts" onclick="togglePopover('alerts')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition inline-flex items-center gap-1.5" title="Configure early-warning siege alerts">
+        <span id="alertBtnIcon">🔔</span><span>Alerts</span><span id="alertStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+      </button>
       <button id="btnTheme" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Switch between Soft Pastel Parchment and Pastel Dusk">
         ☀️ Pastel
       </button>
-      <span id="layoutBadge" class="hidden sm:inline-block px-2 py-1 rounded-md text-[10px] font-mono ui-card border txt-sub">Atlas 45°</span>
+      <span id="liveSyncBadge" class="hidden md:inline-block px-2 py-1 rounded-md text-[10px] font-mono ui-card border txt-sub" title="Auto-checks for new 10m API data every 2 minutes">Sync: —</span>
     </div>
   </header>
 
@@ -167,37 +184,47 @@
     <!-- Map Container -->
     <main class="flex-1 relative min-w-0 h-full overflow-hidden">
 
-      <!-- Floating Top-Left Filter, Search & My Army Power Bar -->
-      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-6rem)] pointer-events-auto">
+      <!-- Floating Top-Left War Room Controls -->
+      <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-4.5rem)] pointer-events-auto">
         <div class="flex items-center ui-panel border rounded-lg px-2.5 py-1">
-          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-36 sm:w-44 focus:outline-none placeholder:opacity-60" />
+          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-32 sm:w-40 focus:outline-none placeholder:opacity-60" />
           <button onclick="clearSearch()" id="btnClearSearch" class="hidden txt-muted hover:opacity-100 text-xs ml-1">✕</button>
         </div>
 
-        <div class="flex items-center gap-1.5 ui-panel border rounded-lg px-2.5 py-1" title="Enter your Army Power (e.g. 550000 or 550k) to check which castles you can siege">
-          <span class="text-[11px] txt-muted font-semibold">⚔️ My Power:</span>
-          <input id="myPowerInput" type="text" placeholder="e.g. 550k" class="bg-transparent text-xs font-mono font-semibold txt-main w-20 focus:outline-none placeholder:opacity-50" />
+        <!-- My Faction + Army Power + 1-Click Attackable Only Mode -->
+        <div class="flex flex-wrap items-center gap-1.5 ui-panel border rounded-lg px-2 py-1">
+          <select id="myFactionSelect" class="bg-transparent text-xs font-semibold txt-main focus:outline-none border-r pr-1.5" style="border-color:var(--border-ui)" title="Exclude your own faction from attackable targets and alerts">
+            <option value="NONE">My Side: Any</option>
+            <option value="Ezomyte">🛡️ Ezomyte</option>
+            <option value="Maraketh">🔥 Maraketh</option>
+            <option value="Karui">🌊 Karui</option>
+          </select>
+          <span class="text-[11px] txt-muted font-semibold pl-0.5">⚔️ Power:</span>
+          <input id="myPowerInput" type="text" placeholder="e.g. 550k" class="bg-transparent text-xs font-mono font-bold txt-main w-16 sm:w-20 focus:outline-none placeholder:opacity-50" />
           <button onclick="clearMyPower()" id="btnClearPower" class="hidden txt-muted hover:opacity-100 text-xs">✕</button>
+          <button id="btnAttackableOnly" onclick="toggleAttackableOnly()" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition" title="Hide every castle you cannot currently attack with your power">
+            🎯 Attackable Only
+          </button>
+          <span id="attackableCountBadge" class="hidden text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">0</span>
         </div>
 
-        <select id="highlightFilter" class="ui-panel border rounded-lg px-2.5 py-1.5 text-xs txt-main focus:outline-none">
-          <option value="ALL">Show: All Castles</option>
-          <option value="SIEGEABLE">🎯 Siegeable by Me</option>
+        <select id="highlightFilter" class="ui-panel border rounded-lg px-2 py-1.5 text-xs txt-main focus:outline-none">
+          <option value="ALL">Filter: All</option>
           <option value="BLOOD_MOON">🩸 Blood Moons</option>
           <option value="UNDER_ATTACK">⚔️ Under Attack</option>
-          <option value="WEAPON">⚡ Superweapon Active</option>
-          <option value="BLEEDING">📉 Bleeding Borders</option>
+          <option value="WEAPON">⚡ Superweapon</option>
+          <option value="BLEEDING">📉 Bleeding</option>
           <option value="BORDER">Frontline Borders</option>
           <option value="Ezomyte">🛡️ Ezomyte Only</option>
           <option value="Maraketh">🔥 Maraketh Only</option>
           <option value="Karui">🌊 Karui Only</option>
         </select>
 
-        <select id="sizeMode" class="ui-panel border rounded-lg px-2.5 py-1.5 text-xs txt-main focus:outline-none">
-          <option value="commanders">Node Size: Commanders</option>
-          <option value="siege">Node Size: Siege Power</option>
-          <option value="strength">Node Size: Strength %</option>
-          <option value="uniform">Node Size: Uniform</option>
+        <select id="sizeMode" class="ui-panel border rounded-lg px-2 py-1.5 text-xs txt-main focus:outline-none">
+          <option value="uniform">Icons: Uniform</option>
+          <option value="commanders">Icons: Commanders</option>
+          <option value="siege">Icons: Siege Power</option>
+          <option value="strength">Icons: Strength %</option>
         </select>
 
         <div class="flex items-center gap-1 ui-panel border rounded-lg p-1 text-[11px]">
@@ -205,6 +232,104 @@
           <button id="togLinks" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
           <button id="togLabels" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
           <button id="togRotate" onclick="rotateMap()" class="px-2 py-0.5 rounded txt-sub hover:opacity-100 transition" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
+        </div>
+      </div>
+
+      <!-- Early Warning Live Toast Banner -->
+      <div id="alertToast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 max-w-lg w-[92%] rounded-xl border-2 border-emerald-500 ui-panel p-3 shadow-2xl">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5" id="alertToastTitle">🔔 Early Warning Alert</div>
+            <div class="text-xs txt-main mt-0.5" id="alertToastBody"></div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="alertToastFly" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Locate</button>
+            <button onclick="document.getElementById('alertToast').classList.add('hidden')" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub">✕</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Color Picker Popover (4 Blues, 4 Orange-Reds, 4 Greens) -->
+      <div id="popoverColors" class="hidden absolute top-3 right-14 z-30 w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3.5 text-xs shadow-2xl">
+        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
+          <div>
+            <div class="font-bold text-sm txt-title">🎨 Custom Faction Colors</div>
+            <div class="text-[11px] txt-muted">Pick from 4 blues, 4 orange-reds, and 4 greens</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="resetCustomColors()" class="px-2 py-1 rounded ui-card-btn border text-[11px] txt-sub">Reset</button>
+            <button onclick="closePopovers()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
+          </div>
+        </div>
+        <div id="colorPickerRows" class="space-y-3"></div>
+      </div>
+
+      <!-- Floating Early Warning Alert Config Popover -->
+      <div id="popoverAlerts" class="hidden absolute top-3 right-14 z-30 w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
+          <div>
+            <div class="font-bold text-sm txt-title">🔔 Early Warning System</div>
+            <div class="text-[11px] txt-muted">Auto-pings when a castle drops below your threshold</div>
+          </div>
+          <button onclick="closePopovers()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
+        </div>
+
+        <label class="flex items-center justify-between p-2.5 rounded-xl ui-card border cursor-pointer">
+          <div>
+            <div class="font-bold txt-main">Enable Live Early Warning</div>
+            <div class="text-[10px] txt-muted">Checks for fresh 10m API data every 2 minutes</div>
+          </div>
+          <input id="alertEnabled" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+        </label>
+
+        <div class="space-y-2 p-3 rounded-xl ui-card border">
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Trigger When</label>
+              <select id="alertMetric" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold">
+                <option value="enemy_power">Enemy Power ≤</option>
+                <option value="required_power">Siege Req Power ≤</option>
+                <option value="strength_pct">Strength % ≤</option>
+                <option value="commanders">Commanders ≤</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Threshold</label>
+              <input id="alertThreshold" type="text" placeholder="e.g. 500k" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-mono font-bold" />
+            </div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button onclick="syncAlertToMyPower()" class="text-[11px] txt-title font-semibold hover:underline">↻ Match My Army Power</button>
+            <span id="alertMatchCount" class="text-[11px] font-mono txt-sub">0 matching now</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5 p-3 rounded-xl ui-card border">
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="txt-main font-medium">🔊 Play War Chime Sound</span>
+            <input id="alertSound" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="txt-main font-medium">🖥️ Browser Desktop Popup</span>
+            <input id="alertDesktop" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <label class="flex items-center justify-between cursor-pointer">
+            <span class="txt-main font-medium">🚫 Ignore Castles Already Under Attack</span>
+            <input id="alertIgnoreAttack" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+          </label>
+          <div id="notifPermNote" class="text-[10px] txt-muted pt-1"></div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="testEarlyWarning()" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition">
+            🔊 Test Ping &amp; Unlock Audio
+          </button>
+          <button onclick="clearAlertLog()" class="px-2.5 py-1.5 rounded-lg ui-card-btn border text-xs txt-sub">Clear Log</button>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider txt-muted font-bold">Recent Alert Pings</div>
+          <div id="alertHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
         </div>
       </div>
 
@@ -219,7 +344,7 @@
       <div class="absolute bottom-3 left-3 z-10 ui-panel border rounded-lg px-3 py-2 text-[11px] txt-sub space-y-1 pointer-events-none">
         <div class="flex flex-wrap items-center gap-3" id="legendItems"></div>
         <div class="text-[10px] txt-muted">
-          Scroll to zoom • Drag to pan • Hover for Enemy Power, Siege Req &amp; linked owners • Click for history &amp; details
+          Scroll to zoom • Drag to pan • Hover for Enemy Power, Siege Req &amp; linked owners • Click castle for history &amp; links
         </div>
       </div>
 
@@ -231,6 +356,13 @@
         <defs>
           <filter id="glowStrong" x="-40%" y="-40%" width="180%" height="180%">
             <feGaussianBlur stdDeviation="3.2" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+          <filter id="glowEmerald" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="2.8" result="blur" />
             <feMerge>
               <feMergeNode in="blur" />
               <feMergeNode in="SourceGraphic" />
@@ -275,61 +407,97 @@
   </div>
 
   <script>
-    // Soft Pastel Faction Palettes (Pastel Blue = Ezomyte, Pastel Orange = Maraketh, Pastel Green = Karui)
-    const THEMES = {
+    // -----------------------------------------------------------------------
+    // 12 Curated Pastel Swatches (4 Blues, 4 Orange-Reds, 4 Greens)
+    // -----------------------------------------------------------------------
+    const SWATCH_GROUPS = [
+      {
+        label: 'Blues',
+        items: [
+          { id: 'blue_sky',        name: 'Pastel Sky',     node: '#7bbce8', fill: '#99ccf0', coast: '#4e91c4', textL: '#245d8a', textD: '#bfdbfe', bgL: '#e2f1fc', bgD: 'rgba(59,130,246,0.20)' },
+          { id: 'blue_periwinkle', name: 'Periwinkle',     node: '#94a8f4', fill: '#b4c2f9', coast: '#6076cf', textL: '#364999', textD: '#c7d2fe', bgL: '#e8ecfe', bgD: 'rgba(99,102,241,0.22)' },
+          { id: 'blue_cerulean',   name: 'Ice Cerulean',   node: '#69cadf', fill: '#94dced', coast: '#3797ad', textL: '#1d6578', textD: '#a5f3fc', bgL: '#e0f6fb', bgD: 'rgba(6,182,212,0.20)' },
+          { id: 'blue_cobalt',     name: 'Soft Cobalt',    node: '#639cf0', fill: '#8ab7f7', coast: '#356ec4', textL: '#1e4b8f', textD: '#93c5fd', bgL: '#dfecfe', bgD: 'rgba(37,99,235,0.22)' },
+        ],
+      },
+      {
+        label: 'Orange-Reds',
+        items: [
+          { id: 'or_peach',        name: 'Pastel Peach',   node: '#f5a872', fill: '#fac398', coast: '#cf7c44', textL: '#8f4718', textD: '#fed7aa', bgL: '#fdf0e4', bgD: 'rgba(249,115,22,0.20)' },
+          { id: 'or_coral',        name: 'Soft Coral',     node: '#f48c7e', fill: '#f9afa5', coast: '#cc5c4e', textL: '#922e22', textD: '#fecaca', bgL: '#fdeae7', bgD: 'rgba(239,68,68,0.20)' },
+          { id: 'or_rose',         name: 'Dusty Rose',     node: '#f07f95', fill: '#f6a7b6', coast: '#c44d66', textL: '#8e233b', textD: '#fecdd3', bgL: '#fce7ec', bgD: 'rgba(244,63,94,0.20)' },
+          { id: 'or_terracotta',   name: 'Terracotta',     node: '#e89361', fill: '#f2b591', coast: '#b86435', textL: '#823f18', textD: '#fdba74', bgL: '#faece3', bgD: 'rgba(234,88,12,0.20)' },
+        ],
+      },
+      {
+        label: 'Greens',
+        items: [
+          { id: 'gr_mint',         name: 'Pastel Mint',    node: '#7ecfa0', fill: '#9ee0b9', coast: '#4b9e6e', textL: '#1f633d', textD: '#bbf7d0', bgL: '#e4f7ec', bgD: 'rgba(34,197,94,0.20)' },
+          { id: 'gr_sage',         name: 'Soft Sage',      node: '#95c98c', fill: '#b6ddb0', coast: '#619658', textL: '#366130', textD: '#d9f99d', bgL: '#eaf6e7', bgD: 'rgba(132,204,22,0.20)' },
+          { id: 'gr_seafoam',      name: 'Seafoam Teal',   node: '#66ccb9', fill: '#90e0d2', coast: '#349987', textL: '#1b6356', textD: '#99f6e4', bgL: '#e1f7f3', bgD: 'rgba(20,184,166,0.20)' },
+          { id: 'gr_meadow',       name: 'Pastel Meadow',  node: '#a6d474', fill: '#c2e39d', coast: '#71a140', textL: '#446b1c', textD: '#bef264', bgL: '#eef8e2', bgD: 'rgba(101,163,13,0.20)' },
+        ],
+      },
+    ];
+
+    const SWATCH_BY_ID = Object.fromEntries(SWATCH_GROUPS.flatMap(g => g.items.map(s => [s.id, s])));
+    const DEFAULT_FACTION_SWATCHES = {
+      Ezomyte: 'blue_sky',
+      Maraketh: 'or_peach',
+      Karui: 'gr_mint',
+    };
+    const FACTION_ICONS = { Ezomyte: '🛡️', Maraketh: '🔥', Karui: '🌊', Unclaimed: '⚪' };
+
+    const THEME_STYLES = {
       pastel: {
-        factions: {
-          Ezomyte:   { node: '#7bbce8', fill: '#99ccf0', coast: '#4e91c4', text: '#245d8a', badgeBg: '#e2f1fc', badgeBorder: '#9bc9ec', icon: '🛡️' },
-          Maraketh:  { node: '#f5a872', fill: '#fac398', coast: '#cf7c44', text: '#8f4718', badgeBg: '#fdf0e4', badgeBorder: '#f0bc92', icon: '🔥' },
-          Karui:     { node: '#7ecfa0', fill: '#9ee0b9', coast: '#4b9e6e', text: '#1f633d', badgeBg: '#e4f7ec', badgeBorder: '#9adab5', icon: '🌊' },
-          Unclaimed: { node: '#b8b2a6', fill: '#d6d0c4', coast: '#8a8479', text: '#57534e', badgeBg: '#ece7de', badgeBorder: '#cdc6b8', icon: '⚪' },
-        },
         fillOpacity: 0.44,
         fillOpacityFocus: 0.68,
         fillOpacityNeighbor: 0.52,
-        fillOpacityDim: 0.14,
+        fillOpacityDim: 0.12,
+        fillOpacityGhost: 0.05,
         frontierColor: '#4c4654',
         internalColorOpacity: 0.24,
-        linkCasing: 'rgba(252, 249, 243, 0.84)',
+        linkCasing: 'rgba(252, 249, 243, 0.86)',
         alliedLink: '#4a5568',
         hostileLink: '#d95b38',
         focusAllyLink: '#2563eb',
         focusHostileLink: '#dc2626',
-        nodeStroke: '#2b2834',
-        ringTrack: 'rgba(43, 40, 52, 0.22)',
+        castleStroke: '#24212c',
+        gateFill: '#24212c',
+        ringTrack: 'rgba(43, 40, 52, 0.20)',
         labelColor: '#1f2330',
         labelHalo: '#f7f3eb',
         compassStroke: 'rgba(110, 100, 88, 0.14)',
         landmarkFill: '#faf6ef',
         landmarkStroke: '#7e7567',
         landmarkText: '#625a4e',
+        targetRing: '#059669',
+        targetGlow: '#10b981',
       },
       dusk: {
-        factions: {
-          Ezomyte:   { node: '#93c5fd', fill: '#7db7f2', coast: '#93c5fd', text: '#bfdbfe', badgeBg: 'rgba(59,130,246,0.18)', badgeBorder: 'rgba(147,197,253,0.45)', icon: '🛡️' },
-          Maraketh:  { node: '#fdba74', fill: '#f6a868', coast: '#fdba74', text: '#fed7aa', badgeBg: 'rgba(249,115,22,0.18)', badgeBorder: 'rgba(253,186,116,0.45)', icon: '🔥' },
-          Karui:     { node: '#86efac', fill: '#75d99c', coast: '#86efac', text: '#bbf7d0', badgeBg: 'rgba(34,197,94,0.18)',  badgeBorder: 'rgba(134,239,172,0.45)', icon: '🌊' },
-          Unclaimed: { node: '#94a3b8', fill: '#64748b', coast: '#94a3b8', text: '#cbd5e1', badgeBg: 'rgba(148,163,184,0.15)', badgeBorder: 'rgba(148,163,184,0.35)', icon: '⚪' },
-        },
         fillOpacity: 0.30,
         fillOpacityFocus: 0.56,
         fillOpacityNeighbor: 0.40,
         fillOpacityDim: 0.10,
+        fillOpacityGhost: 0.04,
         frontierColor: '#f8fafc',
         internalColorOpacity: 0.14,
-        linkCasing: 'rgba(20, 23, 34, 0.85)',
+        linkCasing: 'rgba(20, 23, 34, 0.86)',
         alliedLink: '#cbd5e1',
         hostileLink: '#fb923c',
         focusAllyLink: '#fde047',
         focusHostileLink: '#fb7185',
-        nodeStroke: '#181b28',
-        ringTrack: 'rgba(15, 18, 28, 0.6)',
+        castleStroke: '#141722',
+        gateFill: '#141722',
+        ringTrack: 'rgba(15, 18, 28, 0.62)',
         labelColor: '#f8fafc',
         labelHalo: '#181b28',
         compassStroke: 'rgba(203, 213, 225, 0.10)',
         landmarkFill: '#1e2231',
         landmarkStroke: '#94a3b8',
         landmarkText: '#cbd5e1',
+        targetRing: '#34d399',
+        targetGlow: '#4ade80',
       },
     };
 
@@ -381,7 +549,7 @@
 
     function parsePowerInput(raw) {
       if (!raw) return 0;
-      const cleaned = String(raw).replace(/,/g, '').trim().toLowerCase();
+      const cleaned = String(raw).replace(/[,%]/g, '').trim().toLowerCase();
       const m = cleaned.match(/^(\d+(?:\.\d+)?)\s*([km])?$/);
       if (!m) return 0;
       const num = parseFloat(m[1]);
@@ -396,8 +564,44 @@
       return String(v);
     }
 
+    // Load persisted viewer preferences
     let currentTheme = localStorage.getItem('poe2_sovmap_theme') || 'pastel';
+    let factionSwatches = (() => {
+      try {
+        const saved = JSON.parse(localStorage.getItem('poe2_sovmap_swatches') || '{}');
+        return {
+          Ezomyte: SWATCH_BY_ID[saved.Ezomyte] ? saved.Ezomyte : DEFAULT_FACTION_SWATCHES.Ezomyte,
+          Maraketh: SWATCH_BY_ID[saved.Maraketh] ? saved.Maraketh : DEFAULT_FACTION_SWATCHES.Maraketh,
+          Karui: SWATCH_BY_ID[saved.Karui] ? saved.Karui : DEFAULT_FACTION_SWATCHES.Karui,
+        };
+      } catch (_) {
+        return { ...DEFAULT_FACTION_SWATCHES };
+      }
+    })();
+
+    let myFaction = localStorage.getItem('poe2_sovmap_myfaction') || 'NONE';
     let myArmyPower = parsePowerInput(localStorage.getItem('poe2_sovmap_mypower') || '');
+    let attackableOnly = localStorage.getItem('poe2_sovmap_atkonly') === '1';
+
+    let alertCfg = (() => {
+      try {
+        const s = JSON.parse(localStorage.getItem('poe2_sovmap_alerts') || '{}');
+        return {
+          enabled: !!s.enabled,
+          metric: s.metric || 'enemy_power',
+          thresholdRaw: s.thresholdRaw ?? '650k',
+          sound: s.sound !== false,
+          desktop: !!s.desktop,
+          ignoreUnderAttack: s.ignoreUnderAttack !== false,
+        };
+      } catch (_) {
+        return { enabled: false, metric: 'enemy_power', thresholdRaw: '650k', sound: true, desktop: false, ignoreUnderAttack: true };
+      }
+    })();
+
+    let alertHistory = [];
+    let alertNotifiedKeys = new Set();
+    let lastLiveUpdatedUtc = '';
     let livePayload = null;
     let historyPayload = null;
     let activeLeagueId = null;
@@ -420,21 +624,30 @@
     let dragMoved = false;
     let dragStart = { x: 0, y: 0, vx: 0, vy: 0 };
 
-    function T() { return THEMES[currentTheme] || THEMES.pastel; }
-    function FM(f) { return T().factions[f] || T().factions.Unclaimed; }
-
-    function applyThemeClass() {
-      document.body.classList.toggle('theme-dusk', currentTheme === 'dusk');
-      document.getElementById('btnTheme').textContent = currentTheme === 'dusk' ? '🌙 Dusk' : '☀️ Pastel';
-      renderLegend();
-      updateDrawerTabStyles();
-    }
-
-    function toggleTheme() {
-      currentTheme = currentTheme === 'pastel' ? 'dusk' : 'pastel';
-      localStorage.setItem('poe2_sovmap_theme', currentTheme);
-      applyThemeClass();
-      if (livePayload) renderMap(false);
+    function T() { return THEME_STYLES[currentTheme] || THEME_STYLES.pastel; }
+    function FM(f) {
+      const dark = currentTheme === 'dusk';
+      const sw = SWATCH_BY_ID[factionSwatches[f]];
+      if (!sw) {
+        return {
+          node: dark ? '#94a3b8' : '#b8b2a6',
+          fill: dark ? '#64748b' : '#d6d0c4',
+          coast: dark ? '#94a3b8' : '#8a8479',
+          text: dark ? '#cbd5e1' : '#57534e',
+          badgeBg: dark ? 'rgba(148,163,184,0.16)' : '#ece7de',
+          badgeBorder: dark ? 'rgba(148,163,184,0.35)' : '#cdc6b8',
+          icon: '⚪',
+        };
+      }
+      return {
+        node: sw.node,
+        fill: sw.fill,
+        coast: dark ? sw.node : sw.coast,
+        text: dark ? sw.textD : sw.textL,
+        badgeBg: dark ? sw.bgD : sw.bgL,
+        badgeBorder: dark ? sw.node + '77' : sw.coast + '88',
+        icon: FACTION_ICONS[f] || '⚪',
+      };
     }
 
     function esc(s) {
@@ -492,13 +705,22 @@
       return pill('#ece7de', '#d5cdbf', '#625d6b', 'rgba(148,163,184,0.16)', 'rgba(148,163,184,0.32)', '#cbd5e1', 'Safe Interior');
     }
 
-    function siegeReadinessBadge(reqPower) {
-      if (!myArmyPower || !reqPower) return '';
+    function isAttackable(c) {
+      if (!myArmyPower || !c.est_required_power) return false;
+      if (myFaction !== 'NONE' && c.faction === myFaction) return false;
+      return myArmyPower >= c.est_required_power;
+    }
+
+    function siegeReadinessBadge(c) {
+      if (!myArmyPower || !c.est_required_power) return '';
       const dark = currentTheme === 'dusk';
-      if (myArmyPower >= reqPower) {
-        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(34,197,94,0.2)' : '#dcfce7'};border-color:${dark ? 'rgba(134,239,172,0.5)' : '#86efac'};color:${dark ? '#86efac' : '#166534'}">✓ In Range</span>`;
+      if (myFaction !== 'NONE' && c.faction === myFaction) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border" style="background:${dark ? 'rgba(148,163,184,0.16)' : '#ece7de'};border-color:${dark ? 'rgba(148,163,184,0.3)' : '#d5cdbf'};color:var(--text-muted)">Allied</span>`;
       }
-      const need = reqPower - myArmyPower;
+      if (myArmyPower >= c.est_required_power) {
+        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(16,185,129,0.24)' : '#d1fae5'};border-color:${dark ? 'rgba(52,211,153,0.65)' : '#34d399'};color:${dark ? '#6ee7b7' : '#065f46'}">🎯 Attackable</span>`;
+      }
+      const need = c.est_required_power - myArmyPower;
       return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(239,68,68,0.18)' : '#fee2e2'};border-color:${dark ? 'rgba(248,113,113,0.45)' : '#fca5a5'};color:${dark ? '#fca5a5' : '#991b1b'}">Need +${fmtShortPower(need)}</span>`;
     }
 
@@ -519,16 +741,331 @@
       return `<span class="font-semibold" style="color:${color}">${sign}${n.toFixed(2)}%/h</span>`;
     }
 
+    // -----------------------------------------------------------------------
+    // Theme, Popovers & Custom Color Picker (4 Blues, 4 Orange-Reds, 4 Greens)
+    // -----------------------------------------------------------------------
+    function applyThemeClass() {
+      document.body.classList.toggle('theme-dusk', currentTheme === 'dusk');
+      document.getElementById('btnTheme').textContent = currentTheme === 'dusk' ? '🌙 Dusk' : '☀️ Pastel';
+      renderLegend();
+      updateDrawerTabStyles();
+      updateAttackableButtonStyle();
+    }
+
+    function toggleTheme() {
+      currentTheme = currentTheme === 'pastel' ? 'dusk' : 'pastel';
+      localStorage.setItem('poe2_sovmap_theme', currentTheme);
+      applyThemeClass();
+      if (livePayload) renderMap(false);
+    }
+
+    function closePopovers() {
+      document.getElementById('popoverColors').classList.add('hidden');
+      document.getElementById('popoverAlerts').classList.add('hidden');
+    }
+
+    function togglePopover(which) {
+      const col = document.getElementById('popoverColors');
+      const alt = document.getElementById('popoverAlerts');
+      if (which === 'colors') {
+        const opening = col.classList.contains('hidden');
+        closePopovers();
+        if (opening) {
+          renderColorPicker();
+          col.classList.remove('hidden');
+        }
+      } else {
+        const opening = alt.classList.contains('hidden');
+        closePopovers();
+        if (opening) {
+          syncAlertUiFromCfg();
+          alt.classList.remove('hidden');
+        }
+      }
+    }
+
+    function renderColorPicker() {
+      const box = document.getElementById('colorPickerRows');
+      box.innerHTML = ['Ezomyte', 'Maraketh', 'Karui'].map(f => {
+        const activeId = factionSwatches[f];
+        const m = FM(f);
+        const groupsHtml = SWATCH_GROUPS.map(g => `
+          <div class="flex items-center gap-1.5">
+            <span class="text-[10px] txt-muted w-16 shrink-0">${g.label}</span>
+            <div class="flex items-center gap-1.5">
+              ${g.items.map(sw => {
+                const selected = sw.id === activeId;
+                return `
+                  <button onclick="setFactionSwatch('${f}', '${sw.id}')" title="${sw.name}"
+                    class="w-6 h-6 rounded-md transition-transform ${selected ? 'scale-110 ring-2 ring-amber-500 ring-offset-1' : 'hover:scale-105 opacity-85 hover:opacity-100'}"
+                    style="background:${sw.node};border:2px solid ${sw.coast}"></button>`;
+              }).join('')}
+            </div>
+          </div>`).join('');
+
+        return `
+          <div class="p-2.5 rounded-xl ui-card border space-y-2">
+            <div class="flex items-center justify-between">
+              ${factionBadge(f)}
+              <span class="text-[10px] txt-muted">${SWATCH_BY_ID[activeId]?.name || ''}</span>
+            </div>
+            <div class="space-y-1.5">${groupsHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    function setFactionSwatch(faction, swatchId) {
+      if (!SWATCH_BY_ID[swatchId]) return;
+      factionSwatches[faction] = swatchId;
+      localStorage.setItem('poe2_sovmap_swatches', JSON.stringify(factionSwatches));
+      renderColorPicker();
+      renderLegend();
+      if (livePayload) renderMap(false);
+    }
+
+    function resetCustomColors() {
+      factionSwatches = { ...DEFAULT_FACTION_SWATCHES };
+      localStorage.setItem('poe2_sovmap_swatches', JSON.stringify(factionSwatches));
+      renderColorPicker();
+      renderLegend();
+      if (livePayload) renderMap(false);
+    }
+
     function renderLegend() {
       const t = T();
+      const ez = FM('Ezomyte'), mk = FM('Maraketh'), ka = FM('Karui');
       document.getElementById('legendItems').innerHTML = `
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border" style="background:${t.factions.Ezomyte.node};border-color:${t.factions.Ezomyte.coast}"></span>Ezomyte</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border" style="background:${t.factions.Maraketh.node};border-color:${t.factions.Maraketh.coast}"></span>Maraketh</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border" style="background:${t.factions.Karui.node};border-color:${t.factions.Karui.coast}"></span>Karui</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background:${t.alliedLink}"></span>Allied Link</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="border-top:2px dashed ${t.hostileLink}"></span>Hostile Link</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border" style="background:${ez.node};border-color:${ez.coast}"></span>Ezomyte</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border" style="background:${mk.node};border-color:${mk.coast}"></span>Maraketh</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm border" style="background:${ka.node};border-color:${ka.coast}"></span>Karui</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full border-2" style="border-color:${t.targetRing}"></span>Attackable</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="background:${t.alliedLink}"></span>Allied</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-4 h-0.5 inline-block rounded" style="border-top:2px dashed ${t.hostileLink}"></span>Hostile</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-red-500"></span>Blood Moon</span>
         <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full border-2 border-amber-500"></span>Under Attack</span>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // Early Warning Alert System (Web Audio Chime + Desktop Notifications)
+    // -----------------------------------------------------------------------
+    function saveAlertCfg() {
+      localStorage.setItem('poe2_sovmap_alerts', JSON.stringify(alertCfg));
+      updateAlertButtonStatus();
+      updateAlertMatchCount();
+    }
+
+    function updateAlertButtonStatus() {
+      const dot = document.getElementById('alertStatusDot');
+      if (alertCfg.enabled) {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+      }
+    }
+
+    function syncAlertUiFromCfg() {
+      document.getElementById('alertEnabled').checked = alertCfg.enabled;
+      document.getElementById('alertMetric').value = alertCfg.metric;
+      document.getElementById('alertThreshold').value = alertCfg.thresholdRaw;
+      document.getElementById('alertSound').checked = alertCfg.sound;
+      document.getElementById('alertDesktop').checked = alertCfg.desktop;
+      document.getElementById('alertIgnoreAttack').checked = alertCfg.ignoreUnderAttack;
+      updateNotifPermissionNote();
+      updateAlertMatchCount();
+      renderAlertHistory();
+    }
+
+    function updateNotifPermissionNote() {
+      const el = document.getElementById('notifPermNote');
+      if (!('Notification' in window)) {
+        el.textContent = 'Browser notifications are not supported on this device (sound & banner still work).';
+      } else if (Notification.permission === 'granted') {
+        el.textContent = '✓ Desktop notification permission granted.';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = '⚠️ Desktop notifications blocked in browser settings (war chime & toast banner still work).';
+      } else {
+        el.textContent = 'Tick "Browser Desktop Popup" to allow popups over PoE 2.';
+      }
+    }
+
+    function playWarChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99]; // C5 -> E5 -> G5 crisp tactical chime
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + i * 0.11);
+          gain.gain.setValueAtTime(0.001, now + i * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.18, now + i * 0.11 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + i * 0.11);
+          osc.stop(now + i * 0.11 + 0.45);
+        });
+      } catch (_) {}
+    }
+
+    function castleMatchesAlert(c) {
+      const threshold = parsePowerInput(alertCfg.thresholdRaw);
+      if (threshold <= 0) return false;
+      if (myFaction !== 'NONE' && c.faction === myFaction) return false;
+      if (alertCfg.ignoreUnderAttack && c.under_attack) return false;
+
+      if (alertCfg.metric === 'enemy_power') return c.est_enemy_power > 0 && c.est_enemy_power <= threshold;
+      if (alertCfg.metric === 'required_power') return c.est_required_power > 0 && c.est_required_power <= threshold;
+      if (alertCfg.metric === 'strength_pct') return Number(c.strength_pct) <= threshold;
+      if (alertCfg.metric === 'commanders') return Number(c.commanders) <= threshold;
+      return false;
+    }
+
+    function updateAlertMatchCount() {
+      const el = document.getElementById('alertMatchCount');
+      if (!el) return;
+      const hits = castles.filter(castleMatchesAlert);
+      el.textContent = `${hits.length} castle${hits.length === 1 ? '' : 's'} matching now`;
+    }
+
+    function formatAlertMetricValue(c) {
+      if (alertCfg.metric === 'enemy_power') return `Enemy Power ${fmtNum(c.est_enemy_power)} (${fmtShortPower(c.est_required_power)} req)`;
+      if (alertCfg.metric === 'required_power') return `Siege Req ${fmtNum(c.est_required_power)} (${fmtShortPower(c.est_enemy_power)} enemy)`;
+      if (alertCfg.metric === 'strength_pct') return `Strength ${c.strength_pct}% (${fmtShortPower(c.est_required_power)} req)`;
+      return `${fmtNum(c.commanders)} Commanders (${fmtShortPower(c.est_required_power)} req)`;
+    }
+
+    function triggerAlertPing(hits, isTest = false) {
+      if (!hits.length) return;
+      const top = hits[0];
+      const title = isTest
+        ? `🔔 Test Early Warning — Castle #${top.index}`
+        : hits.length === 1
+          ? `🔔 Castle #${top.index} (${top.faction}) Below Threshold!`
+          : `🔔 ${hits.length} Castles Dropped Below Threshold!`;
+
+      const body = hits.length === 1
+        ? `Owner: ${top.owner} • ${formatAlertMetricValue(top)}`
+        : `Lowest: #${top.index} (${top.faction}) — ${formatAlertMetricValue(top)} (+${hits.length - 1} more)`;
+
+      if (alertCfg.sound || isTest) playWarChime();
+
+      // In-page toast banner
+      const toast = document.getElementById('alertToast');
+      document.getElementById('alertToastTitle').textContent = title;
+      document.getElementById('alertToastBody').textContent = body;
+      document.getElementById('alertToastFly').onclick = () => {
+        toast.classList.add('hidden');
+        selectCastle(top.index, true);
+      };
+      toast.classList.remove('hidden');
+
+      // Browser Desktop Notification
+      if (alertCfg.desktop && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const n = new Notification(title, { body, tag: isTest ? 'poe2-test' : `poe2-alert-${top.index}` });
+          n.onclick = () => {
+            window.focus();
+            selectCastle(top.index, true);
+            n.close();
+          };
+        } catch (_) {}
+      }
+
+      // Append to Alert Log
+      const ts = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      hits.slice(0, 5).forEach(c => {
+        alertHistory.unshift({
+          ts,
+          idx: c.index,
+          faction: c.faction,
+          detail: formatAlertMetricValue(c),
+        });
+      });
+      alertHistory = alertHistory.slice(0, 20);
+      renderAlertHistory();
+    }
+
+    function evaluateAlerts(isInitialBoot = false) {
+      updateAlertMatchCount();
+      if (!alertCfg.enabled || !castles.length) return;
+
+      const hits = castles
+        .filter(castleMatchesAlert)
+        .sort((a, b) => a.est_required_power - b.est_required_power);
+
+      const newHits = [];
+      const currentKeys = new Set();
+      for (const c of hits) {
+        const key = `${activeLeagueId}:${c.index}:${alertCfg.metric}:${alertCfg.thresholdRaw}`;
+        currentKeys.add(key);
+        if (!alertNotifiedKeys.has(key)) {
+          newHits.push(c);
+          alertNotifiedKeys.add(key);
+        }
+      }
+      // Clear notified memory for castles that recovered above threshold so they can re-alert later
+      for (const oldKey of Array.from(alertNotifiedKeys)) {
+        if (oldKey.startsWith(`${activeLeagueId}:`) && !currentKeys.has(oldKey)) {
+          alertNotifiedKeys.delete(oldKey);
+        }
+      }
+
+      if (newHits.length && !isInitialBoot) {
+        triggerAlertPing(newHits, false);
+      }
+    }
+
+    function syncAlertToMyPower() {
+      if (!myArmyPower) {
+        document.getElementById('myPowerInput').focus();
+        return;
+      }
+      alertCfg.metric = 'required_power';
+      alertCfg.thresholdRaw = document.getElementById('myPowerInput').value.trim() || String(myArmyPower);
+      alertNotifiedKeys.clear();
+      syncAlertUiFromCfg();
+      saveAlertCfg();
+    }
+
+    function testEarlyWarning() {
+      const sample = castles.find(castleMatchesAlert) || castles.find(c => myFaction === 'NONE' || c.faction !== myFaction) || castles[0];
+      if (!sample) return;
+      if (alertCfg.desktop && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(() => {
+          updateNotifPermissionNote();
+          triggerAlertPing([sample], true);
+        });
+      } else {
+        triggerAlertPing([sample], true);
+      }
+    }
+
+    function clearAlertLog() {
+      alertHistory = [];
+      alertNotifiedKeys.clear();
+      renderAlertHistory();
+    }
+
+    function renderAlertHistory() {
+      const el = document.getElementById('alertHistoryList');
+      if (!el) return;
+      if (!alertHistory.length) {
+        el.innerHTML = `<div class="text-[11px] txt-muted py-2 text-center">No alerts fired yet this session.</div>`;
+        return;
+      }
+      el.innerHTML = alertHistory.map(item => `
+        <button onclick="closePopovers(); selectCastle(${item.idx}, true)" class="w-full text-left p-2 rounded-lg ui-card-btn border flex items-center justify-between gap-2 text-[11px]">
+          <div class="min-w-0">
+            <span class="font-bold txt-title">#${item.idx}</span>
+            <span class="txt-sub ml-1">${esc(item.faction)}</span>
+            <div class="text-[10px] txt-muted truncate">${esc(item.detail)}</div>
+          </div>
+          <span class="text-[10px] font-mono txt-muted shrink-0">${item.ts}</span>
+        </button>`).join('');
     }
 
     // -----------------------------------------------------------------------
@@ -585,7 +1122,6 @@
       };
 
       document.getElementById('togRotate').textContent = `↻ ${rotationDeg}°`;
-      document.getElementById('layoutBadge').textContent = `Atlas ${rotationDeg}° (1:1)`;
     }
 
     // -----------------------------------------------------------------------
@@ -704,27 +1240,28 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. Map Rendering
+    // 3. Map Rendering (Actual Castle Icons + High-Visibility Attackable Halo)
     // -----------------------------------------------------------------------
-    function getNodeRadius(c, maxCmd, maxReq) {
+    function getCastleScale(c, maxCmd, maxReq) {
       const mode = document.getElementById('sizeMode').value;
-      if (mode === 'uniform') return 7.6;
-      if (mode === 'strength') return 5.8 + (Math.max(0, Math.min(100, c.strength_pct || 0)) / 100) * 6.5;
+      if (mode === 'uniform') return 1.08;
+      if (mode === 'strength') return 0.85 + (Math.max(0, Math.min(100, c.strength_pct || 0)) / 100) * 0.55;
       if (mode === 'siege') {
         const ratio = Math.sqrt((c.est_required_power || 0) / Math.max(1, maxReq));
-        return 5.8 + ratio * 8.5;
+        return 0.85 + ratio * 0.65;
       }
       const ratio = Math.log10((c.commanders || 0) + 1) / Math.max(1, Math.log10(maxCmd + 1));
-      return 6.2 + ratio * 8.5;
+      return 0.88 + ratio * 0.72;
     }
 
     function matchesActiveFilters(c) {
+      if (attackableOnly && !isAttackable(c)) return false;
+
       const f = document.getElementById('highlightFilter').value;
       const q = document.getElementById('mapSearch').value.trim().toLowerCase();
 
       let passFilter = true;
-      if (f === 'SIEGEABLE') passFilter = myArmyPower > 0 && c.est_required_power > 0 && myArmyPower >= c.est_required_power;
-      else if (f === 'BLOOD_MOON') passFilter = !!c.blood_moon;
+      if (f === 'BLOOD_MOON') passFilter = !!c.blood_moon;
       else if (f === 'UNDER_ATTACK') passFilter = !!c.under_attack;
       else if (f === 'WEAPON') passFilter = (c.extra_flags || []).length > 0;
       else if (f === 'BLEEDING') passFilter = c.status === 'Bleeding';
@@ -740,20 +1277,56 @@
       return passFilter && passSearch;
     }
 
+    function updateAttackableButtonStyle() {
+      const btn = document.getElementById('btnAttackableOnly');
+      const badge = document.getElementById('attackableCountBadge');
+      const count = castles.filter(isAttackable).length;
+
+      if (myArmyPower > 0) {
+        badge.textContent = `${count}`;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      if (attackableOnly && myArmyPower > 0) {
+        btn.style.background = '#059669';
+        btn.style.borderColor = '#10b981';
+        btn.style.color = '#ffffff';
+      } else {
+        btn.style.background = 'var(--bg-card)';
+        btn.style.borderColor = 'var(--border-ui)';
+        btn.style.color = 'var(--text-main)';
+      }
+    }
+
+    function toggleAttackableOnly() {
+      if (!myArmyPower) {
+        const inp = document.getElementById('myPowerInput');
+        inp.focus();
+        inp.placeholder = 'Enter power!';
+        return;
+      }
+      attackableOnly = !attackableOnly;
+      localStorage.setItem('poe2_sovmap_atkonly', attackableOnly ? '1' : '0');
+      updateAttackableButtonStyle();
+      updateVisualHighlights();
+    }
+
     function buildSovBar(lg) {
       const f = lg.summary.factions;
-      const t = T();
+      const ez = FM('Ezomyte'), mk = FM('Maraketh'), ka = FM('Karui');
       const total = Math.max(1, lg.summary.total_castles);
 
       document.getElementById('sovBarLabels').innerHTML = `
-        <span style="color:${t.factions.Ezomyte.text}">🛡️ Ezomyte ${f.Ezomyte.castles} (${fmtShortPower(estimateFactionMaxPower(f.Ezomyte.castles))} cap)</span>
-        <span style="color:${t.factions.Maraketh.text}">🔥 Maraketh ${f.Maraketh.castles} (${fmtShortPower(estimateFactionMaxPower(f.Maraketh.castles))} cap)</span>
-        <span style="color:${t.factions.Karui.text}">🌊 Karui ${f.Karui.castles} (${fmtShortPower(estimateFactionMaxPower(f.Karui.castles))} cap)</span>`;
+        <span style="color:${ez.text}">🛡️ Ezomyte ${f.Ezomyte.castles} (${fmtShortPower(estimateFactionMaxPower(f.Ezomyte.castles))} cap)</span>
+        <span style="color:${mk.text}">🔥 Maraketh ${f.Maraketh.castles} (${fmtShortPower(estimateFactionMaxPower(f.Maraketh.castles))} cap)</span>
+        <span style="color:${ka.text}">🌊 Karui ${f.Karui.castles} (${fmtShortPower(estimateFactionMaxPower(f.Karui.castles))} cap)</span>`;
 
       document.getElementById('sovBarTrack').innerHTML = `
-        <div class="h-full transition-all" style="width:${(f.Ezomyte.castles / total) * 100}%;background:${t.factions.Ezomyte.node}"></div>
-        <div class="h-full transition-all" style="width:${(f.Maraketh.castles / total) * 100}%;background:${t.factions.Maraketh.node}"></div>
-        <div class="h-full transition-all" style="width:${(f.Karui.castles / total) * 100}%;background:${t.factions.Karui.node}"></div>`;
+        <div class="h-full transition-all" style="width:${(f.Ezomyte.castles / total) * 100}%;background:${ez.node}"></div>
+        <div class="h-full transition-all" style="width:${(f.Maraketh.castles / total) * 100}%;background:${mk.node}"></div>
+        <div class="h-full transition-all" style="width:${(f.Karui.castles / total) * 100}%;background:${ka.node}"></div>`;
     }
 
     function renderMap(resetView = true) {
@@ -766,6 +1339,8 @@
       enrichPowerFields(castles, lg);
       castleByIdx = Object.fromEntries(castles.map(c => [c.index, c]));
       computeMapPositions(castles);
+      updateAttackableButtonStyle();
+      updateAlertMatchCount();
 
       const edgeSet = new Set();
       edges = [];
@@ -849,45 +1424,68 @@
           ${marker}`;
       }).join('');
 
-      // 5. Castle Nodes
+      // 5. Actual Castle Keep Icons + High-Visibility Attackable Target Beacon
+      // Battlemented keep path centered around (0,0)
+      const KEEP_PATH = 'M -7.5 -8 L -4.4 -8 L -4.4 -5.2 L -1.8 -5.2 L -1.8 -8 L 1.8 -8 L 1.8 -5.2 L 4.4 -5.2 L 4.4 -8 L 7.5 -8 L 7.5 -2.2 L 6.0 -0.8 L 6.0 7.4 L -6.0 7.4 L -6.0 -0.8 L -7.5 -2.2 Z';
+      const GATE_PATH = 'M -2.2 7.4 L -2.2 2.4 A 2.2 2.2 0 0 1 2.2 2.4 L 2.2 7.4 Z';
+
       document.getElementById('layerNodes').innerHTML = castles.map(c => {
         const m = FM(c.faction);
-        const r = getNodeRadius(c, maxCmd, maxReq);
-        const circ = 2 * Math.PI * (r + 2.6);
+        const sc = getCastleScale(c, maxCmd, maxReq);
+        const ringR = 11.2 * sc;
+        const circ = 2 * Math.PI * ringR;
         const pct = Math.max(0, Math.min(100, c.strength_pct || 0)) / 100;
         const dashOff = circ * (1 - pct);
         const hasWeapon = (c.extra_flags || []).length > 0;
-        const inRange = myArmyPower > 0 && c.est_required_power > 0 && myArmyPower >= c.est_required_power;
+        const atk = isAttackable(c);
 
         const bmPulse = c.blood_moon
-          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4.5}" fill="none" stroke="#ef4444" stroke-width="2.4" class="pulse-ring" />` : '';
+          ? `<circle cx="0" cy="0" r="${(ringR + 4.5).toFixed(1)}" fill="none" stroke="#ef4444" stroke-width="2.6" class="pulse-ring" />` : '';
         const uaPulse = c.under_attack
-          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 4}" fill="none" stroke="#f59e0b" stroke-width="2.2" class="pulse-ring" />` : '';
+          ? `<circle cx="0" cy="0" r="${(ringR + 4).toFixed(1)}" fill="none" stroke="#f59e0b" stroke-width="2.4" class="pulse-ring" />` : '';
         const wpRing = hasWeapon
-          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 5.2}" fill="none" stroke="#a855f7" stroke-width="1.8" stroke-dasharray="3 2" />` : '';
-        const rangeRing = inRange
-          ? `<circle cx="${c.px}" cy="${c.py}" r="${r + 5.8}" fill="none" stroke="#16a34a" stroke-width="1.8" stroke-opacity="0.85" />` : '';
+          ? `<circle cx="0" cy="0" r="${(ringR + 4.8).toFixed(1)}" fill="none" stroke="#a855f7" stroke-width="2" stroke-dasharray="3 2" />` : '';
+
+        // High-visibility double halo + sonar + target reticle ticks for attackable castles
+        const tr = ringR + 4.2;
+        const tOut = tr + 4.4;
+        const targetBeacon = atk ? `
+          <circle cx="0" cy="0" r="${tr.toFixed(1)}" fill="${t.targetGlow}" fill-opacity="0.18" stroke="${t.targetGlow}" stroke-width="2.4" class="target-sonar" />
+          <circle cx="0" cy="0" r="${tr.toFixed(1)}" fill="none" stroke="${t.labelHalo}" stroke-width="4.6" stroke-opacity="0.88" />
+          <circle cx="0" cy="0" r="${tr.toFixed(1)}" fill="none" stroke="${t.targetRing}" stroke-width="2.8" filter="url(#glowEmerald)" />
+          <g stroke="${t.targetRing}" stroke-width="2.2" stroke-linecap="round">
+            <line x1="0" y1="${(-tr + 1).toFixed(1)}" x2="0" y2="${(-tOut).toFixed(1)}" />
+            <line x1="0" y1="${(tr - 1).toFixed(1)}" x2="0" y2="${tOut.toFixed(1)}" />
+            <line x1="${(-tr + 1).toFixed(1)}" y1="0" x2="${(-tOut).toFixed(1)}" y2="0" />
+            <line x1="${(tr - 1).toFixed(1)}" y1="0" x2="${tOut.toFixed(1)}" y2="0" />
+          </g>` : '';
+
+        const gateColor = c.blood_moon ? '#dc2626' : (c.under_attack ? '#f59e0b' : t.gateFill);
 
         return `
-          <g class="castle-node" data-idx="${c.index}">
+          <g class="castle-node" data-idx="${c.index}" transform="translate(${c.px.toFixed(1)}, ${c.py.toFixed(1)})">
+            ${targetBeacon}
             ${bmPulse}
             ${uaPulse}
             ${wpRing}
-            ${rangeRing}
-            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="${t.ringTrack}" stroke-width="2.8" />
-            <circle cx="${c.px}" cy="${c.py}" r="${r + 2.6}" fill="none" stroke="${m.coast}" stroke-opacity="0.92" stroke-width="2"
+            <circle cx="0" cy="0" r="${ringR.toFixed(1)}" fill="${t.labelHalo}" fill-opacity="0.62" stroke="${t.ringTrack}" stroke-width="2.6" />
+            <circle cx="0" cy="0" r="${ringR.toFixed(1)}" fill="none" stroke="${m.coast}" stroke-opacity="0.95" stroke-width="2.2"
               stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}"
-              transform="rotate(-90 ${c.px} ${c.py})" />
-            <circle class="node-core" cx="${c.px}" cy="${c.py}" r="${r}" fill="${m.node}" stroke="${t.nodeStroke}" stroke-width="1.6" />
-            ${c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.42}" fill="#b91c1c" />` : ''}
-            ${c.under_attack && !c.blood_moon ? `<circle cx="${c.px}" cy="${c.py}" r="${r * 0.36}" fill="#fef3c7" stroke="#b45309" stroke-width="0.9" />` : ''}
+              transform="rotate(-90)" />
+            <g transform="scale(${sc.toFixed(3)})">
+              <path class="castle-keep" d="${KEEP_PATH}" fill="${m.node}" stroke="${t.castleStroke}" stroke-width="1.45" stroke-linejoin="round" />
+              <path d="${GATE_PATH}" fill="${gateColor}" />
+              <rect x="-4.1" y="-2.2" width="1.5" height="2.4" rx="0.5" fill="${t.castleStroke}" fill-opacity="0.6" />
+              <rect x="2.6" y="-2.2" width="1.5" height="2.4" rx="0.5" fill="${t.castleStroke}" fill-opacity="0.6" />
+            </g>
           </g>`;
       }).join('');
 
       // 6. Labels Layer
       document.getElementById('layerLabels').innerHTML = castles.map(c => {
-        const r = getNodeRadius(c, maxCmd, maxReq);
-        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px}" y="${c.py + r + 11}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="2.8" font-size="8.5" font-weight="700">#${c.index}</text>`;
+        const sc = getCastleScale(c, maxCmd, maxReq);
+        const yOff = 11.2 * sc + (isAttackable(c) ? 14 : 10);
+        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px.toFixed(1)}" y="${(c.py + yOff).toFixed(1)}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="2.8" font-size="8.5" font-weight="700">#${c.index}</text>`;
       }).join('');
 
       bindMapInteractions();
@@ -934,7 +1532,10 @@
       const focusIdx = hoveredIdx !== null ? hoveredIdx : selectedIdx;
       const focusCastle = focusIdx !== null ? castleByIdx[focusIdx] : null;
       const neighborSet = new Set(focusCastle ? [focusIdx, ...(focusCastle.adjacent || [])] : []);
-      const filterActive = document.getElementById('highlightFilter').value !== 'ALL' || document.getElementById('mapSearch').value.trim() !== '';
+      const filterActive =
+        attackableOnly ||
+        document.getElementById('highlightFilter').value !== 'ALL' ||
+        document.getElementById('mapSearch').value.trim() !== '';
 
       document.querySelectorAll('#layerTerritories .sov-cell').forEach(el => {
         const idx = Number(el.dataset.idx);
@@ -944,9 +1545,9 @@
         if (focusCastle) {
           if (idx === focusIdx) el.setAttribute('fill-opacity', String(t.fillOpacityFocus));
           else if (neighborSet.has(idx)) el.setAttribute('fill-opacity', String(t.fillOpacityNeighbor));
-          else el.setAttribute('fill-opacity', String(t.fillOpacityDim));
+          else el.setAttribute('fill-opacity', String(attackableOnly ? t.fillOpacityGhost : t.fillOpacityDim));
         } else if (filterActive) {
-          el.setAttribute('fill-opacity', pass ? String(t.fillOpacityFocus) : String(t.fillOpacityDim));
+          el.setAttribute('fill-opacity', pass ? String(t.fillOpacityFocus) : String(attackableOnly ? t.fillOpacityGhost : t.fillOpacityDim));
         } else {
           el.setAttribute('fill-opacity', String(t.fillOpacity));
         }
@@ -955,38 +1556,42 @@
       document.querySelectorAll('#layerNodes .castle-node').forEach(el => {
         const idx = Number(el.dataset.idx);
         const c = castleByIdx[idx];
-        const core = el.querySelector('.node-core');
+        const keep = el.querySelector('.castle-keep');
         const pass = matchesActiveFilters(c);
 
         if (idx === selectedIdx) {
-          core.setAttribute('stroke', '#d97706');
-          core.setAttribute('stroke-width', '3.2');
+          keep.setAttribute('stroke', '#f59e0b');
+          keep.setAttribute('stroke-width', '2.4');
           el.setAttribute('filter', 'url(#glowStrong)');
         } else if (focusCastle && neighborSet.has(idx)) {
           const isHostile = idx !== focusIdx && c.faction !== focusCastle.faction;
-          core.setAttribute('stroke', isHostile ? t.focusHostileLink : t.focusAllyLink);
-          core.setAttribute('stroke-width', '2.6');
+          keep.setAttribute('stroke', isHostile ? t.focusHostileLink : t.focusAllyLink);
+          keep.setAttribute('stroke-width', '2.1');
           el.removeAttribute('filter');
         } else {
-          core.setAttribute('stroke', t.nodeStroke);
-          core.setAttribute('stroke-width', '1.6');
+          keep.setAttribute('stroke', t.castleStroke);
+          keep.setAttribute('stroke-width', '1.45');
           el.removeAttribute('filter');
         }
 
         let op = 1;
-        if (focusCastle && !neighborSet.has(idx)) op = 0.25;
-        else if (!focusCastle && filterActive && !pass) op = 0.20;
+        if (focusCastle && !neighborSet.has(idx)) op = attackableOnly ? 0.08 : 0.22;
+        else if (!focusCastle && filterActive && !pass) op = attackableOnly ? 0.08 : 0.18;
         el.style.opacity = op;
       });
 
       document.querySelectorAll('#layerLinks .castle-link-casing').forEach(el => {
         const a = Number(el.dataset.a), b = Number(el.dataset.b);
+        const ca = castleByIdx[a], cb = castleByIdx[b];
         if (focusCastle) {
           const connected = a === focusIdx || b === focusIdx;
-          el.setAttribute('stroke-opacity', connected ? '0.96' : '0.12');
+          el.setAttribute('stroke-opacity', connected ? '0.96' : '0.10');
           el.setAttribute('stroke-width', connected ? '6.6' : '3.0');
+        } else if (attackableOnly) {
+          const relevant = isAttackable(ca) || isAttackable(cb);
+          el.setAttribute('stroke-opacity', relevant ? '0.82' : '0.07');
         } else {
-          const isHostile = castleByIdx[a]?.faction !== castleByIdx[b]?.faction;
+          const isHostile = ca?.faction !== cb?.faction;
           el.setAttribute('stroke-opacity', '0.88');
           el.setAttribute('stroke-width', isHostile ? '5.2' : '4.2');
         }
@@ -994,12 +1599,18 @@
 
       document.querySelectorAll('#layerLinks .castle-link').forEach(el => {
         const a = Number(el.dataset.a), b = Number(el.dataset.b);
-        const isHostile = castleByIdx[a]?.faction !== castleByIdx[b]?.faction;
+        const ca = castleByIdx[a], cb = castleByIdx[b];
+        const isHostile = ca?.faction !== cb?.faction;
         if (focusCastle) {
           const connected = a === focusIdx || b === focusIdx;
-          el.setAttribute('stroke-opacity', connected ? '1' : '0.12');
+          el.setAttribute('stroke-opacity', connected ? '1' : '0.10');
           el.setAttribute('stroke-width', connected ? '3.8' : '1.4');
           el.setAttribute('stroke', connected ? (isHostile ? t.focusHostileLink : t.focusAllyLink) : t.alliedLink);
+        } else if (attackableOnly) {
+          const relevant = isAttackable(ca) || isAttackable(cb);
+          el.setAttribute('stroke-opacity', relevant ? (isHostile ? '0.92' : '0.62') : '0.07');
+          el.setAttribute('stroke-width', isHostile ? '2.9' : '2.1');
+          el.setAttribute('stroke', isHostile ? t.hostileLink : t.alliedLink);
         } else {
           el.setAttribute('stroke-opacity', isHostile ? '0.96' : '0.78');
           el.setAttribute('stroke-width', isHostile ? '2.9' : '2.1');
@@ -1010,8 +1621,9 @@
       document.querySelectorAll('#layerLinks .hostile-marker').forEach(el => {
         const a = Number(el.dataset.a), b = Number(el.dataset.b);
         if (focusCastle) {
-          const connected = a === focusIdx || b === focusIdx;
-          el.style.opacity = connected ? '1' : '0.12';
+          el.style.opacity = (a === focusIdx || b === focusIdx) ? '1' : '0.10';
+        } else if (attackableOnly) {
+          el.style.opacity = (isAttackable(castleByIdx[a]) || isAttackable(castleByIdx[b])) ? '1' : '0.07';
         } else {
           el.style.opacity = '1';
         }
@@ -1021,8 +1633,8 @@
         const idx = Number(el.dataset.idx);
         const c = castleByIdx[idx];
         const pass = matchesActiveFilters(c);
-        if (focusCastle) el.style.opacity = neighborSet.has(idx) ? '1' : '0.18';
-        else if (filterActive) el.style.opacity = pass ? '1' : '0.18';
+        if (focusCastle) el.style.opacity = neighborSet.has(idx) ? '1' : (attackableOnly ? '0.06' : '0.16');
+        else if (filterActive) el.style.opacity = pass ? '1' : (attackableOnly ? '0.06' : '0.16');
         else el.style.opacity = '0.96';
       });
     }
@@ -1049,7 +1661,7 @@
         return `
           <div class="flex items-center justify-between gap-2 text-[10px]">
             <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
-              <span class="w-2 h-2 rounded-full shrink-0 border" style="background:${m.node};border-color:${m.coast}"></span>
+              <span class="w-2 h-2 rounded-sm shrink-0 border" style="background:${m.node};border-color:${m.coast}"></span>
               <span class="font-bold txt-main">#${nb.index}</span>
               ${hostileTag}
               <span class="txt-sub truncate">${esc(nb.owner)}</span>
@@ -1060,7 +1672,7 @@
 
       tip.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-sm txt-title">Castle #${c.index}</span>
+          <span class="font-bold text-sm txt-title">🏰 Castle #${c.index}</span>
           ${factionBadge(c.faction)}
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
@@ -1080,7 +1692,7 @@
             <span class="txt-muted">Siege Required (2/3):</span>
             <span class="inline-flex items-center gap-1.5">
               <span class="font-mono font-bold txt-title">${fmtNum(c.est_required_power)}</span>
-              ${siegeReadinessBadge(c.est_required_power)}
+              ${siegeReadinessBadge(c)}
             </span>
           </div>
           <div class="space-y-1 pt-0.5">
@@ -1135,6 +1747,7 @@
       const c = castleByIdx[idx];
       if (!c) return;
       selectedIdx = idx;
+      closePopovers();
       document.getElementById('inspectorDrawer').classList.remove('hidden');
       renderInspector(c);
       updateVisualHighlights();
@@ -1188,7 +1801,7 @@
 
     function renderInspector(c) {
       document.getElementById('drawerTitleRow').innerHTML = `
-        <span class="text-base font-bold txt-title">Castle #${c.index}</span>
+        <span class="text-base font-bold txt-title">🏰 Castle #${c.index}</span>
         ${factionBadge(c.faction)}
         ${statusBadge(c)}
         ${extraFlagsHtml(c)}`;
@@ -1246,7 +1859,6 @@
         body.innerHTML = `
           ${flagTimerHtml}
 
-          <!-- Siege Power Estimate Cards -->
           <div class="grid grid-cols-2 gap-2.5">
             <div class="p-3 rounded-xl ui-card border">
               <div class="text-[10px] uppercase txt-muted">Est. Enemy Power</div>
@@ -1256,7 +1868,7 @@
             <div class="p-3 rounded-xl ui-card border">
               <div class="flex items-center justify-between gap-1">
                 <span class="text-[10px] uppercase txt-muted">Siege Required</span>
-                ${siegeReadinessBadge(c.est_required_power)}
+                ${siegeReadinessBadge(c)}
               </div>
               <div class="text-lg font-mono font-bold txt-title mt-0.5">${fmtNum(c.est_required_power)}</div>
               <div class="text-[10px] txt-muted mt-0.5">Floor (0%): ${fmtNum(Math.floor((c.est_max_power * 0.10 * 2) / 3))} req</div>
@@ -1332,7 +1944,7 @@
               ${items.map(nb => `
                 <button onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl ui-card-btn border space-y-2 transition" style="${isHostile ? 'border-color:#e07a5f' : ''}">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="font-bold txt-title">Castle #${nb.index}</span>
+                    <span class="font-bold txt-title">🏰 Castle #${nb.index}</span>
                     <div class="flex items-center gap-1.5">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
                   </div>
                   <div class="flex items-center justify-between text-[11px]">
@@ -1341,7 +1953,7 @@
                   </div>
                   <div class="flex items-center justify-between text-[11px] txt-sub pt-1 border-t" style="border-color:var(--border-soft)">
                     <span>Power: <strong class="txt-main font-mono">${fmtNum(nb.est_enemy_power)}</strong></span>
-                    <span>Req: <strong class="txt-title font-mono">${fmtNum(nb.est_required_power)}</strong> ${siegeReadinessBadge(nb.est_required_power)}</span>
+                    <span>Req: <strong class="txt-title font-mono">${fmtNum(nb.est_required_power)}</strong> ${siegeReadinessBadge(nb)}</span>
                   </div>
                   <div class="flex items-center justify-between text-[10px] txt-muted">
                     <span>Strength: ${nb.strength_pct}% (${rateText(nb.hourly_rate_pp)})</span>
@@ -1362,7 +1974,7 @@
           body.innerHTML = `
             <div class="p-4 rounded-xl ui-card border txt-sub space-y-2">
               <div class="font-semibold txt-title">History archive not loaded yet</div>
-              <p>Once <code>castles_history.json</code> is generated by your hourly GitHub Action, every flip, betrayal, Blood Moon, and siege for Castle #${c.index} will appear here automatically.</p>
+              <p>Once <code>castles_history.json</code> is generated by your GitHub Action, every flip, betrayal, Blood Moon, and siege for Castle #${c.index} will appear here automatically.</p>
             </div>`;
           return;
         }
@@ -1475,7 +2087,7 @@
       const svg = document.getElementById('sovSvg');
       const w = svg.clientWidth || 1000;
       const h = svg.clientHeight || 700;
-      view.scale = Math.max(view.scale, 1.35);
+      view.scale = Math.max(view.scale, 1.45);
       view.x = w / 2 - c.px * view.scale;
       view.y = h / 2 - c.py * view.scale;
       applyTransform();
@@ -1523,19 +2135,23 @@
       document.getElementById('myPowerInput').value = '';
       document.getElementById('btnClearPower').classList.add('hidden');
       myArmyPower = 0;
+      attackableOnly = false;
       localStorage.removeItem('poe2_sovmap_mypower');
+      localStorage.setItem('poe2_sovmap_atkonly', '0');
+      updateAttackableButtonStyle();
       if (livePayload) renderMap(false);
     }
 
     function setupCanvasEvents() {
       const svg = document.getElementById('sovSvg');
 
-      // Restore saved My Army Power input
+      document.getElementById('myFactionSelect').value = myFaction;
       const savedPwr = localStorage.getItem('poe2_sovmap_mypower') || '';
       if (savedPwr) {
         document.getElementById('myPowerInput').value = savedPwr;
         document.getElementById('btnClearPower').classList.remove('hidden');
       }
+      updateAlertButtonStatus();
 
       svg.addEventListener('wheel', e => {
         e.preventDefault();
@@ -1568,8 +2184,9 @@
       });
 
       svg.addEventListener('click', () => {
-        if (!dragMoved && selectedIdx !== null) {
-          deselectCastle();
+        if (!dragMoved) {
+          closePopovers();
+          if (selectedIdx !== null) deselectCastle();
         }
       });
 
@@ -1585,41 +2202,102 @@
         }
       });
 
+      document.getElementById('myFactionSelect').addEventListener('change', e => {
+        myFaction = e.target.value;
+        localStorage.setItem('poe2_sovmap_myfaction', myFaction);
+        alertNotifiedKeys.clear();
+        if (livePayload) {
+          renderMap(false);
+          updateAlertMatchCount();
+        }
+      });
+
       document.getElementById('myPowerInput').addEventListener('input', e => {
         const raw = e.target.value.trim();
         document.getElementById('btnClearPower').classList.toggle('hidden', !raw);
         myArmyPower = parsePowerInput(raw);
-        if (raw) localStorage.setItem('poe2_sovmap_mypower', raw);
-        else localStorage.removeItem('poe2_sovmap_mypower');
+        if (raw) {
+          localStorage.setItem('poe2_sovmap_mypower', raw);
+        } else {
+          localStorage.removeItem('poe2_sovmap_mypower');
+          attackableOnly = false;
+          localStorage.setItem('poe2_sovmap_atkonly', '0');
+        }
         if (livePayload) renderMap(false);
       });
 
       document.getElementById('highlightFilter').addEventListener('change', updateVisualHighlights);
       document.getElementById('sizeMode').addEventListener('change', () => renderMap(false));
+
+      // Alert popover bindings
+      document.getElementById('alertEnabled').addEventListener('change', e => {
+        alertCfg.enabled = e.target.checked;
+        saveAlertCfg();
+        if (alertCfg.enabled) evaluateAlerts(false);
+      });
+      document.getElementById('alertMetric').addEventListener('change', e => {
+        alertCfg.metric = e.target.value;
+        alertNotifiedKeys.clear();
+        saveAlertCfg();
+      });
+      document.getElementById('alertThreshold').addEventListener('input', e => {
+        alertCfg.thresholdRaw = e.target.value.trim();
+        alertNotifiedKeys.clear();
+        saveAlertCfg();
+      });
+      document.getElementById('alertSound').addEventListener('change', e => {
+        alertCfg.sound = e.target.checked;
+        saveAlertCfg();
+      });
+      document.getElementById('alertIgnoreAttack').addEventListener('change', e => {
+        alertCfg.ignoreUnderAttack = e.target.checked;
+        alertNotifiedKeys.clear();
+        saveAlertCfg();
+      });
+      document.getElementById('alertDesktop').addEventListener('change', e => {
+        alertCfg.desktop = e.target.checked;
+        if (alertCfg.desktop && 'Notification' in window && Notification.permission === 'default') {
+          Notification.requestPermission().then(() => updateNotifPermissionNote());
+        }
+        saveAlertCfg();
+      });
+
       window.addEventListener('resize', () => applyTransform());
     }
 
     // -----------------------------------------------------------------------
-    // 7. Boot
+    // 7. Boot + Live 2-Minute Background Auto-Polling (ETag-friendly)
     // -----------------------------------------------------------------------
-    async function init() {
-      applyThemeClass();
-      setupCanvasEvents();
-      try {
-        const [liveRes, histRes] = await Promise.allSettled([
-          fetch('./castles_data.json'),
-          fetch('./castles_history.json'),
-        ]);
+    async function loadData(isInitial = false) {
+      const fetchOpts = isInitial ? {} : { cache: 'no-cache' };
+      const [liveRes, histRes] = await Promise.allSettled([
+        fetch('./castles_data.json', fetchOpts),
+        fetch('./castles_history.json', fetchOpts),
+      ]);
 
-        if (liveRes.status !== 'fulfilled' || !liveRes.value.ok) {
-          throw new Error(`Could not load castles_data.json (HTTP ${liveRes.value?.status || 'ERR'})`);
-        }
-        livePayload = await liveRes.value.json();
+      if (liveRes.status !== 'fulfilled' || !liveRes.value.ok) {
+        if (isInitial) throw new Error(`Could not load castles_data.json (HTTP ${liveRes.value?.status || 'ERR'})`);
+        return;
+      }
 
-        if (histRes.status === 'fulfilled' && histRes.value.ok) {
-          historyPayload = await histRes.value.json();
-        }
+      const nextLive = await liveRes.value.json();
+      const nextUpdated = nextLive.meta?.last_updated_utc || '';
 
+      if (histRes.status === 'fulfilled' && histRes.value.ok) {
+        historyPayload = await histRes.value.json();
+      }
+
+      const changed = isInitial || nextUpdated !== lastLiveUpdatedUtc;
+      livePayload = nextLive;
+      lastLiveUpdatedUtc = nextUpdated;
+
+      const badge = document.getElementById('liveSyncBadge');
+      if (nextUpdated) {
+        badge.textContent = `Updated ${fmtRelative(nextUpdated)}`;
+        badge.title = `Last sync: ${fmtLocalTime(nextUpdated)} (Auto-checks every 2m)`;
+      }
+
+      if (isInitial) {
         const leagues = Object.values(livePayload.leagues || {});
         if (!leagues.length) throw new Error('No leagues found in castles_data.json yet.');
 
@@ -1631,11 +2309,33 @@
         sel.addEventListener('change', () => {
           activeLeagueId = sel.value;
           selectedIdx = null;
+          alertNotifiedKeys.clear();
           document.getElementById('inspectorDrawer').classList.add('hidden');
           renderMap(true);
+          evaluateAlerts(true);
         });
 
         renderMap(true);
+        evaluateAlerts(true);
+      } else if (changed) {
+        renderMap(false);
+        evaluateAlerts(false);
+      }
+    }
+
+    async function init() {
+      applyThemeClass();
+      setupCanvasEvents();
+      try {
+        await loadData(true);
+        // Check GitHub Pages CDN every 2 minutes for fresh 10-minute workflow updates
+        setInterval(() => loadData(false), 120_000);
+        // Keep the "Updated Xm ago" badge ticking smoothly every 30s
+        setInterval(() => {
+          if (lastLiveUpdatedUtc) {
+            document.getElementById('liveSyncBadge').textContent = `Updated ${fmtRelative(lastLiveUpdatedUtc)}`;
+          }
+        }, 30_000);
       } catch (err) {
         const box = document.getElementById('mapNotice');
         box.textContent = `${err.message}. Run your "PoE 2 Live Castle API Sync" workflow first to generate castles_data.json.`;
