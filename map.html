@@ -31,6 +31,11 @@
       --canvas-dots: radial-gradient(rgba(107, 99, 86, 0.13) 1px, transparent 1px);
       --scroll-track: #efe9de;
       --scroll-thumb: #c8beae;
+      /* Dynamic font-size scaling variables */
+      --tip-font: 12.5px;
+      --tip-width: 330px;
+      --drawer-w: 420px;
+      --panel-w: 400px;
     }
 
     body.theme-dusk {
@@ -98,6 +103,23 @@
     .txt-muted { color: var(--text-muted); }
     .txt-title { color: var(--accent-title); }
 
+    /* Scaled Hover Popup, Side Drawer & Menu Widths */
+    #hoverTooltip {
+      width: min(var(--tip-width), calc(100vw - 16px));
+      font-size: var(--tip-font);
+      line-height: 1.42;
+    }
+    #hoverTooltip .tip-title { font-size: 1.18em; }
+    #hoverTooltip .tip-sub   { font-size: 0.92em; }
+    #hoverTooltip .tip-mini  { font-size: 0.86em; }
+
+    #inspectorDrawer {
+      width: min(var(--drawer-w), 100vw);
+    }
+    #panelColors, #panelAlerts {
+      width: min(var(--panel-w), calc(100vw - 24px));
+    }
+
     .map-canvas {
       background-image: var(--canvas-dots), var(--canvas-bg);
       background-size: 26px 26px, 100% 100%;
@@ -145,7 +167,7 @@
 <body class="font-sans antialiased flex flex-col h-screen">
 
   <!-- Top Compact War Header -->
-  <header class="shrink-0 ui-solid border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 z-20">
+  <header id="topHeader" class="shrink-0 ui-solid border-b px-4 py-2 flex flex-wrap items-center justify-between gap-2.5 z-20">
     <div class="flex flex-wrap items-center gap-2.5">
       <h1 class="text-base sm:text-lg font-bold tracking-tight txt-title">🏰 Avatar Dynasty's Wraeclast Atlas Map</h1>
       <nav class="flex items-center gap-1.5 text-xs">
@@ -157,7 +179,7 @@
 
     <!-- Live Sovereignty Progress Bar -->
     <div class="flex-1 max-w-md min-w-[200px] hidden xl:block">
-      <div class="flex items-center justify-between text-[11px] font-semibold mb-1" id="sovBarLabels"></div>
+      <div class="flex items-center justify-between text-[0.72rem] font-semibold mb-1" id="sovBarLabels"></div>
       <div class="h-2.5 w-full rounded-full overflow-hidden flex border" style="background:var(--bg-card);border-color:var(--border-ui)" id="sovBarTrack"></div>
     </div>
 
@@ -165,6 +187,14 @@
       <select id="leagueSelect" class="ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold focus:outline-none">
         <option value="">Loading...</option>
       </select>
+
+      <!-- Font Size Stepper (A- / Aa / A+) -->
+      <div class="inline-flex items-center rounded-lg ui-card border overflow-hidden text-xs font-bold" title="Adjust text size across the map and castle popups">
+        <button id="btnFontDown" type="button" onclick="stepFontSize(-1)" class="px-2 py-1.5 hover:opacity-100 txt-main transition disabled:opacity-35" title="Smaller text">A−</button>
+        <button id="btnFontCycle" type="button" onclick="cycleFontSize()" class="px-2 py-1.5 border-x txt-title font-mono transition" style="border-color:var(--border-ui)" title="Click to cycle text size (100% / 115% / 130% / 145%)">Aa 100%</button>
+        <button id="btnFontUp" type="button" onclick="stepFontSize(1)" class="px-2 py-1.5 hover:opacity-100 txt-main transition disabled:opacity-35" title="Larger text">A+</button>
+      </div>
+
       <button id="btnColors" type="button" onclick="toggleMenuPanel('colors', event)" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Customize faction colors (24 swatches)">
         🎨 Colors
       </button>
@@ -174,7 +204,7 @@
       <button id="btnTheme" type="button" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold ui-card-btn border txt-main transition" title="Switch between Soft Pastel Parchment and Pastel Dusk">
         ☀️ Pastel
       </button>
-      <span id="liveSyncBadge" class="hidden md:inline-block px-2 py-1 rounded-md text-[10px] font-mono ui-card border txt-sub" title="Auto-checks for new 10m API data every 2 minutes">Sync: —</span>
+      <span id="liveSyncBadge" class="hidden md:inline-block px-2 py-1 rounded-md text-[0.68rem] font-mono ui-card border txt-sub" title="Auto-checks for new 10m API data every 2 minutes">Sync: —</span>
     </div>
   </header>
 
@@ -187,7 +217,7 @@
       <!-- Floating Top-Left War Room Controls -->
       <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-4.5rem)] pointer-events-auto">
         <div class="flex items-center ui-panel border rounded-lg px-2.5 py-1">
-          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-32 sm:w-40 focus:outline-none placeholder:opacity-60" />
+          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-36 sm:w-44 focus:outline-none placeholder:opacity-60" />
           <button type="button" onclick="clearSearch()" id="btnClearSearch" class="hidden txt-muted hover:opacity-100 text-xs ml-1">✕</button>
         </div>
 
@@ -199,13 +229,13 @@
             <option value="Maraketh">🔥 Maraketh</option>
             <option value="Karui">🌊 Karui</option>
           </select>
-          <span class="text-[11px] txt-muted font-semibold pl-0.5">⚔️ Power:</span>
-          <input id="myPowerInput" type="text" placeholder="e.g. 550k" class="bg-transparent text-xs font-mono font-bold txt-main w-16 sm:w-20 focus:outline-none placeholder:opacity-50" />
+          <span class="text-[0.74rem] txt-muted font-semibold pl-0.5">⚔️ Power:</span>
+          <input id="myPowerInput" type="text" placeholder="e.g. 550k" class="bg-transparent text-xs font-mono font-bold txt-main w-20 focus:outline-none placeholder:opacity-50" />
           <button type="button" onclick="clearMyPower()" id="btnClearPower" class="hidden txt-muted hover:opacity-100 text-xs">✕</button>
-          <button id="btnAttackableOnly" type="button" onclick="toggleAttackableOnly()" class="px-2 py-0.5 rounded-md text-[11px] font-bold border transition" title="Hide every castle you cannot currently attack with your power">
+          <button id="btnAttackableOnly" type="button" onclick="toggleAttackableOnly()" class="px-2 py-0.5 rounded-md text-[0.74rem] font-bold border transition" title="Hide every castle you cannot currently attack with your power">
             🎯 Attackable Only
           </button>
-          <span id="attackableCountBadge" class="hidden text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">0</span>
+          <span id="attackableCountBadge" class="hidden text-[0.68rem] font-mono font-bold px-1.5 py-0.5 rounded bg-emerald-600 text-white">0</span>
         </div>
 
         <select id="highlightFilter" class="ui-panel border rounded-lg px-2 py-1.5 text-xs txt-main focus:outline-none">
@@ -227,7 +257,7 @@
           <option value="strength">Icons: Strength %</option>
         </select>
 
-        <div class="flex items-center gap-1 ui-panel border rounded-lg p-1 text-[11px]">
+        <div class="flex items-center gap-1 ui-panel border rounded-lg p-1 text-[0.74rem]">
           <button id="togSov" type="button" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded font-semibold transition">Territories</button>
           <button id="togLinks" type="button" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
           <button id="togLabels" type="button" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
@@ -238,14 +268,14 @@
       </div>
 
       <!-- Early Warning Live Toast Banner -->
-      <div id="alertToast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 max-w-lg w-[92%] rounded-xl border-2 border-emerald-500 ui-panel p-3 shadow-2xl">
+      <div id="alertToast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-30 max-w-xl w-[92%] rounded-xl border-2 border-emerald-500 ui-panel p-3 shadow-2xl">
         <div class="flex items-start justify-between gap-3">
           <div class="min-w-0">
-            <div class="text-xs font-bold text-emerald-500 flex items-center gap-1.5" id="alertToastTitle">🔔 Early Warning Alert</div>
+            <div class="text-sm font-bold text-emerald-500 flex items-center gap-1.5" id="alertToastTitle">🔔 Early Warning Alert</div>
             <div class="text-xs txt-main mt-0.5" id="alertToastBody"></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
-            <button id="alertToastFly" type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold">Locate</button>
+            <button id="alertToastFly" type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">Locate</button>
             <button type="button" onclick="document.getElementById('alertToast').classList.add('hidden')" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub">✕</button>
           </div>
         </div>
@@ -253,15 +283,15 @@
 
       <!-- Floating Top-Right Zoom Controls -->
       <div class="absolute top-3 right-3 z-10 flex flex-col gap-1 ui-panel border rounded-lg p-1">
-        <button type="button" onclick="zoomBy(1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom In">+</button>
-        <button type="button" onclick="zoomBy(1/1.28)" class="w-7 h-7 rounded ui-card-btn txt-main font-bold text-sm" title="Zoom Out">−</button>
-        <button type="button" onclick="fitToView()" class="w-7 h-7 rounded ui-card-btn txt-title text-xs font-bold" title="Fit Map">⌖</button>
+        <button type="button" onclick="zoomBy(1.28)" class="w-8 h-8 rounded ui-card-btn txt-main font-bold text-base" title="Zoom In">+</button>
+        <button type="button" onclick="zoomBy(1/1.28)" class="w-8 h-8 rounded ui-card-btn txt-main font-bold text-base" title="Zoom Out">−</button>
+        <button type="button" onclick="fitToView()" class="w-8 h-8 rounded ui-card-btn txt-title text-sm font-bold" title="Fit Map">⌖</button>
       </div>
 
       <!-- Floating Bottom-Left Legend -->
-      <div class="absolute bottom-3 left-3 z-10 ui-panel border rounded-lg px-3 py-2 text-[11px] txt-sub space-y-1 pointer-events-none">
-        <div class="flex flex-wrap items-center gap-3" id="legendItems"></div>
-        <div class="text-[10px] txt-muted">
+      <div class="absolute bottom-3 left-3 z-10 ui-panel border rounded-lg px-3 py-2 text-[0.74rem] txt-sub space-y-1 pointer-events-none max-w-[calc(100%-2rem)]">
+        <div class="flex flex-wrap items-center gap-x-3 gap-y-1" id="legendItems"></div>
+        <div class="text-[0.68rem] txt-muted">
           Scroll to zoom • Drag to pan • Hover for Enemy Power, Siege Req &amp; linked owners • Click castle for history &amp; links
         </div>
       </div>
@@ -315,16 +345,16 @@
         </g>
       </svg>
 
-      <!-- Floating Hover Tooltip -->
-      <div id="hoverTooltip" class="hidden fixed z-40 pointer-events-none w-80 rounded-xl ui-panel border p-3 text-xs space-y-2"></div>
+      <!-- Floating Hover Tooltip (Scales generously with A-/Aa/A+) -->
+      <div id="hoverTooltip" class="hidden fixed z-40 pointer-events-none rounded-xl ui-panel border p-3.5 space-y-2.5"></div>
     </main>
 
     <!-- Right-Hand Castle Detail Drawer (Opens on Click) -->
-    <aside id="inspectorDrawer" class="hidden w-full sm:w-[400px] lg:w-[430px] shrink-0 ui-solid border-l flex flex-col h-full z-30 shadow-2xl">
+    <aside id="inspectorDrawer" class="hidden shrink-0 ui-solid border-l flex flex-col h-full z-30 shadow-2xl">
       <div class="p-4 border-b flex items-start justify-between gap-2 ui-card" style="border-color:var(--border-ui)">
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap" id="drawerTitleRow"></div>
-          <div id="drawerSub" class="text-[11px] txt-muted mt-1 truncate"></div>
+          <div id="drawerSub" class="text-[0.74rem] txt-muted mt-1 truncate"></div>
         </div>
         <button type="button" onclick="deselectCastle()" class="px-2 py-1 rounded-md ui-card-btn border text-xs txt-sub shrink-0">✕</button>
       </div>
@@ -341,15 +371,15 @@
     </aside>
   </div>
 
-  <!-- Fixed Color Picker Menu (24 Swatches: 8 Blues/Purples, 8 Oranges/Yellows, 8 Greens/Neutrals) -->
-  <div id="panelColors" style="display:none;position:fixed;top:56px;right:16px;z-index:9999;" class="w-[345px] sm:w-[410px] rounded-2xl ui-panel border p-4 space-y-3.5 text-xs shadow-2xl max-h-[84vh] overflow-y-auto">
+  <!-- Fixed Color Picker Menu (24 Swatches) -->
+  <div id="panelColors" style="display:none;position:fixed;top:60px;right:16px;z-index:9999;" class="rounded-2xl ui-panel border p-4 space-y-3.5 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
       <div>
         <div class="font-bold text-sm txt-title">🎨 Custom Faction Colors</div>
-        <div class="text-[11px] txt-muted">24 shades: Blues→Purples, Oranges→Yellows &amp; Greens→Neutrals</div>
+        <div class="text-[0.74rem] txt-muted">24 shades: Blues→Purples, Oranges→Yellows &amp; Greens→Neutrals</div>
       </div>
-      <div class="flex items-center gap-1.5">
-        <button type="button" onclick="resetCustomColors()" class="px-2 py-1 rounded ui-card-btn border text-[11px] txt-sub">Reset</button>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="resetCustomColors()" class="px-2 py-1 rounded ui-card-btn border text-[0.74rem] txt-sub">Reset</button>
         <button type="button" onclick="closeMenuPanels()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
       </div>
     </div>
@@ -357,19 +387,19 @@
   </div>
 
   <!-- Fixed Early Warning Alert Config Menu -->
-  <div id="panelAlerts" style="display:none;position:fixed;top:56px;right:16px;z-index:9999;" class="w-80 sm:w-96 rounded-2xl ui-panel border p-4 space-y-3 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
+  <div id="panelAlerts" style="display:none;position:fixed;top:60px;right:16px;z-index:9999;" class="rounded-2xl ui-panel border p-4 space-y-3 text-xs shadow-2xl max-h-[82vh] overflow-y-auto">
     <div class="flex items-center justify-between border-b pb-2" style="border-color:var(--border-soft)">
       <div>
         <div class="font-bold text-sm txt-title">🔔 Early Warning System</div>
-        <div class="text-[11px] txt-muted">Auto-pings when a castle drops below your threshold</div>
+        <div class="text-[0.74rem] txt-muted">Auto-pings when a castle drops below your threshold</div>
       </div>
-      <button type="button" onclick="closeMenuPanels()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub">✕</button>
+      <button type="button" onclick="closeMenuPanels()" class="px-2 py-1 rounded ui-card-btn border text-xs txt-sub shrink-0">✕</button>
     </div>
 
     <label class="flex items-center justify-between p-2.5 rounded-xl ui-card border cursor-pointer">
       <div>
         <div class="font-bold txt-main">Enable Live Early Warning</div>
-        <div class="text-[10px] txt-muted">Checks for fresh 10m API data every 2 minutes</div>
+        <div class="text-[0.68rem] txt-muted">Checks for fresh 10m API data every 2 minutes</div>
       </div>
       <input id="alertEnabled" type="checkbox" class="w-4 h-4 accent-emerald-600" />
     </label>
@@ -377,7 +407,7 @@
     <div class="space-y-2 p-3 rounded-xl ui-card border">
       <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Trigger When</label>
+          <label class="block text-[0.68rem] uppercase txt-muted font-semibold mb-1">Trigger When</label>
           <select id="alertMetric" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-semibold">
             <option value="enemy_power">Enemy Power ≤</option>
             <option value="required_power">Siege Req Power ≤</option>
@@ -386,13 +416,13 @@
           </select>
         </div>
         <div>
-          <label class="block text-[10px] uppercase txt-muted font-semibold mb-1">Threshold</label>
+          <label class="block text-[0.68rem] uppercase txt-muted font-semibold mb-1">Threshold</label>
           <input id="alertThreshold" type="text" placeholder="e.g. 500k" class="w-full ui-input border rounded-lg px-2 py-1.5 text-xs font-mono font-bold" />
         </div>
       </div>
       <div class="flex items-center justify-between gap-2 pt-0.5">
-        <button type="button" onclick="syncAlertToMyPower()" class="text-[11px] txt-title font-semibold hover:underline">↻ Match My Army Power</button>
-        <span id="alertMatchCount" class="text-[11px] font-mono txt-sub">0 matching now</span>
+        <button type="button" onclick="syncAlertToMyPower()" class="text-[0.74rem] txt-title font-semibold hover:underline">↻ Match My Army Power</button>
+        <span id="alertMatchCount" class="text-[0.74rem] font-mono txt-sub">0 matching now</span>
       </div>
     </div>
 
@@ -409,7 +439,7 @@
         <span class="txt-main font-medium">🚫 Ignore Castles Already Under Attack</span>
         <input id="alertIgnoreAttack" type="checkbox" class="w-4 h-4 accent-emerald-600" />
       </label>
-      <div id="notifPermNote" class="text-[10px] txt-muted pt-1"></div>
+      <div id="notifPermNote" class="text-[0.68rem] txt-muted pt-1"></div>
     </div>
 
     <div class="flex items-center gap-2">
@@ -420,12 +450,75 @@
     </div>
 
     <div class="space-y-1.5">
-      <div class="text-[10px] uppercase tracking-wider txt-muted font-bold">Recent Alert Pings</div>
+      <div class="text-[0.68rem] uppercase tracking-wider txt-muted font-bold">Recent Alert Pings</div>
       <div id="alertHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
     </div>
   </div>
 
   <script>
+    // -----------------------------------------------------------------------
+    // Font Size Accessibility Presets (Scales UI, Hover Popup & SVG Map Text)
+    // -----------------------------------------------------------------------
+    const FONT_PRESETS = [
+      { id: 'normal', label: '100%', rootPx: 16, svgScale: 1.00, tipFontPx: 12.5, tipWidthPx: 330, drawerPx: 420, panelPx: 400 },
+      { id: 'large',  label: '115%', rootPx: 18, svgScale: 1.24, tipFontPx: 14.5, tipWidthPx: 380, drawerPx: 460, panelPx: 430 },
+      { id: 'xlarge', label: '130%', rootPx: 20, svgScale: 1.48, tipFontPx: 16.5, tipWidthPx: 430, drawerPx: 500, panelPx: 465 },
+      { id: 'huge',   label: '145%', rootPx: 22, svgScale: 1.72, tipFontPx: 18.5, tipWidthPx: 480, drawerPx: 545, panelPx: 500 },
+    ];
+
+    let fontPresetIdx = (() => {
+      const saved = localStorage.getItem('poe2_sovmap_fontsize');
+      const idx = FONT_PRESETS.findIndex(p => p.id === saved);
+      return idx >= 0 ? idx : 0;
+    })();
+
+    function FP() { return FONT_PRESETS[fontPresetIdx] || FONT_PRESETS[0]; }
+
+    function applyFontPreset(shouldRerender = true) {
+      const p = FP();
+      const root = document.documentElement;
+      root.style.fontSize = `${p.rootPx}px`;
+      root.style.setProperty('--tip-font', `${p.tipFontPx}px`);
+      root.style.setProperty('--tip-width', `${p.tipWidthPx}px`);
+      root.style.setProperty('--drawer-w', `${p.drawerPx}px`);
+      root.style.setProperty('--panel-w', `${p.panelPx}px`);
+
+      const btnCycle = document.getElementById('btnFontCycle');
+      const btnDown = document.getElementById('btnFontDown');
+      const btnUp = document.getElementById('btnFontUp');
+      if (btnCycle) btnCycle.textContent = `Aa ${p.label}`;
+      if (btnDown) btnDown.disabled = fontPresetIdx <= 0;
+      if (btnUp) btnUp.disabled = fontPresetIdx >= FONT_PRESETS.length - 1;
+
+      positionOpenMenuPanels();
+      if (shouldRerender && livePayload) {
+        renderMap(false);
+      }
+    }
+
+    function stepFontSize(delta) {
+      const next = Math.max(0, Math.min(FONT_PRESETS.length - 1, fontPresetIdx + delta));
+      if (next === fontPresetIdx) return;
+      fontPresetIdx = next;
+      localStorage.setItem('poe2_sovmap_fontsize', FP().id);
+      applyFontPreset(true);
+    }
+
+    function cycleFontSize() {
+      fontPresetIdx = (fontPresetIdx + 1) % FONT_PRESETS.length;
+      localStorage.setItem('poe2_sovmap_fontsize', FP().id);
+      applyFontPreset(true);
+    }
+
+    function positionOpenMenuPanels() {
+      const hdr = document.getElementById('topHeader');
+      const topPx = hdr ? Math.ceil(hdr.getBoundingClientRect().bottom + 8) : 60;
+      ['panelColors', 'panelAlerts'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.top = `${topPx}px`;
+      });
+    }
+
     // -----------------------------------------------------------------------
     // 24 Curated Swatches (8 Blues->Purples, 8 Oranges->Yellows, 8 Greens->Neutrals)
     // -----------------------------------------------------------------------
@@ -504,7 +597,6 @@
         landmarkText: '#625a4e',
         targetRing: '#059669',
         targetGlow: '#10b981',
-        // Sea-glass aqua ocean
         oceanStops: ['#d4e8e6', '#bdd9dc', '#9fc4ce'],
         oceanShallow: '#e2f1ef',
         oceanMidShelf: '#c8e0e2',
@@ -516,7 +608,6 @@
         seaRose: 'rgba(54, 94, 104, 0.42)',
         isletFill: '#dfd5c3',
         isletStroke: '#8d9b94',
-        // The Great Unknown (warm misty parchment shroud)
         unknownStops: ['#ded6c8', '#d1c7b8', '#bfb4a3'],
         unknownHatch: 'rgba(104, 94, 80, 0.10)',
         unknownMistBand: 'rgba(150, 138, 122, 0.22)',
@@ -550,7 +641,6 @@
         landmarkText: '#cbd5e1',
         targetRing: '#34d399',
         targetGlow: '#4ade80',
-        // Deep abyssal teal-navy sea
         oceanStops: ['#183442', '#122735', '#0b1925'],
         oceanShallow: '#1f4252',
         oceanMidShelf: '#15303f',
@@ -562,7 +652,6 @@
         seaRose: 'rgba(148, 210, 222, 0.34)',
         isletFill: '#2f3848',
         isletStroke: '#578390',
-        // The Great Unknown (deep shadowed nebula-fog frontier)
         unknownStops: ['#141826', '#0f121e', '#090b13'],
         unknownHatch: 'rgba(148, 163, 184, 0.06)',
         unknownMistBand: 'rgba(129, 140, 248, 0.10)',
@@ -769,13 +858,13 @@
 
     function factionBadge(f) {
       const m = FM(f);
-      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold border" style="background:${m.badgeBg};border-color:${m.badgeBorder};color:${m.text}">${m.icon} ${esc(f)}</span>`;
+      return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded font-semibold border whitespace-nowrap" style="background:${m.badgeBg};border-color:${m.badgeBorder};color:${m.text}">${m.icon} ${esc(f)}</span>`;
     }
 
     function statusBadge(c) {
       const dark = currentTheme === 'dusk';
       const pill = (bgL, brL, txL, bgD, brD, txD, label) =>
-        `<span class="px-2 py-0.5 rounded font-semibold border" style="background:${dark ? bgD : bgL};border-color:${dark ? brD : brL};color:${dark ? txD : txL}">${label}</span>`;
+        `<span class="px-2 py-0.5 rounded font-semibold border whitespace-nowrap" style="background:${dark ? bgD : bgL};border-color:${dark ? brD : brL};color:${dark ? txD : txL}">${label}</span>`;
 
       if (c.blood_moon) return pill('#fde8e8', '#f5a5a5', '#9b1c1c', 'rgba(239,68,68,0.22)', 'rgba(248,113,113,0.55)', '#fca5a5', '🩸 Blood Moon');
       if (c.under_attack) return pill('#fef3dc', '#f0c376', '#9a540c', 'rgba(245,158,11,0.22)', 'rgba(251,191,36,0.55)', '#fde68a', '⚔️ Under Attack');
@@ -795,13 +884,13 @@
       if (!myArmyPower || !c.est_required_power) return '';
       const dark = currentTheme === 'dusk';
       if (myFaction !== 'NONE' && c.faction === myFaction) {
-        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border" style="background:${dark ? 'rgba(148,163,184,0.16)' : '#ece7de'};border-color:${dark ? 'rgba(148,163,184,0.3)' : '#d5cdbf'};color:var(--text-muted)">Allied</span>`;
+        return `<span class="px-1.5 py-0.5 rounded text-[0.68rem] font-semibold border whitespace-nowrap" style="background:${dark ? 'rgba(148,163,184,0.16)' : '#ece7de'};border-color:${dark ? 'rgba(148,163,184,0.3)' : '#d5cdbf'};color:var(--text-muted)">Allied</span>`;
       }
       if (myArmyPower >= c.est_required_power) {
-        return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(16,185,129,0.24)' : '#d1fae5'};border-color:${dark ? 'rgba(52,211,153,0.65)' : '#34d399'};color:${dark ? '#6ee7b7' : '#065f46'}">🎯 Attackable</span>`;
+        return `<span class="px-1.5 py-0.5 rounded text-[0.68rem] font-bold border whitespace-nowrap" style="background:${dark ? 'rgba(16,185,129,0.24)' : '#d1fae5'};border-color:${dark ? 'rgba(52,211,153,0.65)' : '#34d399'};color:${dark ? '#6ee7b7' : '#065f46'}">🎯 Attackable</span>`;
       }
       const need = c.est_required_power - myArmyPower;
-      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold border" style="background:${dark ? 'rgba(239,68,68,0.18)' : '#fee2e2'};border-color:${dark ? 'rgba(248,113,113,0.45)' : '#fca5a5'};color:${dark ? '#fca5a5' : '#991b1b'}">Need +${fmtShortPower(need)}</span>`;
+      return `<span class="px-1.5 py-0.5 rounded text-[0.68rem] font-bold border whitespace-nowrap" style="background:${dark ? 'rgba(239,68,68,0.18)' : '#fee2e2'};border-color:${dark ? 'rgba(248,113,113,0.45)' : '#fca5a5'};color:${dark ? '#fca5a5' : '#991b1b'}">Need +${fmtShortPower(need)}</span>`;
     }
 
     function extraFlagsHtml(c) {
@@ -809,7 +898,7 @@
       if (!flags.length) return '';
       const dark = currentTheme === 'dusk';
       return flags.map(fl =>
-        `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border" style="background:${dark ? 'rgba(168,85,247,0.22)' : '#f3e8ff'};border-color:${dark ? 'rgba(192,132,252,0.5)' : '#d8b4fe'};color:${dark ? '#e9d5ff' : '#6b21a8'}">⚡ ${esc(fl)}</span>`
+        `<span class="px-1.5 py-0.5 rounded text-[0.68rem] font-semibold border whitespace-nowrap" style="background:${dark ? 'rgba(168,85,247,0.22)' : '#f3e8ff'};border-color:${dark ? 'rgba(192,132,252,0.5)' : '#d8b4fe'};color:${dark ? '#e9d5ff' : '#6b21a8'}">⚡ ${esc(fl)}</span>`
       ).join(' ');
     }
 
@@ -852,6 +941,8 @@
       const alt = document.getElementById('panelAlerts');
       if (!col || !alt) return;
 
+      positionOpenMenuPanels();
+
       if (which === 'colors') {
         const opening = col.style.display === 'none';
         closeMenuPanels();
@@ -875,7 +966,7 @@
         const activeId = factionSwatches[f];
         const groupsHtml = SWATCH_GROUPS.map(g => `
           <div class="space-y-1">
-            <div class="text-[10px] txt-muted font-medium">${g.label}</div>
+            <div class="text-[0.68rem] txt-muted font-medium">${g.label}</div>
             <div class="grid grid-cols-8 gap-1.5">
               ${g.items.map(sw => {
                 const selected = sw.id === activeId;
@@ -891,7 +982,7 @@
           <div class="p-2.5 rounded-xl ui-card border space-y-2">
             <div class="flex items-center justify-between">
               ${factionBadge(f)}
-              <span class="text-[10px] font-semibold txt-sub">${SWATCH_BY_ID[activeId]?.name || ''}</span>
+              <span class="text-[0.72rem] font-semibold txt-sub">${SWATCH_BY_ID[activeId]?.name || ''}</span>
             </div>
             <div class="space-y-2">${groupsHtml}</div>
           </div>`;
@@ -1133,17 +1224,17 @@
       const el = document.getElementById('alertHistoryList');
       if (!el) return;
       if (!alertHistory.length) {
-        el.innerHTML = `<div class="text-[11px] txt-muted py-2 text-center">No alerts fired yet this session.</div>`;
+        el.innerHTML = `<div class="text-[0.74rem] txt-muted py-2 text-center">No alerts fired yet this session.</div>`;
         return;
       }
       el.innerHTML = alertHistory.map(item => `
-        <button type="button" onclick="closeMenuPanels(); selectCastle(${item.idx}, true)" class="w-full text-left p-2 rounded-lg ui-card-btn border flex items-center justify-between gap-2 text-[11px]">
+        <button type="button" onclick="closeMenuPanels(); selectCastle(${item.idx}, true)" class="w-full text-left p-2 rounded-lg ui-card-btn border flex items-center justify-between gap-2 text-[0.74rem]">
           <div class="min-w-0">
             <span class="font-bold txt-title">#${item.idx}</span>
             <span class="txt-sub ml-1">${esc(item.faction)}</span>
-            <div class="text-[10px] txt-muted truncate">${esc(item.detail)}</div>
+            <div class="text-[0.68rem] txt-muted truncate">${esc(item.detail)}</div>
           </div>
-          <span class="text-[10px] font-mono txt-muted shrink-0">${item.ts}</span>
+          <span class="text-[0.68rem] font-mono txt-muted shrink-0">${item.ts}</span>
         </button>`).join('');
     }
 
@@ -1219,11 +1310,11 @@
     // -----------------------------------------------------------------------
     function renderGreatUnknown() {
       const t = T();
+      const fs = FP().svgScale;
       const R = frontierRadiusBlocks;
       const rOuter = 135;
       const rMist = R + 3.4;
 
-      // Update radial fog gradient centered on Ziggurat Refuge (0,0)
       const grad = document.getElementById('unknownGrad');
       grad.setAttribute('cx', originScreen.px.toFixed(1));
       grad.setAttribute('cy', originScreen.py.toFixed(1));
@@ -1233,7 +1324,6 @@
       document.getElementById('unknownStop2').setAttribute('stop-color', t.unknownStops[2]);
       document.getElementById('unknownHatchLine').setAttribute('stroke', t.unknownHatch);
 
-      // Semicircle from theta = 186° (west coast) sweeping over the castle domain to -6° (east coast)
       const startDeg = 186;
       const endDeg = -6;
       const steps = 72;
@@ -1268,7 +1358,6 @@
         return ptStr(atlasToScreen(Math.cos(rad) * (R + 0.55), Math.sin(rad) * (R + 0.55)));
       }).join(' L ');
 
-      // Degree compass ticks along the semicircular frontier every 10°
       let ticksHtml = '';
       for (let deg = 0; deg <= 180; deg += 10) {
         const rad = (deg * Math.PI) / 180;
@@ -1278,7 +1367,6 @@
         ticksHtml += `<line x1="${p1.px.toFixed(1)}" y1="${p1.py.toFixed(1)}" x2="${p2.px.toFixed(1)}" y2="${p2.py.toFixed(1)}" stroke="${t.unknownArcLine}" stroke-width="${major ? 1.5 : 0.9}" stroke-opacity="${major ? 0.8 : 0.45}" />`;
       }
 
-      // Subtle atmospheric mist wisps & far frontier mountain silhouettes inside The Great Unknown
       const glyphAngles = [12, 26, 44, 62, 118, 136, 154, 168];
       const glyphsHtml = glyphAngles.map((deg, idx) => {
         const rad = (deg * Math.PI) / 180;
@@ -1286,14 +1374,12 @@
         const p = atlasToScreen(Math.cos(rad) * dist, Math.sin(rad) * dist);
         const rot = 90 - deg - rotationDeg;
         if (idx % 2 === 0) {
-          // Subtle misty cloud / fog wisp
           return `
             <g transform="translate(${p.px.toFixed(1)}, ${p.py.toFixed(1)}) rotate(${rot.toFixed(1)})">
               <path d="M -22 0 Q -11 -4.5 0 0 T 22 0" fill="none" stroke="${t.unknownGlyph}" stroke-width="1.4" stroke-linecap="round" />
               <path d="M -14 5 Q -4 2 6 5 T 18 5" fill="none" stroke="${t.unknownGlyph}" stroke-width="1.05" stroke-linecap="round" opacity="0.7" />
             </g>`;
         }
-        // Subtle far-frontier mountain ridge glyph
         return `
           <g transform="translate(${p.px.toFixed(1)}, ${p.py.toFixed(1)}) rotate(${rot.toFixed(1)})">
             <path d="M -16 5 L -7 -6 L -1 1 L 6 -8 L 16 5" fill="none" stroke="${t.unknownGlyph}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" />
@@ -1301,8 +1387,6 @@
           </g>`;
       }).join('');
 
-      // Build curved textPath arcs centered at theta = 90° (directly opposite SE ocean)
-      // Automatically ensures left-to-right readability at any map rotation
       const buildTextArc = (rArc, degFrom, degTo) => {
         const pts = [];
         const n = 48;
@@ -1315,26 +1399,22 @@
         return 'M ' + pts.map(ptStr).join(' L ');
       };
 
-      document.getElementById('unknownArcPath').setAttribute('d', buildTextArc(R + 3.9, 152, 28));
-      document.getElementById('unknownSubArcPath').setAttribute('d', buildTextArc(R + 6.4, 142, 38));
+      document.getElementById('unknownArcPath').setAttribute('d', buildTextArc(R + 3.9, 156, 24));
+      document.getElementById('unknownSubArcPath').setAttribute('d', buildTextArc(R + 4.0 + 2.5 * fs, 148, 32));
 
       document.getElementById('layerGreatUnknown').innerHTML = `
         <g pointer-events="none">
-          <!-- Shrouded outer expanse -->
           <path d="${unknownPoly}" fill="url(#unknownGrad)" />
           <path d="${unknownPoly}" fill="url(#unknownHatch)" />
-          <!-- Soft mist transition band right outside the frontier semicircle -->
           <path d="${mistBandPoly}" fill="${t.unknownMistBand}" />
-          <!-- Crisp semicircular frontier border -->
           <path d="${innerLine}" fill="none" stroke="${t.unknownArcLine}" stroke-width="2.1" stroke-linecap="round" />
           <path d="${outerDashLine}" fill="none" stroke="${t.unknownArcDash}" stroke-width="1.15" stroke-dasharray="8 6" />
           ${ticksHtml}
           ${glyphsHtml}
-          <!-- Curved Frontier Title -->
-          <text fill="${t.unknownText}" font-size="14.5" font-weight="800" letter-spacing="8" style="font-style:italic">
+          <text fill="${t.unknownText}" font-size="${(14.5 * fs).toFixed(1)}" font-weight="800" letter-spacing="${(7.5 * Math.min(1.25, fs)).toFixed(1)}" style="font-style:italic">
             <textPath href="#unknownArcPath" startOffset="50%" text-anchor="middle">THE GREAT UNKNOWN</textPath>
           </text>
-          <text fill="${t.unknownSubText}" font-size="8" font-weight="700" letter-spacing="4">
+          <text fill="${t.unknownSubText}" font-size="${(8 * fs).toFixed(1)}" font-weight="700" letter-spacing="${(3.8 * Math.min(1.2, fs)).toFixed(1)}">
             <textPath href="#unknownSubArcPath" startOffset="50%" text-anchor="middle">BEYOND THE CONQUERED REALMS</textPath>
           </text>
         </g>`;
@@ -1349,6 +1429,7 @@
 
     function renderSoutheastOcean() {
       const t = T();
+      const fs = FP().svgScale;
       const grad = document.getElementById('oceanGrad');
       const gStart = atlasToScreen(0, -1.8);
       const gEnd = atlasToScreen(0, -18);
@@ -1426,17 +1507,17 @@
           <polygon points="0,-28 4.2,-4.2 28,0 4.2,4.2 0,28 -4.2,4.2 -28,0 -4.2,-4.2" fill="${t.seaRose}" fill-opacity="0.22" stroke="${t.seaRose}" stroke-width="1.1" />
           <polygon points="0,-28 4.2,-4.2 0,0" fill="${t.seaRose}" fill-opacity="0.7" />
           <circle cx="0" cy="0" r="2.6" fill="${t.seaRose}" />
-          <text x="0" y="-32" text-anchor="middle" fill="${t.seaText}" font-size="8.5" font-weight="800" letter-spacing="1">N</text>
-          <text x="0" y="38" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="700">S</text>
-          <text x="34" y="3" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="700">E</text>
-          <text x="-34" y="3" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="700">W</text>
+          <text x="0" y="${(-31 - 2.5 * (fs - 1)).toFixed(1)}" text-anchor="middle" fill="${t.seaText}" font-size="${(8.5 * fs).toFixed(1)}" font-weight="800" letter-spacing="1">N</text>
+          <text x="0" y="${(37 + 5 * (fs - 1)).toFixed(1)}" text-anchor="middle" fill="${t.seaText}" font-size="${(7.5 * fs).toFixed(1)}" font-weight="700">S</text>
+          <text x="${(34 + 4 * (fs - 1)).toFixed(1)}" y="${(3 * fs).toFixed(1)}" text-anchor="middle" fill="${t.seaText}" font-size="${(7.5 * fs).toFixed(1)}" font-weight="700">E</text>
+          <text x="${(-34 - 4 * (fs - 1)).toFixed(1)}" y="${(3 * fs).toFixed(1)}" text-anchor="middle" fill="${t.seaText}" font-size="${(7.5 * fs).toFixed(1)}" font-weight="700">W</text>
         </g>`;
 
       const seaLblPos = atlasToScreen(3.5, -6.2);
       const seaLabel = `
         <g transform="translate(${seaLblPos.px.toFixed(1)}, ${seaLblPos.py.toFixed(1)}) rotate(${coastAngle})">
-          <text x="0" y="0" text-anchor="middle" fill="${t.seaText}" font-size="13" font-weight="700" letter-spacing="6.5" style="font-style:italic">UNCHARTED WATERS</text>
-          <text x="0" y="13" text-anchor="middle" fill="${t.seaText}" font-size="7.5" font-weight="600" letter-spacing="3" opacity="0.75">EASTERN COASTLINE</text>
+          <text x="0" y="0" text-anchor="middle" fill="${t.seaText}" font-size="${(13 * fs).toFixed(1)}" font-weight="700" letter-spacing="${(6 * Math.min(1.2, fs)).toFixed(1)}" style="font-style:italic">UNCHARTED WATERS</text>
+          <text x="0" y="${(13 * fs).toFixed(1)}" text-anchor="middle" fill="${t.seaText}" font-size="${(7.5 * fs).toFixed(1)}" font-weight="600" letter-spacing="3" opacity="0.78">EASTERN COASTLINE</text>
         </g>`;
 
       document.getElementById('layerOcean').innerHTML = `
@@ -1672,6 +1753,7 @@
       const lg = livePayload?.leagues?.[activeLeagueId];
       if (!lg) return;
       const t = T();
+      const fs = FP().svgScale;
 
       buildSovBar(lg);
       castles = lg.castles.map(c => ({ ...c }));
@@ -1740,7 +1822,7 @@
         <g pointer-events="none">
           <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="10.5" fill="${t.landmarkFill}" fill-opacity="0.92" stroke="${t.landmarkStroke}" stroke-width="1.6" />
           <polygon points="${ox.toFixed(1)},${(oy - 5).toFixed(1)} ${(ox + 5).toFixed(1)},${oy.toFixed(1)} ${ox.toFixed(1)},${(oy + 5).toFixed(1)} ${(ox - 5).toFixed(1)},${oy.toFixed(1)}" fill="${t.landmarkStroke}" />
-          <text x="${ox.toFixed(1)}" y="${(oy + 22).toFixed(1)}" text-anchor="middle" fill="${t.landmarkText}" font-size="8.5" font-weight="700" letter-spacing="1.2" class="castle-label" stroke="${t.labelHalo}" stroke-width="2.8">ZIGGURAT REFUGE (0,0)</text>
+          <text x="${ox.toFixed(1)}" y="${(oy + 15 + 7 * fs).toFixed(1)}" text-anchor="middle" fill="${t.landmarkText}" font-size="${(8.5 * fs).toFixed(1)}" font-weight="700" letter-spacing="1.2" class="castle-label" stroke="${t.labelHalo}" stroke-width="${(2.8 * Math.min(1.35, fs)).toFixed(1)}">ZIGGURAT REFUGE (0,0)</text>
         </g>`;
 
       // 4. Prominent Connecting Castle Links
@@ -1819,11 +1901,13 @@
           </g>`;
       }).join('');
 
-      // 6. Labels Layer
+      // 6. Labels Layer (Scales with A-/Aa/A+ setting)
+      const idFontSize = (8.5 * fs).toFixed(1);
+      const idStrokeW = (2.8 * Math.min(1.4, fs)).toFixed(1);
       document.getElementById('layerLabels').innerHTML = castles.map(c => {
         const sc = getCastleScale(c, maxCmd, maxReq);
-        const yOff = 11.2 * sc + (isAttackable(c) ? 14 : 10);
-        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px.toFixed(1)}" y="${(c.py + yOff).toFixed(1)}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="2.8" font-size="8.5" font-weight="700">#${c.index}</text>`;
+        const yOff = 11.2 * sc + (isAttackable(c) ? 8 : 4) + (6.2 * fs);
+        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px.toFixed(1)}" y="${(c.py + yOff).toFixed(1)}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="${idStrokeW}" font-size="${idFontSize}" font-weight="700">#${c.index}</text>`;
       }).join('');
 
       bindMapInteractions();
@@ -1978,7 +2062,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 5. Hover Tooltip (Enemy Power, Siege Required & Linked Owners)
+    // 5. Hover Tooltip (Extra-Clear Scaling for Easy Reading)
     // -----------------------------------------------------------------------
     function showTooltip(c, event) {
       if (!c) return;
@@ -1997,63 +2081,63 @@
           ? `<span class="font-bold" style="color:#dc2626">H</span>`
           : `<span class="txt-muted">A</span>`;
         return `
-          <div class="flex items-center justify-between gap-2 text-[10px]">
+          <div class="flex items-center justify-between gap-2 tip-mini">
             <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
-              <span class="w-2 h-2 rounded-sm shrink-0 border" style="background:${m.node};border-color:${m.coast}"></span>
+              <span class="w-2.5 h-2.5 rounded-sm shrink-0 border" style="background:${m.node};border-color:${m.coast}"></span>
               <span class="font-bold txt-main">#${nb.index}</span>
               ${hostileTag}
               <span class="txt-sub truncate">${esc(nb.owner)}</span>
             </span>
-            <span class="txt-main shrink-0 font-mono">${fmtShortPower(nb.est_required_power)} req</span>
+            <span class="txt-main shrink-0 font-mono font-semibold">${fmtShortPower(nb.est_required_power)} req</span>
           </div>`;
       }).join('');
 
       tip.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold text-sm txt-title">🏰 Castle #${c.index}</span>
+          <span class="font-bold tip-title txt-title">🏰 Castle #${c.index}</span>
           ${factionBadge(c.faction)}
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px]">
+        <div class="flex flex-wrap items-center justify-between gap-1.5 tip-sub">
           <span class="txt-muted font-mono">${c.block ? `(${esc(c.block)})` : ''}</span>
-          <div class="flex items-center gap-1">${statusBadge(c)} ${extraFlagsHtml(c)}</div>
+          <div class="flex items-center gap-1 flex-wrap">${statusBadge(c)} ${extraFlagsHtml(c)}</div>
         </div>
         <div class="p-2.5 rounded-lg ui-card border space-y-1.5">
-          <div class="flex justify-between gap-2">
-            <span class="txt-muted">Owner:</span>
-            <span class="font-semibold txt-main truncate max-w-[180px]">${esc(c.owner)}</span>
+          <div class="flex justify-between gap-3">
+            <span class="txt-muted shrink-0">Owner:</span>
+            <span class="font-semibold txt-main truncate text-right">${esc(c.owner)}</span>
           </div>
-          <div class="flex justify-between gap-2">
-            <span class="txt-muted">Est. Enemy Power:</span>
+          <div class="flex justify-between gap-3">
+            <span class="txt-muted shrink-0">Est. Enemy Power:</span>
             <span class="font-mono font-bold txt-main">${fmtNum(c.est_enemy_power)}</span>
           </div>
-          <div class="flex justify-between items-center gap-2">
-            <span class="txt-muted">Siege Required (2/3):</span>
+          <div class="flex justify-between items-center gap-2 flex-wrap">
+            <span class="txt-muted shrink-0">Siege Required (2/3):</span>
             <span class="inline-flex items-center gap-1.5">
               <span class="font-mono font-bold txt-title">${fmtNum(c.est_required_power)}</span>
               ${siegeReadinessBadge(c)}
             </span>
           </div>
           <div class="space-y-1 pt-0.5">
-            <div class="flex justify-between text-[11px]">
+            <div class="flex justify-between tip-sub">
               <span class="txt-muted">Strength</span>
               <span class="font-mono font-bold txt-main">${pct.toFixed(1)}% • ${rateText(c.hourly_rate_pp)}</span>
             </div>
-            <div class="w-full h-1.5 rounded-full overflow-hidden" style="background:var(--border-ui)">
+            <div class="w-full h-2 rounded-full overflow-hidden" style="background:var(--border-ui)">
               <div class="h-full" style="width:${pct}%;background:${barCol}"></div>
             </div>
           </div>
         </div>
-        <div class="flex items-center justify-between text-[11px] txt-sub">
+        <div class="flex items-center justify-between tip-sub txt-sub">
           <span>⚔️ <strong class="txt-main">${fmtNum(c.commanders)}</strong> Cmds</span>
           <span>🔗 <strong style="color:${c.hostile_count ? '#dc2626' : '#16a34a'}">${c.hostile_count}</strong> hostile / ${(c.allied_neighbors || []).length} ally</span>
         </div>
         ${adj.length ? `
-          <div class="border-t pt-1.5 space-y-1" style="border-color:var(--border-soft)">
-            <div class="text-[10px] uppercase tracking-wider txt-muted">Linked Castles (${adj.length})</div>
+          <div class="border-t pt-2 space-y-1" style="border-color:var(--border-soft)">
+            <div class="tip-mini uppercase tracking-wider font-semibold txt-muted">Linked Castles (${adj.length})</div>
             ${linkedPreview}
-            ${adj.length > 4 ? `<div class="text-[10px] txt-muted">+${adj.length - 4} more linked...</div>` : ''}
+            ${adj.length > 4 ? `<div class="tip-mini txt-muted">+${adj.length - 4} more linked...</div>` : ''}
           </div>` : ''}
-        <div class="text-[10px] txt-title font-medium text-center border-t pt-1.5" style="border-color:var(--border-soft)">
+        <div class="tip-mini txt-title font-semibold text-center border-t pt-1.5" style="border-color:var(--border-soft)">
           Click castle for full history &amp; linked details
         </div>`;
 
@@ -2064,14 +2148,16 @@
     function positionTooltip(e) {
       const tip = document.getElementById('hoverTooltip');
       const pad = 16;
-      const w = tip.offsetWidth || 320;
-      const h = tip.offsetHeight || 310;
+      const w = tip.offsetWidth || 360;
+      const h = tip.offsetHeight || 340;
       let left = e.clientX + pad;
       let top = e.clientY + pad;
       if (left + w > window.innerWidth - 12) left = e.clientX - w - pad;
       if (top + h > window.innerHeight - 12) top = e.clientY - h - pad;
-      tip.style.left = Math.max(8, left) + 'px';
-      tip.style.top = Math.max(8, top) + 'px';
+      left = Math.max(8, Math.min(left, window.innerWidth - w - 8));
+      top = Math.max(8, Math.min(top, window.innerHeight - h - 8));
+      tip.style.left = left + 'px';
+      tip.style.top = top + 'px';
     }
 
     function hideTooltip() {
@@ -2169,7 +2255,7 @@
           }
           if (af.under_attack_since) {
             const mins = Math.max(0, Math.round((Date.now() - new Date(af.under_attack_since).getTime()) / 60000));
-            const warn = mins >= 120 ? ` <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[10px] font-bold">POSSIBLE STUCK LOCK</span>` : '';
+            const warn = mins >= 120 ? ` <span class="px-1.5 py-0.5 rounded bg-red-600 text-white text-[0.68rem] font-bold">POSSIBLE STUCK LOCK</span>` : '';
             items.push(`<div style="color:${dark ? '#fde68a' : '#9a540c'}">⚔️ Under Attack for <strong>${fmtDuration(mins)}</strong>${warn}</div>`);
           }
           flagTimerHtml = `<div class="p-3 rounded-lg border space-y-1" style="background:${dark ? 'rgba(245,158,11,0.12)' : '#fef6e7'};border-color:${dark ? 'rgba(251,191,36,0.4)' : '#efc37d'}">${items.join('')}</div>`;
@@ -2184,12 +2270,12 @@
             return `
               <button type="button" onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-2.5 rounded-lg ui-card-btn border flex items-center justify-between gap-2 transition" style="${hostile ? 'border-color:#e07a5f' : ''}">
                 <div class="min-w-0">
-                  <div class="font-semibold txt-main">#${nb.index} ${hostile ? '<span class="text-[10px] font-bold" style="color:#dc2626">HOSTILE</span>' : '<span class="text-[10px] font-semibold" style="color:#16a34a">ALLY</span>'}</div>
-                  <div class="text-[11px] txt-sub truncate">${esc(nb.owner)}</div>
+                  <div class="font-semibold txt-main">#${nb.index} ${hostile ? '<span class="text-[0.68rem] font-bold" style="color:#dc2626">HOSTILE</span>' : '<span class="text-[0.68rem] font-semibold" style="color:#16a34a">ALLY</span>'}</div>
+                  <div class="text-[0.74rem] txt-sub truncate">${esc(nb.owner)}</div>
                 </div>
                 <div class="text-right shrink-0">
                   ${factionBadge(nb.faction)}
-                  <div class="text-[10px] txt-muted mt-0.5 font-mono">${fmtShortPower(nb.est_required_power)} req • ${nb.strength_pct}%</div>
+                  <div class="text-[0.68rem] txt-muted mt-0.5 font-mono">${fmtShortPower(nb.est_required_power)} req • ${nb.strength_pct}%</div>
                 </div>
               </button>`;
           }).join('');
@@ -2199,31 +2285,31 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div class="p-3 rounded-xl ui-card border">
-              <div class="text-[10px] uppercase txt-muted">Est. Enemy Power</div>
+              <div class="text-[0.68rem] uppercase txt-muted">Est. Enemy Power</div>
               <div class="text-lg font-mono font-bold txt-main mt-0.5">${fmtNum(c.est_enemy_power)}</div>
-              <div class="text-[10px] txt-muted mt-0.5">100% cap: ${fmtNum(c.est_max_power)}</div>
+              <div class="text-[0.68rem] txt-muted mt-0.5">100% cap: ${fmtNum(c.est_max_power)}</div>
             </div>
             <div class="p-3 rounded-xl ui-card border">
-              <div class="flex items-center justify-between gap-1">
-                <span class="text-[10px] uppercase txt-muted">Siege Required</span>
+              <div class="flex items-center justify-between gap-1 flex-wrap">
+                <span class="text-[0.68rem] uppercase txt-muted">Siege Required</span>
                 ${siegeReadinessBadge(c)}
               </div>
               <div class="text-lg font-mono font-bold txt-title mt-0.5">${fmtNum(c.est_required_power)}</div>
-              <div class="text-[10px] txt-muted mt-0.5">Floor (0%): ${fmtNum(Math.floor((c.est_max_power * 0.10 * 2) / 3))} req</div>
+              <div class="text-[0.68rem] txt-muted mt-0.5">Floor (0%): ${fmtNum(Math.floor((c.est_max_power * 0.10 * 2) / 3))} req</div>
             </div>
           </div>
 
           <div class="p-3.5 rounded-xl ui-card border space-y-2.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="txt-muted">Current Owner</span>
-              <span class="font-bold txt-main">${esc(c.owner)}</span>
+              <span class="font-bold txt-main text-right break-all">${esc(c.owner)}</span>
             </div>
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="txt-muted">Captured At</span>
-              <span class="txt-sub">${fmtLocalTime(c.captured_at)} (${fmtRelative(c.captured_at)})</span>
+              <span class="txt-sub text-right">${fmtLocalTime(c.captured_at)} (${fmtRelative(c.captured_at)})</span>
             </div>
             ${c.block ? `
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="txt-muted">Atlas Coordinates</span>
               <span class="font-mono txt-main">(${esc(c.block)})</span>
             </div>` : ''}
@@ -2240,32 +2326,32 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div class="p-3 rounded-lg ui-card border">
-              <div class="text-[10px] uppercase txt-muted">Stationed Commanders</div>
+              <div class="text-[0.68rem] uppercase txt-muted">Stationed Commanders</div>
               <div class="text-lg font-bold txt-title mt-0.5">${fmtNum(c.commanders)}</div>
             </div>
             <div class="p-3 rounded-lg ui-card border">
-              <div class="text-[10px] uppercase txt-muted">Hourly Attrition</div>
+              <div class="text-[0.68rem] uppercase txt-muted">Hourly Attrition</div>
               <div class="text-lg mt-0.5">${rateText(c.hourly_rate_pp)}</div>
             </div>
             <div class="p-3 rounded-lg ui-card border">
-              <div class="text-[10px] uppercase txt-muted">Hostile Neighbors</div>
+              <div class="text-[0.68rem] uppercase txt-muted">Hostile Neighbors</div>
               <div class="text-lg font-bold mt-0.5" style="color:${c.hostile_count ? '#dc2626' : '#16a34a'}">${c.hostile_count} <span class="text-xs font-normal txt-muted">/ ${adjList.length}</span></div>
             </div>
             <div class="p-3 rounded-lg ui-card border">
-              <div class="text-[10px] uppercase txt-muted">Enemy Border Cmds</div>
+              <div class="text-[0.68rem] uppercase txt-muted">Enemy Border Cmds</div>
               <div class="text-lg font-bold txt-main mt-0.5">${fmtNum(c.enemy_neighbor_commanders)}</div>
             </div>
           </div>
 
-          <div class="p-3 rounded-lg ui-card border text-[11px] txt-sub leading-relaxed space-y-1">
+          <div class="p-3 rounded-lg ui-card border text-[0.74rem] txt-sub leading-relaxed space-y-1">
             <div><strong class="txt-main">Power Model (${c.faction_held_count} castles):</strong> ${fmtNum(c.est_max_power)} × (10% + 90% × ${pct.toFixed(1)}%) = <strong class="txt-main">${fmtNum(c.est_enemy_power)}</strong> • Siege Req = 2/3.</div>
             <div><strong class="txt-main">Hourly Regen:</strong> +0.50 − (${c.hostile_count} hostile × 1.00) + (${fmtNum(c.net_extra_commanders)} net cmds × 0.05) = ${rateText(c.hourly_rate_pp)}</div>
           </div>
 
           <div class="space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider txt-sub">Linked Castles Preview</span>
-              <button type="button" onclick="setDrawerTab('links')" class="text-[11px] txt-title font-semibold hover:underline">View all ${adjList.length} →</button>
+              <span class="text-[0.74rem] font-bold uppercase tracking-wider txt-sub">Linked Castles Preview</span>
+              <button type="button" onclick="setDrawerTab('links')" class="text-[0.74rem] txt-title font-semibold hover:underline">View all ${adjList.length} →</button>
             </div>
             <div class="space-y-1.5">${quickLinksPreview || '<div class="txt-muted">No linked castles in API data.</div>'}</div>
           </div>`;
@@ -2278,22 +2364,22 @@
           if (!items.length) return '';
           return `
             <div class="space-y-2">
-              <div class="text-[11px] font-bold uppercase tracking-wider" style="color:${isHostile ? '#dc2626' : '#16a34a'}">${title} (${items.length})</div>
+              <div class="text-[0.74rem] font-bold uppercase tracking-wider" style="color:${isHostile ? '#dc2626' : '#16a34a'}">${title} (${items.length})</div>
               ${items.map(nb => `
                 <button type="button" onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl ui-card-btn border space-y-2 transition" style="${isHostile ? 'border-color:#e07a5f' : ''}">
-                  <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
                     <span class="font-bold txt-title">🏰 Castle #${nb.index}</span>
-                    <div class="flex items-center gap-1.5">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
+                    <div class="flex items-center gap-1.5 flex-wrap">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
                   </div>
-                  <div class="flex items-center justify-between text-[11px]">
-                    <span class="txt-muted">Owner: <strong class="txt-main">${esc(nb.owner)}</strong></span>
-                    <span class="txt-muted">${fmtRelative(nb.captured_at)}</span>
+                  <div class="flex items-center justify-between text-[0.74rem] gap-2">
+                    <span class="txt-muted truncate">Owner: <strong class="txt-main">${esc(nb.owner)}</strong></span>
+                    <span class="txt-muted shrink-0">${fmtRelative(nb.captured_at)}</span>
                   </div>
-                  <div class="flex items-center justify-between text-[11px] txt-sub pt-1 border-t" style="border-color:var(--border-soft)">
+                  <div class="flex items-center justify-between text-[0.74rem] txt-sub pt-1 border-t gap-2 flex-wrap" style="border-color:var(--border-soft)">
                     <span>Power: <strong class="txt-main font-mono">${fmtNum(nb.est_enemy_power)}</strong></span>
                     <span>Req: <strong class="txt-title font-mono">${fmtNum(nb.est_required_power)}</strong> ${siegeReadinessBadge(nb)}</span>
                   </div>
-                  <div class="flex items-center justify-between text-[10px] txt-muted">
+                  <div class="flex items-center justify-between text-[0.68rem] txt-muted">
                     <span>Strength: ${nb.strength_pct}% (${rateText(nb.hourly_rate_pp)})</span>
                     <span>Cmds: ${fmtNum(nb.commanders)}</span>
                   </div>
@@ -2302,7 +2388,7 @@
         };
 
         body.innerHTML = adjList.length
-          ? `<p class="text-[11px] txt-muted">Click any linked castle below to fly the map directly to it and inspect its neighbors and history.</p>
+          ? `<p class="text-[0.74rem] txt-muted">Click any linked castle below to fly the map directly to it and inspect its neighbors and history.</p>
              ${renderGroup('Hostile Border Castles', hostileLinks, true)}
              ${renderGroup('Allied / Adjacent Castles', alliedLinks, false)}`
           : `<div class="txt-muted py-8 text-center">No adjacent castle links reported for Castle #${c.index}.</div>`;
@@ -2333,19 +2419,19 @@
               const lbl = evLabels[e.type] || esc(e.type);
               let line = '';
               if (e.type === 'faction_flip' || e.type === 'betrayal') {
-                line = `${factionBadge(e.from_faction)} → ${factionBadge(e.to_faction)}<div class="text-[11px] txt-sub mt-1">${esc(e.from_owner)} → <strong class="txt-main">${esc(e.to_owner)}</strong></div>`;
+                line = `${factionBadge(e.from_faction)} → ${factionBadge(e.to_faction)}<div class="text-[0.74rem] txt-sub mt-1">${esc(e.from_owner)} → <strong class="txt-main">${esc(e.to_owner)}</strong></div>`;
               } else if (e.type === 'owner_change') {
-                line = `<div class="text-[11px] txt-sub">${esc(e.from_owner)} → <strong class="txt-main">${esc(e.to_owner)}</strong></div>`;
+                line = `<div class="text-[0.74rem] txt-sub">${esc(e.from_owner)} → <strong class="txt-main">${esc(e.to_owner)}</strong></div>`;
               } else {
                 const dur = e.duration_mins !== null && e.duration_mins !== undefined
                   ? ` • Active <strong class="txt-main">${fmtDuration(e.duration_mins)}</strong>` : '';
-                line = `<div class="text-[11px] txt-sub">Owner: <span class="txt-main">${esc(e.to_owner)}</span>${dur}</div>`;
+                line = `<div class="text-[0.74rem] txt-sub">Owner: <span class="txt-main">${esc(e.to_owner)}</span>${dur}</div>`;
               }
               return `
                 <div class="p-3 rounded-lg ui-card border space-y-1.5">
-                  <div class="flex items-center justify-between gap-2">
-                    <span class="px-2 py-0.5 rounded font-semibold border text-[11px] ui-solid txt-main">${lbl}</span>
-                    <span class="text-[10px] txt-muted">${fmtLocalTime(e.ts)}</span>
+                  <div class="flex items-center justify-between gap-2 flex-wrap">
+                    <span class="px-2 py-0.5 rounded font-semibold border text-[0.74rem] ui-solid txt-main">${lbl}</span>
+                    <span class="text-[0.68rem] txt-muted">${fmtLocalTime(e.ts)}</span>
                   </div>
                   <div>${line}</div>
                 </div>`;
@@ -2355,23 +2441,23 @@
         body.innerHTML = `
           <div class="grid grid-cols-4 gap-2 text-center">
             <div class="p-2 rounded-lg ui-card border">
-              <div class="text-[10px] txt-muted">Flips</div>
+              <div class="text-[0.68rem] txt-muted">Flips</div>
               <div class="text-base font-bold txt-title">${st.flips}</div>
             </div>
             <div class="p-2 rounded-lg ui-card border">
-              <div class="text-[10px] txt-muted">Owners</div>
+              <div class="text-[0.68rem] txt-muted">Owners</div>
               <div class="text-base font-bold txt-main">${st.owner_changes}</div>
             </div>
             <div class="p-2 rounded-lg ui-card border">
-              <div class="text-[10px] txt-muted">Blood Moons</div>
+              <div class="text-[0.68rem] txt-muted">Blood Moons</div>
               <div class="text-base font-bold" style="color:#dc2626">${st.blood_moons}</div>
             </div>
             <div class="p-2 rounded-lg ui-card border">
-              <div class="text-[10px] txt-muted">Sieges</div>
+              <div class="text-[0.68rem] txt-muted">Sieges</div>
               <div class="text-base font-bold" style="color:#d97706">${st.sieges}</div>
             </div>
           </div>
-          <div class="flex items-center justify-between text-[11px] txt-muted">
+          <div class="flex items-center justify-between text-[0.74rem] txt-muted">
             <span>Recorded Events (${hist.events.length})</span>
             <a href="./history.html" class="txt-title font-semibold hover:underline">Full League Log →</a>
           </div>
@@ -2611,7 +2697,10 @@
         saveAlertCfg();
       });
 
-      window.addEventListener('resize', () => applyTransform());
+      window.addEventListener('resize', () => {
+        positionOpenMenuPanels();
+        applyTransform();
+      });
     }
 
     // -----------------------------------------------------------------------
@@ -2673,6 +2762,7 @@
     }
 
     async function init() {
+      applyFontPreset(false);
       applyThemeClass();
       setupCanvasEvents();
       try {
