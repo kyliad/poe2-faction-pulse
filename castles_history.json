@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War Historical Archive",
-    "last_updated_utc": "2026-12-26T03:02:55Z",
+    "last_updated_utc": "2026-12-26T03:12:58Z",
     "default_league": "Conquerors of Wraeclast",
-    "status": "Softcore Trade: 100 castles, 100 coords, 201 links, +1 events | Hardcore Trade: 100 castles, 100 coords, 191 links, +3 events | SSF Softcore: 100 castles, 100 coords, 207 links, +0 events | HC SSF: 96 castles, 96 coords, 191 links, +0 events"
+    "status": "Softcore Trade: 100 castles, 100 coords, 201 links, +2 events | Hardcore Trade: 100 castles, 100 coords, 191 links, +0 events | SSF Softcore: 100 castles, 100 coords, 207 links, +0 events | HC SSF: 96 castles, 96 coords, 191 links, +0 events"
   },
   "leagues": {
     "Conquerors of Wraeclast": {
       "id": "Conquerors of Wraeclast",
       "label": "Softcore Trade",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-26T03:02:55Z",
-      "snapshots_recorded": 264,
+      "last_updated_utc": "2026-12-26T03:12:58Z",
+      "snapshots_recorded": 265,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -3178,9 +3178,53 @@
           "cmd_Karui": 4984,
           "blood_moons": 0,
           "under_attack": 1
+        },
+        {
+          "ts": "2026-12-26T03:12:58Z",
+          "label": "Dec 26 03:12",
+          "Ezomyte": 36,
+          "Maraketh": 35,
+          "Karui": 29,
+          "cmd_Ezomyte": 8124,
+          "cmd_Maraketh": 13837,
+          "cmd_Karui": 4982,
+          "blood_moons": 0,
+          "under_attack": 0
         }
       ],
       "events": [
+        {
+          "id": "2026-12-26T03:12:58Z_8_ua_end",
+          "ts": "2026-12-26T03:12:58Z",
+          "detected_ts": "2026-12-26T03:12:58Z",
+          "type": "attack_end",
+          "castle_index": 8,
+          "castle_type": "Castle",
+          "from_faction": "Maraketh",
+          "to_faction": "Maraketh",
+          "from_owner": "Hitlerv21#1135",
+          "to_owner": "Hitlerv21#1135",
+          "strength_pct": 100.0,
+          "commanders": 1980,
+          "blood_moon": false,
+          "duration_mins": 10
+        },
+        {
+          "id": "2026-12-26T03:12:58Z_48_faction_flip",
+          "ts": "2026-12-26T03:01:28Z",
+          "detected_ts": "2026-12-26T03:12:58Z",
+          "type": "faction_flip",
+          "castle_index": 48,
+          "castle_type": "Castle",
+          "from_faction": "Maraketh",
+          "to_faction": "Ezomyte",
+          "from_owner": "Silver_Key#5559",
+          "to_owner": "Punkowiec#1569",
+          "strength_pct": 99.53,
+          "commanders": 0,
+          "blood_moon": false,
+          "duration_mins": null
+        },
         {
           "id": "2026-12-26T03:02:55Z_8_ua_start",
           "ts": "2026-12-26T03:02:55Z",
@@ -11362,15 +11406,15 @@
         "48": {
           "index": 48,
           "castle_type": "Castle",
-          "current_faction": "Maraketh",
-          "current_owner": "Silver_Key#5559",
-          "current_captured_at": "2026-12-25T20:41:02Z",
-          "flips": 10,
+          "current_faction": "Ezomyte",
+          "current_owner": "Punkowiec#1569",
+          "current_captured_at": "2026-12-26T03:01:28Z",
+          "flips": 11,
           "betrayals": 0,
-          "owner_changes": 10,
+          "owner_changes": 11,
           "blood_moons": 0,
           "sieges": 15,
-          "last_event_ts": "2026-12-25T20:41:02Z"
+          "last_event_ts": "2026-12-26T03:01:28Z"
         },
         "49": {
           "index": 49,
@@ -13590,20 +13634,26 @@
             58
           ],
           "last_capture_ts": "2026-12-26T02:35:51Z"
+        },
+        "Punkowiec#1569": {
+          "account": "Punkowiec#1569",
+          "last_faction": "Ezomyte",
+          "captures": 1,
+          "faction_flips": 1,
+          "castles_taken": [
+            48
+          ],
+          "last_capture_ts": "2026-12-26T03:01:28Z"
         }
       },
-      "active_flags": {
-        "8": {
-          "under_attack_since": "2026-12-26T03:02:55Z"
-        }
-      }
+      "active_flags": {}
     },
     "HC Conquerors of Wraeclast": {
       "id": "HC Conquerors of Wraeclast",
       "label": "Hardcore Trade",
       "tracking_since_utc": "2026-12-24T04:55:15Z",
-      "last_updated_utc": "2026-12-26T03:02:55Z",
-      "snapshots_recorded": 199,
+      "last_updated_utc": "2026-12-26T03:12:58Z",
+      "snapshots_recorded": 200,
       "timeline": [
         {
           "ts": "2026-12-24T04:55:15Z",
@@ -15989,6 +16039,18 @@
           "Karui": 25,
           "cmd_Ezomyte": 71,
           "cmd_Maraketh": 44,
+          "cmd_Karui": 43,
+          "blood_moons": 0,
+          "under_attack": 0
+        },
+        {
+          "ts": "2026-12-26T03:12:58Z",
+          "label": "Dec 26 03:12",
+          "Ezomyte": 34,
+          "Maraketh": 41,
+          "Karui": 25,
+          "cmd_Ezomyte": 71,
+          "cmd_Maraketh": 45,
           "cmd_Karui": 43,
           "blood_moons": 0,
           "under_attack": 0
@@ -19011,8 +19073,8 @@
       "id": "SSF Conquerors of Wraeclast",
       "label": "SSF Softcore",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-26T03:02:55Z",
-      "snapshots_recorded": 264,
+      "last_updated_utc": "2026-12-26T03:12:58Z",
+      "snapshots_recorded": 265,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -22171,6 +22233,18 @@
         {
           "ts": "2026-12-26T03:02:55Z",
           "label": "Dec 26 03:02",
+          "Ezomyte": 39,
+          "Maraketh": 38,
+          "Karui": 23,
+          "cmd_Ezomyte": 127,
+          "cmd_Maraketh": 57,
+          "cmd_Karui": 48,
+          "blood_moons": 0,
+          "under_attack": 0
+        },
+        {
+          "ts": "2026-12-26T03:12:58Z",
+          "label": "Dec 26 03:12",
           "Ezomyte": 39,
           "Maraketh": 38,
           "Karui": 23,
@@ -27322,8 +27396,8 @@
       "id": "HC SSF Conquerors of Wraeclast",
       "label": "HC SSF",
       "tracking_since_utc": "2026-12-21T11:49:07Z",
-      "last_updated_utc": "2026-12-26T03:02:55Z",
-      "snapshots_recorded": 264,
+      "last_updated_utc": "2026-12-26T03:12:58Z",
+      "snapshots_recorded": 265,
       "timeline": [
         {
           "ts": "2026-12-21T11:49:07Z",
@@ -30482,6 +30556,18 @@
         {
           "ts": "2026-12-26T03:02:55Z",
           "label": "Dec 26 03:02",
+          "Ezomyte": 33,
+          "Maraketh": 18,
+          "Karui": 45,
+          "cmd_Ezomyte": 13,
+          "cmd_Maraketh": 7,
+          "cmd_Karui": 7,
+          "blood_moons": 0,
+          "under_attack": 0
+        },
+        {
+          "ts": "2026-12-26T03:12:58Z",
+          "label": "Dec 26 03:12",
           "Ezomyte": 33,
           "Maraketh": 18,
           "Karui": 45,
