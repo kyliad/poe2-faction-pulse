@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War History Archive",
-    "last_updated_utc": "2026-12-27T01:07:15Z",
+    "last_updated_utc": "2026-12-27T01:17:17Z",
     "default_league": "Conquerors of Wraeclast"
   },
   "leagues": {
@@ -4350,18 +4350,27 @@
           "cmd_Karui": 4099
         },
         {
-          "ts": "2026-12-27T01:07:15Z",
-          "label": "Dec 27 01:07",
+          "ts": "2026-12-27T01:17:17Z",
+          "label": "Dec 27 01:17",
           "Ezomyte": 36,
           "Maraketh": 34,
           "Karui": 29,
           "Destroyed": 1,
-          "cmd_Ezomyte": 7324,
-          "cmd_Maraketh": 13741,
-          "cmd_Karui": 4133
+          "cmd_Ezomyte": 7373,
+          "cmd_Maraketh": 13750,
+          "cmd_Karui": 4159
         }
       ],
       "events": [
+        {
+          "ts": "2026-12-27T01:17:17Z",
+          "type": "attack_start",
+          "castle_index": 41,
+          "from_faction": "Karui",
+          "to_faction": "Karui",
+          "from_owner": "saloblade#6275",
+          "to_owner": "saloblade#6275"
+        },
         {
           "ts": "2026-12-27T01:07:15Z",
           "type": "faction_flip",
@@ -16314,7 +16323,7 @@
           "betrayals": 0,
           "owner_changes": 10,
           "blood_moons": 0,
-          "sieges": 6,
+          "sieges": 7,
           "last_event_ts": "2026-12-26T19:22:15Z"
         },
         "42": {
@@ -18868,9 +18877,12 @@
         }
       },
       "active_flags": {
-        "43": {}
+        "43": {},
+        "41": {
+          "under_attack_since": "2026-12-27T01:17:17Z"
+        }
       },
-      "updated_utc": "2026-12-27T01:07:15Z",
+      "updated_utc": "2026-12-27T01:17:17Z",
       "conquerors": {
         "Josh_King#4356": 1,
         "clem_e#7865": 1,
@@ -22466,18 +22478,37 @@
           "cmd_Karui": 36
         },
         {
-          "ts": "2026-12-27T01:07:15Z",
-          "label": "Dec 27 01:07",
+          "ts": "2026-12-27T01:17:17Z",
+          "label": "Dec 27 01:17",
           "Ezomyte": 32,
-          "Maraketh": 44,
-          "Karui": 23,
+          "Maraketh": 43,
+          "Karui": 24,
           "Destroyed": 1,
-          "cmd_Ezomyte": 74,
-          "cmd_Maraketh": 45,
+          "cmd_Ezomyte": 75,
+          "cmd_Maraketh": 44,
           "cmd_Karui": 36
         }
       ],
       "events": [
+        {
+          "ts": "2026-12-27T01:17:17Z",
+          "type": "faction_flip",
+          "castle_index": 80,
+          "from_faction": "Maraketh",
+          "to_faction": "Karui",
+          "from_owner": "NaguaL#2679",
+          "to_owner": "PinkApple#1905"
+        },
+        {
+          "ts": "2026-12-27T01:17:17Z",
+          "type": "attack_end",
+          "castle_index": 80,
+          "from_faction": "Maraketh",
+          "to_faction": "Karui",
+          "from_owner": "NaguaL#2679",
+          "to_owner": "PinkApple#1905",
+          "duration_mins": 10
+        },
         {
           "ts": "2026-12-27T01:07:15Z",
           "type": "attack_start",
@@ -25439,7 +25470,7 @@
           "current_faction": "Maraketh",
           "current_owner": "NaguaL#2679",
           "current_captured_at": "2026-12-22T16:15:02Z",
-          "flips": 0,
+          "flips": 1,
           "betrayals": 0,
           "owner_changes": 0,
           "blood_moons": 0,
@@ -26114,17 +26145,14 @@
         }
       },
       "active_flags": {
-        "7": {},
-        "80": {
-          "under_attack_since": "2026-12-27T01:07:15Z"
-        }
+        "7": {}
       },
-      "updated_utc": "2026-12-27T01:07:15Z",
+      "updated_utc": "2026-12-27T01:17:17Z",
       "conquerors": {
         "1152776715#2387": 1,
         "jannik252#7516": 1,
         "Rakin7#2755": 1,
-        "PinkApple#1905": 1
+        "PinkApple#1905": 2
       }
     },
     "SSF Conquerors of Wraeclast": {
@@ -30472,18 +30500,27 @@
           "cmd_Karui": 55
         },
         {
-          "ts": "2026-12-27T01:07:15Z",
-          "label": "Dec 27 01:07",
+          "ts": "2026-12-27T01:17:17Z",
+          "label": "Dec 27 01:17",
           "Ezomyte": 38,
-          "Maraketh": 34,
-          "Karui": 27,
+          "Maraketh": 35,
+          "Karui": 26,
           "Destroyed": 1,
-          "cmd_Ezomyte": 145,
+          "cmd_Ezomyte": 146,
           "cmd_Maraketh": 48,
-          "cmd_Karui": 55
+          "cmd_Karui": 53
         }
       ],
       "events": [
+        {
+          "ts": "2026-12-27T01:17:17Z",
+          "type": "faction_flip",
+          "castle_index": 87,
+          "from_faction": "Karui",
+          "to_faction": "Maraketh",
+          "from_owner": "Скіф#2200",
+          "to_owner": "ToiletTurtle#5302"
+        },
         {
           "ts": "2026-12-27T00:57:11Z",
           "type": "betrayal",
@@ -35285,7 +35322,7 @@
           "current_faction": "Karui",
           "current_owner": "Скіф#2200",
           "current_captured_at": "2026-12-24T12:45:39Z",
-          "flips": 2,
+          "flips": 3,
           "betrayals": 0,
           "owner_changes": 2,
           "blood_moons": 0,
@@ -36204,14 +36241,15 @@
       "active_flags": {
         "85": {}
       },
-      "updated_utc": "2026-12-27T01:07:15Z",
+      "updated_utc": "2026-12-27T01:17:17Z",
       "conquerors": {
         "VECHNK#1232": 2,
         "..A_A#0225": 1,
         "uafioo": 1,
         "Choco5_reo#3927": 1,
         "kinda2hard#1547": 1,
-        "osiykm#0940": 1
+        "osiykm#0940": 1,
+        "ToiletTurtle#5302": 1
       }
     },
     "HC SSF Conquerors of Wraeclast": {
@@ -40559,13 +40597,13 @@
           "cmd_Karui": 7
         },
         {
-          "ts": "2026-12-27T01:07:15Z",
-          "label": "Dec 27 01:07",
+          "ts": "2026-12-27T01:17:17Z",
+          "label": "Dec 27 01:17",
           "Ezomyte": 35,
           "Maraketh": 18,
           "Karui": 42,
           "Destroyed": 1,
-          "cmd_Ezomyte": 11,
+          "cmd_Ezomyte": 10,
           "cmd_Maraketh": 7,
           "cmd_Karui": 7
         }
@@ -43181,7 +43219,7 @@
       "active_flags": {
         "58": {}
       },
-      "updated_utc": "2026-12-27T01:07:15Z",
+      "updated_utc": "2026-12-27T01:17:17Z",
       "conquerors": {
         "Thailesk#5225": 1,
         "mesten#2204": 1,
