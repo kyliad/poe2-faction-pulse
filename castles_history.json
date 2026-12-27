@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War History Archive",
-    "last_updated_utc": "2026-12-27T04:05:24Z",
+    "last_updated_utc": "2026-12-27T04:15:26Z",
     "default_league": "Conquerors of Wraeclast"
   },
   "leagues": {
@@ -4383,18 +4383,46 @@
           "cmd_Karui": 4524
         },
         {
-          "ts": "2026-12-27T04:05:24Z",
-          "label": "Dec 27 04:05",
-          "Ezomyte": 34,
-          "Maraketh": 36,
+          "ts": "2026-12-27T04:15:26Z",
+          "label": "Dec 27 04:15",
+          "Ezomyte": 35,
+          "Maraketh": 35,
           "Karui": 29,
           "Destroyed": 1,
-          "cmd_Ezomyte": 7819,
-          "cmd_Maraketh": 13843,
-          "cmd_Karui": 4544
+          "cmd_Ezomyte": 7908,
+          "cmd_Maraketh": 13767,
+          "cmd_Karui": 4561
         }
       ],
       "events": [
+        {
+          "ts": "2026-12-27T04:15:26Z",
+          "type": "attack_start",
+          "castle_index": 0,
+          "from_faction": "Ezomyte",
+          "to_faction": "Ezomyte",
+          "from_owner": "RueRue#0023",
+          "to_owner": "RueRue#0023"
+        },
+        {
+          "ts": "2026-12-27T04:15:26Z",
+          "type": "faction_flip",
+          "castle_index": 34,
+          "from_faction": "Maraketh",
+          "to_faction": "Ezomyte",
+          "from_owner": "PikachuGate",
+          "to_owner": "inexus#0079"
+        },
+        {
+          "ts": "2026-12-27T04:15:26Z",
+          "type": "attack_end",
+          "castle_index": 34,
+          "from_faction": "Maraketh",
+          "to_faction": "Ezomyte",
+          "from_owner": "PikachuGate",
+          "to_owner": "inexus#0079",
+          "duration_mins": 10
+        },
         {
           "ts": "2026-12-27T04:05:24Z",
           "type": "attack_start",
@@ -16021,7 +16049,7 @@
           "betrayals": 0,
           "owner_changes": 11,
           "blood_moons": 0,
-          "sieges": 6,
+          "sieges": 7,
           "last_event_ts": "2026-12-26T19:08:16Z"
         },
         "1": {
@@ -16459,7 +16487,7 @@
           "current_faction": "Ezomyte",
           "current_owner": "techno_wizard#4666",
           "current_captured_at": "2026-12-19T18:27:43Z",
-          "flips": 1,
+          "flips": 2,
           "betrayals": 0,
           "owner_changes": 0,
           "blood_moons": 0,
@@ -19109,14 +19137,14 @@
       },
       "active_flags": {
         "43": {},
-        "34": {
-          "under_attack_since": "2026-12-27T04:05:24Z"
-        },
         "70": {
           "under_attack_since": "2026-12-27T04:05:24Z"
+        },
+        "0": {
+          "under_attack_since": "2026-12-27T04:15:26Z"
         }
       },
-      "updated_utc": "2026-12-27T04:05:24Z",
+      "updated_utc": "2026-12-27T04:15:26Z",
       "conquerors": {
         "Josh_King#4356": 1,
         "clem_e#7865": 1,
@@ -19144,7 +19172,8 @@
         "JohnPoe#8083": 1,
         "RueRue#0023": 1,
         "Solomee666#5555": 1,
-        "zhukaaaa#4578": 1
+        "zhukaaaa#4578": 1,
+        "inexus#0079": 1
       }
     },
     "HC Conquerors of Wraeclast": {
@@ -22747,10 +22776,10 @@
           "cmd_Karui": 42
         },
         {
-          "ts": "2026-12-27T04:05:24Z",
-          "label": "Dec 27 04:05",
-          "Ezomyte": 33,
-          "Maraketh": 42,
+          "ts": "2026-12-27T04:15:26Z",
+          "label": "Dec 27 04:15",
+          "Ezomyte": 32,
+          "Maraketh": 43,
           "Karui": 24,
           "Destroyed": 1,
           "cmd_Ezomyte": 73,
@@ -22759,6 +22788,15 @@
         }
       ],
       "events": [
+        {
+          "ts": "2026-12-27T04:15:26Z",
+          "type": "faction_flip",
+          "castle_index": 10,
+          "from_faction": "Ezomyte",
+          "to_faction": "Maraketh",
+          "from_owner": "박태준#2959",
+          "to_owner": "MooHamX#0792"
+        },
         {
           "ts": "2026-12-27T04:05:24Z",
           "type": "attack_end",
@@ -24857,7 +24895,7 @@
           "current_faction": "Ezomyte",
           "current_owner": "박태준#2959",
           "current_captured_at": "2026-12-25T02:23:21Z",
-          "flips": 1,
+          "flips": 2,
           "betrayals": 0,
           "owner_changes": 1,
           "blood_moons": 0,
@@ -26444,13 +26482,14 @@
       "active_flags": {
         "7": {}
       },
-      "updated_utc": "2026-12-27T04:05:24Z",
+      "updated_utc": "2026-12-27T04:15:26Z",
       "conquerors": {
         "1152776715#2387": 1,
         "jannik252#7516": 1,
         "Rakin7#2755": 1,
         "PinkApple#1905": 2,
-        "Petro2000#5553": 1
+        "Petro2000#5553": 1,
+        "MooHamX#0792": 1
       }
     },
     "SSF Conquerors of Wraeclast": {
@@ -30831,15 +30870,15 @@
           "cmd_Karui": 52
         },
         {
-          "ts": "2026-12-27T04:05:24Z",
-          "label": "Dec 27 04:05",
+          "ts": "2026-12-27T04:15:26Z",
+          "label": "Dec 27 04:15",
           "Ezomyte": 38,
           "Maraketh": 36,
           "Karui": 25,
           "Destroyed": 1,
           "cmd_Ezomyte": 153,
           "cmd_Maraketh": 50,
-          "cmd_Karui": 52
+          "cmd_Karui": 53
         }
       ],
       "events": [
@@ -36600,7 +36639,7 @@
       "active_flags": {
         "85": {}
       },
-      "updated_utc": "2026-12-27T04:05:24Z",
+      "updated_utc": "2026-12-27T04:15:26Z",
       "conquerors": {
         "VECHNK#1232": 2,
         "..A_A#0225": 1,
@@ -40990,13 +41029,13 @@
           "cmd_Karui": 7
         },
         {
-          "ts": "2026-12-27T04:05:24Z",
-          "label": "Dec 27 04:05",
+          "ts": "2026-12-27T04:15:26Z",
+          "label": "Dec 27 04:15",
           "Ezomyte": 35,
           "Maraketh": 18,
           "Karui": 42,
           "Destroyed": 1,
-          "cmd_Ezomyte": 11,
+          "cmd_Ezomyte": 12,
           "cmd_Maraketh": 8,
           "cmd_Karui": 7
         }
@@ -43612,7 +43651,7 @@
       "active_flags": {
         "58": {}
       },
-      "updated_utc": "2026-12-27T04:05:24Z",
+      "updated_utc": "2026-12-27T04:15:26Z",
       "conquerors": {
         "Thailesk#5225": 1,
         "mesten#2204": 1,
