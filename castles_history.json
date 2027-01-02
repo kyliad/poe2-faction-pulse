@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War History Archive",
-    "last_updated_utc": "2027-01-02T09:09:25Z",
+    "last_updated_utc": "2027-01-02T09:19:27Z",
     "default_league": "Conquerors of Wraeclast"
   },
   "leagues": {
@@ -6022,18 +6022,66 @@
           "cmd_Karui": 5015
         },
         {
-          "ts": "2027-01-02T09:09:25Z",
-          "label": "Jan 02 09:09",
+          "ts": "2027-01-02T09:19:27Z",
+          "label": "Jan 02 09:19",
           "Ezomyte": 33,
           "Maraketh": 36,
           "Karui": 30,
           "Destroyed": 1,
-          "cmd_Ezomyte": 7470,
-          "cmd_Maraketh": 4339,
-          "cmd_Karui": 5015
+          "cmd_Ezomyte": 7496,
+          "cmd_Maraketh": 4344,
+          "cmd_Karui": 5013
         }
       ],
       "events": [
+        {
+          "ts": "2027-01-02T09:19:27Z",
+          "type": "faction_flip",
+          "castle_index": 20,
+          "from_faction": "Maraketh",
+          "to_faction": "Ezomyte",
+          "from_owner": "t8985330#0602",
+          "to_owner": "DyrusNar#0791"
+        },
+        {
+          "ts": "2027-01-02T09:19:27Z",
+          "type": "attack_end",
+          "castle_index": 26,
+          "from_faction": "Ezomyte",
+          "to_faction": "Ezomyte",
+          "from_owner": "GovnoLord#4394",
+          "to_owner": "GovnoLord#4394",
+          "duration_mins": 10
+        },
+        {
+          "ts": "2027-01-02T09:19:27Z",
+          "type": "faction_flip",
+          "castle_index": 74,
+          "from_faction": "Ezomyte",
+          "to_faction": "Maraketh",
+          "from_owner": "夜煮雨#5206",
+          "to_owner": "rizsfuj"
+        },
+        {
+          "ts": "2027-01-02T09:19:27Z",
+          "type": "attack_end",
+          "castle_index": 74,
+          "from_faction": "Ezomyte",
+          "to_faction": "Maraketh",
+          "from_owner": "夜煮雨#5206",
+          "to_owner": "rizsfuj",
+          "duration_mins": 10
+        },
+        {
+          "ts": "2027-01-02T09:19:27Z",
+          "type": "attack_end",
+          "castle_index": 75,
+          "from_faction": "Maraketh",
+          "to_faction": "Maraketh",
+          "from_owner": "nitscheeeee#8102",
+          "to_owner": "nitscheeeee#8102",
+          "duration_mins": 10
+        },
         {
           "ts": "2027-01-02T09:09:25Z",
           "type": "attack_start",
@@ -37847,86 +37895,6 @@
           "commanders": 8,
           "blood_moon": false,
           "duration_mins": null
-        },
-        {
-          "id": "2026-12-22T20:46:17Z_10_ua_start",
-          "ts": "2026-12-22T20:46:17Z",
-          "detected_ts": "2026-12-22T20:46:17Z",
-          "type": "attack_start",
-          "castle_index": 10,
-          "castle_type": "Standard",
-          "from_faction": "Maraketh",
-          "to_faction": "Maraketh",
-          "from_owner": "OrangeLobo#4535",
-          "to_owner": "OrangeLobo#4535",
-          "strength_pct": 81.5,
-          "commanders": 216,
-          "blood_moon": false,
-          "duration_mins": null
-        },
-        {
-          "id": "2026-12-22T20:46:17Z_40_faction_flip",
-          "ts": "2026-12-22T19:52:03Z",
-          "detected_ts": "2026-12-22T20:46:17Z",
-          "type": "faction_flip",
-          "castle_index": 40,
-          "castle_type": "Standard",
-          "from_faction": "Maraketh",
-          "to_faction": "Ezomyte",
-          "from_owner": "Madimonster#3479",
-          "to_owner": "TopaV#8282",
-          "strength_pct": 97.8,
-          "commanders": 0,
-          "blood_moon": false,
-          "duration_mins": null
-        },
-        {
-          "id": "2026-12-22T20:46:17Z_40_ua_end",
-          "ts": "2026-12-22T20:46:17Z",
-          "detected_ts": "2026-12-22T20:46:17Z",
-          "type": "attack_end",
-          "castle_index": 40,
-          "castle_type": "Standard",
-          "from_faction": "Ezomyte",
-          "to_faction": "Ezomyte",
-          "from_owner": "TopaV#8282",
-          "to_owner": "TopaV#8282",
-          "strength_pct": 97.8,
-          "commanders": 0,
-          "blood_moon": false,
-          "duration_mins": 55
-        },
-        {
-          "id": "2026-12-22T19:51:19Z_40_ua_start",
-          "ts": "2026-12-22T19:51:19Z",
-          "detected_ts": "2026-12-22T19:51:19Z",
-          "type": "attack_start",
-          "castle_index": 40,
-          "castle_type": "Standard",
-          "from_faction": "Maraketh",
-          "to_faction": "Maraketh",
-          "from_owner": "Madimonster#3479",
-          "to_owner": "Madimonster#3479",
-          "strength_pct": 83.9,
-          "commanders": 19,
-          "blood_moon": false,
-          "duration_mins": null
-        },
-        {
-          "id": "2026-12-22T18:52:22Z_24_faction_flip",
-          "ts": "2026-12-22T18:33:03Z",
-          "detected_ts": "2026-12-22T18:52:22Z",
-          "type": "faction_flip",
-          "castle_index": 24,
-          "castle_type": "Standard",
-          "from_faction": "Ezomyte",
-          "to_faction": "Maraketh",
-          "from_owner": "Ishaellis#0103",
-          "to_owner": "Endalay#2304",
-          "strength_pct": 99.8,
-          "commanders": 0,
-          "blood_moon": false,
-          "duration_mins": null
         }
       ],
       "castle_stats": {
@@ -38196,7 +38164,7 @@
           "current_faction": "Ezomyte",
           "current_owner": "LightningNorth#4664",
           "current_captured_at": "2026-12-22T15:20:07Z",
-          "flips": 3,
+          "flips": 4,
           "betrayals": 0,
           "owner_changes": 2,
           "blood_moons": 0,
@@ -38898,7 +38866,7 @@
           "current_faction": "Maraketh",
           "current_owner": "Neixlys#2721",
           "current_captured_at": "2026-12-22T23:42:36Z",
-          "flips": 16,
+          "flips": 17,
           "betrayals": 1,
           "owner_changes": 3,
           "blood_moons": 0,
@@ -41027,18 +40995,9 @@
         }
       },
       "active_flags": {
-        "43": {},
-        "26": {
-          "under_attack_since": "2027-01-02T09:09:25Z"
-        },
-        "74": {
-          "under_attack_since": "2027-01-02T09:09:25Z"
-        },
-        "75": {
-          "under_attack_since": "2027-01-02T09:09:25Z"
-        }
+        "43": {}
       },
-      "updated_utc": "2027-01-02T09:09:25Z",
+      "updated_utc": "2027-01-02T09:19:27Z",
       "conquerors": {
         "Josh_King#4356": 1,
         "clem_e#7865": 1,
@@ -41174,7 +41133,7 @@
         "SEARDER#0130": 1,
         "qustoms#1924": 1,
         "Bosp#2484": 1,
-        "DyrusNar#0791": 3,
+        "DyrusNar#0791": 4,
         "NZNathan#2004": 2,
         "Zmeusss#1527": 1,
         "XiaoYangOoo#2066": 2,
@@ -41478,7 +41437,8 @@
         "Chuunghole": 1,
         "opaser1#6563": 1,
         "MrocznyPasażer#4982": 2,
-        "souldown1#6851": 1
+        "souldown1#6851": 1,
+        "rizsfuj": 1
       }
     },
     "HC Conquerors of Wraeclast": {
@@ -46720,8 +46680,8 @@
           "cmd_Karui": 32
         },
         {
-          "ts": "2027-01-02T09:09:25Z",
-          "label": "Jan 02 09:09",
+          "ts": "2027-01-02T09:19:27Z",
+          "label": "Jan 02 09:19",
           "Ezomyte": 35,
           "Maraketh": 35,
           "Karui": 29,
@@ -52747,7 +52707,7 @@
       "active_flags": {
         "7": {}
       },
-      "updated_utc": "2027-01-02T09:09:25Z",
+      "updated_utc": "2027-01-02T09:19:27Z",
       "conquerors": {
         "1152776715#2387": 1,
         "jannik252#7516": 1,
@@ -58838,13 +58798,13 @@
           "cmd_Karui": 39
         },
         {
-          "ts": "2027-01-02T09:09:25Z",
-          "label": "Jan 02 09:09",
+          "ts": "2027-01-02T09:19:27Z",
+          "label": "Jan 02 09:19",
           "Ezomyte": 40,
           "Maraketh": 32,
           "Karui": 27,
           "Destroyed": 1,
-          "cmd_Ezomyte": 109,
+          "cmd_Ezomyte": 110,
           "cmd_Maraketh": 51,
           "cmd_Karui": 39
         }
@@ -65643,7 +65603,7 @@
       "active_flags": {
         "85": {}
       },
-      "updated_utc": "2027-01-02T09:09:25Z",
+      "updated_utc": "2027-01-02T09:19:27Z",
       "conquerors": {
         "VECHNK#1232": 5,
         "..A_A#0225": 2,
@@ -71706,8 +71666,8 @@
           "cmd_Karui": 3
         },
         {
-          "ts": "2027-01-02T09:09:25Z",
-          "label": "Jan 02 09:09",
+          "ts": "2027-01-02T09:19:27Z",
+          "label": "Jan 02 09:19",
           "Ezomyte": 44,
           "Maraketh": 28,
           "Karui": 26,
@@ -75556,7 +75516,7 @@
       "active_flags": {
         "58": {}
       },
-      "updated_utc": "2027-01-02T09:09:25Z",
+      "updated_utc": "2027-01-02T09:19:27Z",
       "conquerors": {
         "Thailesk#5225": 4,
         "mesten#2204": 4,
