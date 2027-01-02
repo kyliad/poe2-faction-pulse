@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Castle War History Archive",
-    "last_updated_utc": "2027-01-02T16:31:11Z",
+    "last_updated_utc": "2027-01-02T16:41:13Z",
     "default_league": "Conquerors of Wraeclast"
   },
   "leagues": {
@@ -6099,18 +6099,46 @@
           "cmd_Karui": 2559
         },
         {
-          "ts": "2027-01-02T16:31:11Z",
-          "label": "Jan 02 16:31",
-          "Ezomyte": 35,
+          "ts": "2027-01-02T16:41:13Z",
+          "label": "Jan 02 16:41",
+          "Ezomyte": 34,
           "Maraketh": 34,
-          "Karui": 30,
+          "Karui": 31,
           "Destroyed": 1,
-          "cmd_Ezomyte": 10628,
-          "cmd_Maraketh": 3403,
-          "cmd_Karui": 2635
+          "cmd_Ezomyte": 10885,
+          "cmd_Maraketh": 3440,
+          "cmd_Karui": 2652
         }
       ],
       "events": [
+        {
+          "ts": "2027-01-02T16:41:13Z",
+          "type": "attack_start",
+          "castle_index": 8,
+          "from_faction": "Karui",
+          "to_faction": "Karui",
+          "from_owner": "coznix#3255",
+          "to_owner": "coznix#3255"
+        },
+        {
+          "ts": "2027-01-02T16:41:13Z",
+          "type": "faction_flip",
+          "castle_index": 45,
+          "from_faction": "Ezomyte",
+          "to_faction": "Karui",
+          "from_owner": "Haysdnmsa#5643",
+          "to_owner": "aer0plane#4647"
+        },
+        {
+          "ts": "2027-01-02T16:41:13Z",
+          "type": "attack_end",
+          "castle_index": 74,
+          "from_faction": "Ezomyte",
+          "to_faction": "Ezomyte",
+          "from_owner": "夜煮雨#5206",
+          "to_owner": "夜煮雨#5206",
+          "duration_mins": 10
+        },
         {
           "ts": "2027-01-02T16:31:11Z",
           "type": "faction_flip",
@@ -36892,54 +36920,6 @@
           "commanders": 5,
           "blood_moon": false,
           "duration_mins": null
-        },
-        {
-          "id": "2026-12-24T20:10:29Z_4_ua_end",
-          "ts": "2026-12-24T20:10:29Z",
-          "detected_ts": "2026-12-24T20:10:29Z",
-          "type": "attack_end",
-          "castle_index": 4,
-          "castle_type": "Castle",
-          "from_faction": "Ezomyte",
-          "to_faction": "Ezomyte",
-          "from_owner": "Hardyxxx#4367",
-          "to_owner": "Hardyxxx#4367",
-          "strength_pct": 87.73,
-          "commanders": 198,
-          "blood_moon": false,
-          "duration_mins": 20
-        },
-        {
-          "id": "2026-12-24T20:00:25Z_2_ua_end",
-          "ts": "2026-12-24T20:00:25Z",
-          "detected_ts": "2026-12-24T20:00:25Z",
-          "type": "attack_end",
-          "castle_index": 2,
-          "castle_type": "Castle",
-          "from_faction": "Ezomyte",
-          "to_faction": "Ezomyte",
-          "from_owner": "udifog#4855",
-          "to_owner": "udifog#4855",
-          "strength_pct": 90.5,
-          "commanders": 3,
-          "blood_moon": false,
-          "duration_mins": 10
-        },
-        {
-          "id": "2026-12-24T20:00:25Z_8_faction_flip",
-          "ts": "2026-12-24T19:53:19Z",
-          "detected_ts": "2026-12-24T20:00:25Z",
-          "type": "faction_flip",
-          "castle_index": 8,
-          "castle_type": "Castle",
-          "from_faction": "Ezomyte",
-          "to_faction": "Maraketh",
-          "from_owner": "BigPapy#3502",
-          "to_owner": "Hitlerv21#1135",
-          "strength_pct": 99.94,
-          "commanders": 0,
-          "blood_moon": false,
-          "duration_mins": null
         }
       ],
       "castle_stats": {
@@ -37057,7 +37037,7 @@
           "betrayals": 0,
           "owner_changes": 1,
           "blood_moons": 0,
-          "sieges": 40,
+          "sieges": 41,
           "last_event_ts": "2026-12-26T17:48:53Z"
         },
         "9": {
@@ -37534,7 +37514,7 @@
           "current_faction": "Karui",
           "current_owner": "billnyethepieguy#0265",
           "current_captured_at": "2026-12-26T09:58:15Z",
-          "flips": 25,
+          "flips": 26,
           "betrayals": 0,
           "owner_changes": 7,
           "blood_moons": 0,
@@ -40041,15 +40021,15 @@
       },
       "active_flags": {
         "43": {},
-        "74": {
-          "under_attack_since": "2027-01-02T16:31:11Z"
+        "8": {
+          "under_attack_since": "2027-01-02T16:41:13Z"
         }
       },
-      "updated_utc": "2027-01-02T16:31:11Z",
+      "updated_utc": "2027-01-02T16:41:13Z",
       "conquerors": {
         "Josh_King#4356": 1,
         "clem_e#7865": 1,
-        "aer0plane#4647": 5,
+        "aer0plane#4647": 6,
         "Dsfarblarwaggle#7862": 7,
         "Ancient#4276": 1,
         "Luminexx#4494": 1,
@@ -45831,18 +45811,28 @@
           "cmd_Karui": 27
         },
         {
-          "ts": "2027-01-02T16:31:11Z",
-          "label": "Jan 02 16:31",
+          "ts": "2027-01-02T16:41:13Z",
+          "label": "Jan 02 16:41",
           "Ezomyte": 35,
           "Maraketh": 35,
           "Karui": 29,
           "Destroyed": 1,
-          "cmd_Ezomyte": 65,
+          "cmd_Ezomyte": 64,
           "cmd_Maraketh": 44,
           "cmd_Karui": 29
         }
       ],
       "events": [
+        {
+          "ts": "2027-01-02T16:41:13Z",
+          "type": "attack_end",
+          "castle_index": 97,
+          "from_faction": "Ezomyte",
+          "to_faction": "Ezomyte",
+          "from_owner": "xAggRx#2816",
+          "to_owner": "xAggRx#2816",
+          "duration_mins": 10
+        },
         {
           "ts": "2027-01-02T16:31:11Z",
           "type": "attack_start",
@@ -51976,12 +51966,9 @@
         }
       },
       "active_flags": {
-        "7": {},
-        "97": {
-          "under_attack_since": "2027-01-02T16:31:11Z"
-        }
+        "7": {}
       },
-      "updated_utc": "2027-01-02T16:31:11Z",
+      "updated_utc": "2027-01-02T16:41:13Z",
       "conquerors": {
         "1152776715#2387": 1,
         "jannik252#7516": 1,
@@ -58152,18 +58139,37 @@
           "cmd_Karui": 35
         },
         {
-          "ts": "2027-01-02T16:31:11Z",
-          "label": "Jan 02 16:31",
+          "ts": "2027-01-02T16:41:13Z",
+          "label": "Jan 02 16:41",
           "Ezomyte": 39,
-          "Maraketh": 32,
-          "Karui": 28,
+          "Maraketh": 31,
+          "Karui": 29,
           "Destroyed": 1,
           "cmd_Ezomyte": 104,
-          "cmd_Maraketh": 49,
+          "cmd_Maraketh": 44,
           "cmd_Karui": 35
         }
       ],
       "events": [
+        {
+          "ts": "2027-01-02T16:41:13Z",
+          "type": "faction_flip",
+          "castle_index": 34,
+          "from_faction": "Maraketh",
+          "to_faction": "Karui",
+          "from_owner": "Pruonna#7014",
+          "to_owner": "rashanbashan#4981"
+        },
+        {
+          "ts": "2027-01-02T16:41:13Z",
+          "type": "attack_end",
+          "castle_index": 75,
+          "from_faction": "Ezomyte",
+          "to_faction": "Ezomyte",
+          "from_owner": "tom333#4063",
+          "to_owner": "tom333#4063",
+          "duration_mins": 10
+        },
         {
           "ts": "2027-01-02T16:31:11Z",
           "type": "attack_start",
@@ -63385,7 +63391,7 @@
           "current_faction": "Maraketh",
           "current_owner": "Pruonna#7014",
           "current_captured_at": "2026-12-26T09:46:19Z",
-          "flips": 3,
+          "flips": 4,
           "betrayals": 0,
           "owner_changes": 3,
           "blood_moons": 0,
@@ -64991,12 +64997,9 @@
         }
       },
       "active_flags": {
-        "85": {},
-        "75": {
-          "under_attack_since": "2027-01-02T16:31:11Z"
-        }
+        "85": {}
       },
-      "updated_utc": "2027-01-02T16:31:11Z",
+      "updated_utc": "2027-01-02T16:41:13Z",
       "conquerors": {
         "VECHNK#1232": 6,
         "..A_A#0225": 2,
@@ -65021,7 +65024,7 @@
         "chanted#3990": 1,
         "melersky#2048": 2,
         "ActuallyLimiT#7244": 1,
-        "rashanbashan#4981": 2,
+        "rashanbashan#4981": 3,
         "Timbolino#1801": 1,
         "chroniclejsc#7681": 2,
         "TlalocBay#4681": 1,
@@ -71137,8 +71140,8 @@
           "cmd_Karui": 6
         },
         {
-          "ts": "2027-01-02T16:31:11Z",
-          "label": "Jan 02 16:31",
+          "ts": "2027-01-02T16:41:13Z",
+          "label": "Jan 02 16:41",
           "Ezomyte": 44,
           "Maraketh": 26,
           "Karui": 29,
@@ -75078,7 +75081,7 @@
       "active_flags": {
         "58": {}
       },
-      "updated_utc": "2027-01-02T16:31:11Z",
+      "updated_utc": "2027-01-02T16:41:13Z",
       "conquerors": {
         "Thailesk#5225": 4,
         "mesten#2204": 4,
