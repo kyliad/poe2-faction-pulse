@@ -33,7 +33,7 @@
       --scroll-thumb: #c8beae;
       /* Dynamic font-size scaling variables */
       --tip-font: 12.5px;
-      --tip-width: 330px;
+      --tip-width: 345px;
       --drawer-w: 420px;
       --panel-w: 400px;
     }
@@ -217,7 +217,7 @@
       <!-- Floating Top-Left War Room Controls -->
       <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-2 max-w-[calc(100%-4.5rem)] pointer-events-auto">
         <div class="flex items-center ui-panel border rounded-lg px-2.5 py-1">
-          <input id="mapSearch" type="text" placeholder="Find #castle or owner..." class="bg-transparent text-xs txt-main w-36 sm:w-44 focus:outline-none placeholder:opacity-60" />
+          <input id="mapSearch" type="text" placeholder="Find #castle, name, or owner..." class="bg-transparent text-xs txt-main w-44 sm:w-52 focus:outline-none placeholder:opacity-60" />
           <button type="button" onclick="clearSearch()" id="btnClearSearch" class="hidden txt-muted hover:opacity-100 text-xs ml-1">✕</button>
         </div>
 
@@ -261,6 +261,7 @@
           <button id="togSov" type="button" onclick="toggleLayer('sov')" class="px-2 py-0.5 rounded font-semibold transition">Territories</button>
           <button id="togLinks" type="button" onclick="toggleLayer('links')" class="px-2 py-0.5 rounded font-semibold transition">Links</button>
           <button id="togLabels" type="button" onclick="toggleLayer('labels')" class="px-2 py-0.5 rounded font-semibold transition">#IDs</button>
+          <button id="togNames" type="button" onclick="toggleLayer('names')" class="px-2 py-0.5 rounded font-semibold transition" title="Toggle in-game castle names on the map">Names</button>
           <button id="togCoast" type="button" onclick="toggleLayer('coast')" class="px-2 py-0.5 rounded font-semibold transition" title="Toggle Southeast Ocean &amp; Coastline">Coast</button>
           <button id="togUnknown" type="button" onclick="toggleLayer('unknown')" class="px-2 py-0.5 rounded font-semibold transition" title="Toggle The Great Unknown outer semicircle">Unknown</button>
           <button id="togRotate" type="button" onclick="rotateMap()" class="px-2 py-0.5 rounded txt-sub hover:opacity-100 transition" title="Rotate Atlas angle in 45° steps">↻ 45°</button>
@@ -457,13 +458,168 @@
 
   <script>
     // -----------------------------------------------------------------------
+    // Seasonal Castle Name Registry (Primary: ./castle_names.json in repo root)
+    // Edit ./castle_names.json each season to update or add league name maps.
+    // Built-in fallback ensures names still display if JSON is unavailable.
+    // -----------------------------------------------------------------------
+    const DEFAULT_CASTLE_NAMES = {
+      "Conquerors of Wraeclast": {
+            "0": "Hinekora Hold",
+            "1": "Garukhan Manor",
+            "2": "Solerai Manor",
+            "3": "Skothe Stronghold",
+            "4": "Shakari Refuge",
+            "5": "Greatwolf Hold",
+            "6": "Khatal Bastion",
+            "7": "Khatal Keep",
+            "8": "Weylin Bastion",
+            "9": "Tawhoa Keep",
+            "10": "Hinekora Manor",
+            "11": "Skothe Palace",
+            "12": "Khatal Palace",
+            "13": "Valako Stronghold",
+            "14": "Greatwolf Refuge",
+            "15": "Shakari Bastion",
+            "16": "Varashta Acropolis",
+            "17": "Tukohama Acropolis",
+            "18": "Valako Manor",
+            "19": "Craiceann Acropolis",
+            "20": "Varashta Manor",
+            "21": "Rongokurai Keep",
+            "22": "Greatwolf Keep",
+            "23": "Ngamahu Palace",
+            "24": "Skothe Bastion",
+            "25": "Gull Acropolis",
+            "26": "Weylin Stronghold",
+            "27": "Rashi Bastion",
+            "28": "Rigwald Palace",
+            "29": "Tasalio Manor",
+            "30": "Asenath Bastion",
+            "31": "Halani Refuge",
+            "32": "Valako Keep",
+            "33": "Varashta Rampart",
+            "34": "Garukhan Hold",
+            "35": "Greatwolf Stronghold",
+            "36": "Lundara Keep",
+            "37": "Ngamahu Stronghold",
+            "38": "Rashi Hold",
+            "39": "Rashi Manor",
+            "40": "Halani Stronghold",
+            "41": "Skothe Garrison",
+            "42": "Solerai Keep",
+            "43": "Weylin Acropolis",
+            "44": "Lani Hua Stronghold",
+            "45": "Halani Bastion",
+            "46": "Kitava Stronghold",
+            "47": "Varashta Hold",
+            "48": "Craiceann Refuge",
+            "49": "Rigwald Fortress",
+            "50": "Gull Hold",
+            "51": "Gull Fortress",
+            "52": "Fenumus Palace",
+            "53": "Greatwolf Palace",
+            "54": "Tawhoa Manor",
+            "55": "Shakari Acropolis",
+            "56": "Rigwald Bastion",
+            "57": "Lundara Rampart",
+            "58": "Halani Palace",
+            "59": "Varashta Keep",
+            "60": "Shakari Redoubt",
+            "61": "Kitava Hold",
+            "62": "Asenath Keep",
+            "63": "Craiceann Hold",
+            "64": "Garukhan Garrison",
+            "65": "Ngamahu Hold",
+            "66": "Greatwolf Acropolis",
+            "67": "Solerai Refuge",
+            "68": "Greatwolf Fortress",
+            "69": "Sione Manor",
+            "70": "Kitava Redoubt",
+            "71": "Lundara Refuge",
+            "72": "Rongokurai Manor",
+            "73": "Gull Keep",
+            "74": "Lundara Redoubt",
+            "75": "Garukhan Keep",
+            "76": "Ramako Fortress",
+            "77": "Ngamahu Manor",
+            "78": "Craiceann Keep",
+            "80": "Weylin Refuge",
+            "81": "Skothe Keep",
+            "82": "Asenath Hold",
+            "83": "Hinekora Redoubt",
+            "84": "Hrimnor Garrison",
+            "85": "Lani Hua Acropolis",
+            "86": "Hrimnor Keep",
+            "87": "Tawhoa Redoubt",
+            "88": "Tukohama Palace",
+            "89": "Fenumus Refuge",
+            "90": "Solerai Redoubt",
+            "91": "Craiceann Palace",
+            "92": "Craiceann Stronghold",
+            "93": "Greatwolf Garrison",
+            "94": "Lani Hua Palace",
+            "95": "Varashta Bastion",
+            "96": "Tasalio Palace",
+            "97": "Khatal Redoubt",
+            "98": "Skothe Fortress",
+            "99": "Asenath Acropolis"
+      }
+};
+
+    let externalCastleNames = null;
+
+    function resolveCastleName(c, leagueId = activeLeagueId) {
+      if (!c) return '';
+      const rawName = String(c.name || '').trim();
+      if (rawName && !/^(castle\s*)?#?\d+$/i.test(rawName)) {
+        return rawName;
+      }
+      const key = String(c.index);
+      const lookupInSource = (src) => {
+        if (!src || typeof src !== 'object') return '';
+        if (leagueId && src[leagueId] && typeof src[leagueId] === 'object' && src[leagueId][key]) {
+          return String(src[leagueId][key]).trim();
+        }
+        if (src['default'] && typeof src['default'] === 'object' && src['default'][key]) {
+          return String(src['default'][key]).trim();
+        }
+        if (typeof src[key] === 'string' && src[key].trim()) {
+          return src[key].trim();
+        }
+        return '';
+      };
+
+      const fromExternal = lookupInSource(externalCastleNames);
+      if (fromExternal) return fromExternal;
+
+      return lookupInSource(DEFAULT_CASTLE_NAMES);
+    }
+
+    function castleTitleText(c) {
+      if (!c) return '';
+      return c.castle_name ? `${c.castle_name} (#${c.index})` : `Castle #${c.index}`;
+    }
+
+    function castleHeadingHtml(c, titleClass = 'tip-title') {
+      if (!c) return '';
+      if (c.castle_name) {
+        return `
+          <span class="inline-flex items-baseline gap-1.5 min-w-0">
+            <span class="font-bold ${titleClass} txt-title truncate">🏰 ${esc(c.castle_name)}</span>
+            <span class="font-mono text-[0.76rem] font-bold txt-muted shrink-0">#${c.index}</span>
+          </span>`;
+      }
+      return `<span class="font-bold ${titleClass} txt-title">🏰 Castle #${c.index}</span>`;
+    }
+
+    // -----------------------------------------------------------------------
     // Font Size Accessibility Presets (Scales UI, Hover Popup & SVG Map Text)
     // -----------------------------------------------------------------------
     const FONT_PRESETS = [
-      { id: 'normal', label: '100%', rootPx: 16, svgScale: 1.00, tipFontPx: 12.5, tipWidthPx: 330, drawerPx: 420, panelPx: 400 },
-      { id: 'large',  label: '115%', rootPx: 18, svgScale: 1.24, tipFontPx: 14.5, tipWidthPx: 380, drawerPx: 460, panelPx: 430 },
-      { id: 'xlarge', label: '130%', rootPx: 20, svgScale: 1.48, tipFontPx: 16.5, tipWidthPx: 430, drawerPx: 500, panelPx: 465 },
-      { id: 'huge',   label: '145%', rootPx: 22, svgScale: 1.72, tipFontPx: 18.5, tipWidthPx: 480, drawerPx: 545, panelPx: 500 },
+      { id: 'normal', label: '100%', rootPx: 16, svgScale: 1.00, tipFontPx: 12.5, tipWidthPx: 345, drawerPx: 420, panelPx: 400 },
+      { id: 'large',  label: '115%', rootPx: 18, svgScale: 1.24, tipFontPx: 14.5, tipWidthPx: 395, drawerPx: 460, panelPx: 430 },
+      { id: 'xlarge', label: '130%', rootPx: 20, svgScale: 1.48, tipFontPx: 16.5, tipWidthPx: 445, drawerPx: 500, panelPx: 465 },
+      { id: 'huge',   label: '145%', rootPx: 22, svgScale: 1.72, tipFontPx: 18.5, tipWidthPx: 495, drawerPx: 545, panelPx: 500 },
     ];
 
     let fontPresetIdx = (() => {
@@ -590,6 +746,7 @@
         gateFill: '#24212c',
         ringTrack: 'rgba(43, 40, 52, 0.20)',
         labelColor: '#1f2330',
+        labelSubColor: '#3f4252',
         labelHalo: '#f7f3eb',
         compassStroke: 'rgba(110, 100, 88, 0.14)',
         landmarkFill: '#faf6ef',
@@ -634,6 +791,7 @@
         gateFill: '#141722',
         ringTrack: 'rgba(15, 18, 28, 0.62)',
         labelColor: '#f8fafc',
+        labelSubColor: '#e2e8f0',
         labelHalo: '#181b28',
         compassStroke: 'rgba(203, 213, 225, 0.10)',
         landmarkFill: '#1e2231',
@@ -705,6 +863,7 @@
         c.est_enemy_power = enemyPwr;
         c.est_required_power = reqPwr;
         c.faction_held_count = nHeld;
+        c.castle_name = resolveCastleName(c, activeLeagueId);
       }
     }
 
@@ -779,7 +938,8 @@
     let layers = {
       sov: true,
       links: true,
-      labels: true,
+      labels: localStorage.getItem('poe2_sovmap_ids') !== '0',
+      names: localStorage.getItem('poe2_sovmap_names') !== '0',
       coast: localStorage.getItem('poe2_sovmap_coast') !== '0',
       unknown: localStorage.getItem('poe2_sovmap_unknown') !== '0',
     };
@@ -1115,15 +1275,16 @@
     function triggerAlertPing(hits, isTest = false) {
       if (!hits.length) return;
       const top = hits[0];
+      const topTitle = castleTitleText(top);
       const title = isTest
-        ? `🔔 Test Early Warning — Castle #${top.index}`
+        ? `🔔 Test Early Warning — ${topTitle}`
         : hits.length === 1
-          ? `🔔 Castle #${top.index} (${top.faction}) Below Threshold!`
+          ? `🔔 ${topTitle} (${top.faction}) Below Threshold!`
           : `🔔 ${hits.length} Castles Dropped Below Threshold!`;
 
       const body = hits.length === 1
         ? `Owner: ${top.owner} • ${formatAlertMetricValue(top)}`
-        : `Lowest: #${top.index} (${top.faction}) — ${formatAlertMetricValue(top)} (+${hits.length - 1} more)`;
+        : `Lowest: ${topTitle} (${top.faction}) — ${formatAlertMetricValue(top)} (+${hits.length - 1} more)`;
 
       if (alertCfg.sound || isTest) playWarChime();
 
@@ -1152,6 +1313,7 @@
         alertHistory.unshift({
           ts,
           idx: c.index,
+          name: c.castle_name || '',
           faction: c.faction,
           detail: formatAlertMetricValue(c),
         });
@@ -1230,7 +1392,8 @@
       el.innerHTML = alertHistory.map(item => `
         <button type="button" onclick="closeMenuPanels(); selectCastle(${item.idx}, true)" class="w-full text-left p-2 rounded-lg ui-card-btn border flex items-center justify-between gap-2 text-[0.74rem]">
           <div class="min-w-0">
-            <span class="font-bold txt-title">#${item.idx}</span>
+            <span class="font-bold txt-title">${item.name ? esc(item.name) : `Castle #${item.idx}`}</span>
+            ${item.name ? `<span class="font-mono text-[0.68rem] txt-muted ml-1">#${item.idx}</span>` : ''}
             <span class="txt-sub ml-1">${esc(item.faction)}</span>
             <div class="text-[0.68rem] txt-muted truncate">${esc(item.detail)}</div>
           </div>
@@ -1690,7 +1853,7 @@
 
       let passSearch = true;
       if (q) {
-        const hay = `#${c.index} ${c.name} ${c.owner} ${c.faction} ${c.block} ${(c.extra_flags || []).join(' ')}`.toLowerCase();
+        const hay = `#${c.index} ${c.castle_name || ''} ${c.name || ''} ${c.owner} ${c.faction} ${c.block} ${(c.extra_flags || []).join(' ')}`.toLowerCase();
         passSearch = hay.includes(q);
       }
 
@@ -1747,6 +1910,39 @@
         <div class="h-full transition-all" style="width:${(f.Ezomyte.castles / total) * 100}%;background:${ez.node}"></div>
         <div class="h-full transition-all" style="width:${(f.Maraketh.castles / total) * 100}%;background:${mk.node}"></div>
         <div class="h-full transition-all" style="width:${(f.Karui.castles / total) * 100}%;background:${ka.node}"></div>`;
+    }
+
+    function renderLabelsLayer(maxCmd, maxReq) {
+      const t = T();
+      const fs = FP().svgScale;
+      const idFontSize = (8.3 * fs).toFixed(1);
+      const nameFontSize = (6.6 * fs).toFixed(1);
+      const nameOnlyFontSize = (7.2 * fs).toFixed(1);
+      const idStrokeW = (2.8 * Math.min(1.4, fs)).toFixed(1);
+      const nameStrokeW = (2.4 * Math.min(1.35, fs)).toFixed(1);
+      const showId = layers.labels;
+      const showName = layers.names;
+
+      document.getElementById('layerLabels').innerHTML = castles.map(c => {
+        const sc = getCastleScale(c, maxCmd, maxReq);
+        const yOff = 11.2 * sc + (isAttackable(c) ? 8 : 4) + (6.0 * fs);
+        const xStr = c.px.toFixed(1);
+        const yStr = (c.py + yOff).toFixed(1);
+        const cname = c.castle_name || '';
+
+        if (showId && showName && cname) {
+          return `
+            <text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${xStr}" y="${yStr}" text-anchor="middle" stroke="${t.labelHalo}" stroke-width="${idStrokeW}">
+              <tspan x="${xStr}" fill="${t.labelColor}" font-size="${idFontSize}" font-weight="800">#${c.index}</tspan>
+              <tspan x="${xStr}" dy="${(7.8 * fs).toFixed(1)}" fill="${t.labelSubColor}" stroke="${t.labelHalo}" stroke-width="${nameStrokeW}" font-size="${nameFontSize}" font-weight="700">${esc(cname)}</tspan>
+            </text>`;
+        }
+        if (showName && !showId) {
+          const text = cname || `#${c.index}`;
+          return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${xStr}" y="${yStr}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="${nameStrokeW}" font-size="${nameOnlyFontSize}" font-weight="700">${esc(text)}</text>`;
+        }
+        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${xStr}" y="${yStr}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="${idStrokeW}" font-size="${idFontSize}" font-weight="700">#${c.index}</text>`;
+      }).join('');
     }
 
     function renderMap(resetView = true) {
@@ -1901,14 +2097,8 @@
           </g>`;
       }).join('');
 
-      // 6. Labels Layer (Scales with A-/Aa/A+ setting)
-      const idFontSize = (8.5 * fs).toFixed(1);
-      const idStrokeW = (2.8 * Math.min(1.4, fs)).toFixed(1);
-      document.getElementById('layerLabels').innerHTML = castles.map(c => {
-        const sc = getCastleScale(c, maxCmd, maxReq);
-        const yOff = 11.2 * sc + (isAttackable(c) ? 8 : 4) + (6.2 * fs);
-        return `<text class="castle-label pointer-events-none select-none" data-idx="${c.index}" x="${c.px.toFixed(1)}" y="${(c.py + yOff).toFixed(1)}" text-anchor="middle" fill="${t.labelColor}" stroke="${t.labelHalo}" stroke-width="${idStrokeW}" font-size="${idFontSize}" font-weight="700">#${c.index}</text>`;
-      }).join('');
+      // 6. Labels Layer (#IDs + Castle Names, scales with A-/Aa/A+ setting)
+      renderLabelsLayer(maxCmd, maxReq);
 
       bindMapInteractions();
       applyLayerVisibility();
@@ -2080,13 +2270,14 @@
         const hostileTag = nb.faction !== c.faction
           ? `<span class="font-bold" style="color:#dc2626">H</span>`
           : `<span class="txt-muted">A</span>`;
+        const nbLabel = nb.castle_name ? `${esc(nb.castle_name)} · ${esc(nb.owner)}` : esc(nb.owner);
         return `
           <div class="flex items-center justify-between gap-2 tip-mini">
             <span class="inline-flex items-center gap-1.5 min-w-0 truncate">
               <span class="w-2.5 h-2.5 rounded-sm shrink-0 border" style="background:${m.node};border-color:${m.coast}"></span>
-              <span class="font-bold txt-main">#${nb.index}</span>
+              <span class="font-bold txt-main shrink-0">#${nb.index}</span>
               ${hostileTag}
-              <span class="txt-sub truncate">${esc(nb.owner)}</span>
+              <span class="txt-sub truncate">${nbLabel}</span>
             </span>
             <span class="txt-main shrink-0 font-mono font-semibold">${fmtShortPower(nb.est_required_power)} req</span>
           </div>`;
@@ -2094,7 +2285,7 @@
 
       tip.innerHTML = `
         <div class="flex items-center justify-between gap-2">
-          <span class="font-bold tip-title txt-title">🏰 Castle #${c.index}</span>
+          ${castleHeadingHtml(c, 'tip-title')}
           ${factionBadge(c.faction)}
         </div>
         <div class="flex flex-wrap items-center justify-between gap-1.5 tip-sub">
@@ -2225,7 +2416,7 @@
 
     function renderInspector(c) {
       document.getElementById('drawerTitleRow').innerHTML = `
-        <span class="text-base font-bold txt-title">🏰 Castle #${c.index}</span>
+        ${castleHeadingHtml(c, 'text-base')}
         ${factionBadge(c.faction)}
         ${statusBadge(c)}
         ${extraFlagsHtml(c)}`;
@@ -2270,7 +2461,7 @@
             return `
               <button type="button" onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-2.5 rounded-lg ui-card-btn border flex items-center justify-between gap-2 transition" style="${hostile ? 'border-color:#e07a5f' : ''}">
                 <div class="min-w-0">
-                  <div class="font-semibold txt-main">#${nb.index} ${hostile ? '<span class="text-[0.68rem] font-bold" style="color:#dc2626">HOSTILE</span>' : '<span class="text-[0.68rem] font-semibold" style="color:#16a34a">ALLY</span>'}</div>
+                  <div class="font-semibold txt-main truncate">#${nb.index}${nb.castle_name ? ' ' + esc(nb.castle_name) : ''} ${hostile ? '<span class="text-[0.68rem] font-bold ml-1" style="color:#dc2626">HOSTILE</span>' : '<span class="text-[0.68rem] font-semibold ml-1" style="color:#16a34a">ALLY</span>'}</div>
                   <div class="text-[0.74rem] txt-sub truncate">${esc(nb.owner)}</div>
                 </div>
                 <div class="text-right shrink-0">
@@ -2368,7 +2559,7 @@
               ${items.map(nb => `
                 <button type="button" onclick="selectCastle(${nb.index}, true)" class="w-full text-left p-3 rounded-xl ui-card-btn border space-y-2 transition" style="${isHostile ? 'border-color:#e07a5f' : ''}">
                   <div class="flex items-center justify-between gap-2 flex-wrap">
-                    <span class="font-bold txt-title">🏰 Castle #${nb.index}</span>
+                    <span class="font-bold txt-title">🏰 ${nb.castle_name ? `${esc(nb.castle_name)} <span class="font-mono text-[0.72rem] txt-muted">#${nb.index}</span>` : `Castle #${nb.index}`}</span>
                     <div class="flex items-center gap-1.5 flex-wrap">${factionBadge(nb.faction)} ${statusBadge(nb)}</div>
                   </div>
                   <div class="flex items-center justify-between text-[0.74rem] gap-2">
@@ -2391,14 +2582,14 @@
           ? `<p class="text-[0.74rem] txt-muted">Click any linked castle below to fly the map directly to it and inspect its neighbors and history.</p>
              ${renderGroup('Hostile Border Castles', hostileLinks, true)}
              ${renderGroup('Allied / Adjacent Castles', alliedLinks, false)}`
-          : `<div class="txt-muted py-8 text-center">No adjacent castle links reported for Castle #${c.index}.</div>`;
+          : `<div class="txt-muted py-8 text-center">No adjacent castle links reported for ${esc(castleTitleText(c))}.</div>`;
 
       } else {
         if (!hist) {
           body.innerHTML = `
             <div class="p-4 rounded-xl ui-card border txt-sub space-y-2">
               <div class="font-semibold txt-title">History archive not loaded yet</div>
-              <p>Once <code>castles_history.json</code> is generated by your GitHub Action, every flip, betrayal, Blood Moon, and siege for Castle #${c.index} will appear here automatically.</p>
+              <p>Once <code>castles_history.json</code> is generated by your GitHub Action, every flip, betrayal, Blood Moon, and siege for ${esc(castleTitleText(c))} will appear here automatically.</p>
             </div>`;
           return;
         }
@@ -2436,7 +2627,7 @@
                   <div>${line}</div>
                 </div>`;
             }).join('')
-          : `<div class="txt-muted py-6 text-center">No flips or flag changes recorded for Castle #${c.index} since ${fmtLocalTime(hist.since)}.</div>`;
+          : `<div class="txt-muted py-6 text-center">No flips or flag changes recorded for ${esc(castleTitleText(c))} since ${fmtLocalTime(hist.since)}.</div>`;
 
         body.innerHTML = `
           <div class="grid grid-cols-4 gap-2 text-center">
@@ -2521,7 +2712,7 @@
       document.getElementById('layerTerritories').style.display = layers.sov ? '' : 'none';
       document.getElementById('layerTerritoryBorders').style.display = layers.sov ? '' : 'none';
       document.getElementById('layerLinks').style.display = layers.links ? '' : 'none';
-      document.getElementById('layerLabels').style.display = layers.labels ? '' : 'none';
+      document.getElementById('layerLabels').style.display = (layers.labels || layers.names) ? '' : 'none';
       document.getElementById('layerOcean').style.display = layers.coast ? '' : 'none';
       document.getElementById('layerGreatUnknown').style.display = layers.unknown ? '' : 'none';
 
@@ -2539,17 +2730,26 @@
       setBtn('togSov', layers.sov);
       setBtn('togLinks', layers.links);
       setBtn('togLabels', layers.labels);
+      setBtn('togNames', layers.names);
       setBtn('togCoast', layers.coast);
       setBtn('togUnknown', layers.unknown);
     }
 
     function toggleLayer(key) {
       layers[key] = !layers[key];
+      if (key === 'labels') localStorage.setItem('poe2_sovmap_ids', layers.labels ? '1' : '0');
+      if (key === 'names') localStorage.setItem('poe2_sovmap_names', layers.names ? '1' : '0');
       if (key === 'coast') localStorage.setItem('poe2_sovmap_coast', layers.coast ? '1' : '0');
       if (key === 'unknown') localStorage.setItem('poe2_sovmap_unknown', layers.unknown ? '1' : '0');
 
       if (key === 'coast' && livePayload) {
         renderMap(false);
+      } else if ((key === 'labels' || key === 'names') && castles.length) {
+        const maxCmd = Math.max(10, ...castles.map(c => c.commanders || 0));
+        const maxReq = Math.max(100000, ...castles.map(c => c.est_required_power || 0));
+        renderLabelsLayer(maxCmd, maxReq);
+        applyLayerVisibility();
+        updateVisualHighlights();
       } else {
         applyLayerVisibility();
       }
@@ -2708,10 +2908,14 @@
     // -----------------------------------------------------------------------
     async function loadData(isInitial = false) {
       const fetchOpts = isInitial ? {} : { cache: 'no-cache' };
-      const [liveRes, histRes] = await Promise.allSettled([
+      const reqs = [
         fetch('./castles_data.json', fetchOpts),
         fetch('./castles_history.json', fetchOpts),
-      ]);
+      ];
+      if (isInitial) {
+        reqs.push(fetch('./castle_names.json', fetchOpts));
+      }
+      const [liveRes, histRes, namesRes] = await Promise.allSettled(reqs);
 
       if (liveRes.status !== 'fulfilled' || !liveRes.value.ok) {
         if (isInitial) throw new Error(`Could not load castles_data.json (HTTP ${liveRes.value?.status || 'ERR'})`);
@@ -2723,6 +2927,11 @@
 
       if (histRes.status === 'fulfilled' && histRes.value.ok) {
         historyPayload = await histRes.value.json();
+      }
+      if (namesRes && namesRes.status === 'fulfilled' && namesRes.value.ok) {
+        try {
+          externalCastleNames = await namesRes.value.json();
+        } catch (_) {}
       }
 
       const changed = isInitial || nextUpdated !== lastLiveUpdatedUtc;
