@@ -1,17 +1,17 @@
 {
   "meta": {
     "title": "PoE 2 1.0 Live Castle War Telemetry",
-    "last_updated_utc": "2027-01-02T11:09:57Z",
+    "last_updated_utc": "2027-01-02T11:20:00Z",
     "next_update_note": "Auto-synced from GGG Endgame Castles API",
     "default_league": "Conquerors of Wraeclast",
-    "status": "Softcore Trade: 99 active (EZ 31 / MK 38 / KA 30 / ☢ 1) | Hardcore Trade: 99 active (EZ 36 / MK 34 / KA 29 / ☢ 1) | SSF Softcore: 99 active (EZ 41 / MK 32 / KA 26 / ☢ 1) | HC SSF: 98 active (EZ 44 / MK 28 / KA 26 / ☢ 1)"
+    "status": "Softcore Trade: 99 active (EZ 32 / MK 37 / KA 30 / ☢ 1) | Hardcore Trade: 99 active (EZ 36 / MK 34 / KA 29 / ☢ 1) | SSF Softcore: 99 active (EZ 41 / MK 32 / KA 26 / ☢ 1) | HC SSF: 98 active (EZ 44 / MK 28 / KA 26 / ☢ 1)"
   },
   "leagues": {
     "Conquerors of Wraeclast": {
       "id": "Conquerors of Wraeclast",
       "label": "Softcore Trade",
       "source_url": "https://web.poecdn.com/api/endgame-castles/Conquerors%20of%20Wraeclast",
-      "updated_utc": "2027-01-02T11:09:57Z",
+      "updated_utc": "2027-01-02T11:20:00Z",
       "detected_fields": [
         "account",
         "adjacent_castle_indices",
@@ -30,57 +30,57 @@
         "destroyed_indices": [
           43
         ],
-        "total_commanders": 15333,
-        "unique_owners": 88,
+        "total_commanders": 15400,
+        "unique_owners": 87,
         "total_blood_moons": 0,
         "total_under_attack": 3,
         "factions": {
           "Ezomyte": {
-            "castles": 31,
-            "castle_share_pct": 31.3,
-            "iir_bonus_pct": 31,
-            "commanders": 7310,
-            "commander_share_pct": 47.7,
+            "castles": 32,
+            "castle_share_pct": 32.3,
+            "iir_bonus_pct": 32,
+            "commanders": 7360,
+            "commander_share_pct": 47.8,
             "border_castles": 12,
-            "interior_castles": 19,
-            "border_commanders": 4882,
-            "interior_commanders": 2428,
+            "interior_castles": 20,
+            "border_commanders": 1633,
+            "interior_commanders": 5727,
             "avg_strength_pct": 99.6,
+            "blood_moons": 0,
+            "under_attack": 1,
+            "bleeding_castles": 3,
+            "castle_types": {
+              "Standard": 32
+            }
+          },
+          "Maraketh": {
+            "castles": 37,
+            "castle_share_pct": 37.4,
+            "iir_bonus_pct": 37,
+            "commanders": 3784,
+            "commander_share_pct": 24.6,
+            "border_castles": 7,
+            "interior_castles": 30,
+            "border_commanders": 1586,
+            "interior_commanders": 2198,
+            "avg_strength_pct": 99.5,
             "blood_moons": 0,
             "under_attack": 2,
             "bleeding_castles": 3,
             "castle_types": {
-              "Standard": 31
-            }
-          },
-          "Maraketh": {
-            "castles": 38,
-            "castle_share_pct": 38.4,
-            "iir_bonus_pct": 38,
-            "commanders": 3785,
-            "commander_share_pct": 24.7,
-            "border_castles": 7,
-            "interior_castles": 31,
-            "border_commanders": 1157,
-            "interior_commanders": 2628,
-            "avg_strength_pct": 99.5,
-            "blood_moons": 0,
-            "under_attack": 1,
-            "bleeding_castles": 4,
-            "castle_types": {
-              "Standard": 38
+              "Standard": 37
             }
           },
           "Karui": {
             "castles": 30,
             "castle_share_pct": 30.3,
             "iir_bonus_pct": 30,
-            "commanders": 4238,
+            "commanders": 4256,
             "commander_share_pct": 27.6,
             "border_castles": 7,
             "interior_castles": 23,
-            "border_commanders": 567,
-            "interior_commanders": 3671,
+            "border_commanders": 572,
+            "interior_commanders": 3684,
             "avg_strength_pct": 98.4,
             "blood_moons": 0,
             "under_attack": 0,
@@ -91,6 +91,20 @@
           }
         },
         "top_accounts": [
+          {
+            "account": "bagdadiraq#2863",
+            "faction": "Ezomyte",
+            "castles_held": 3,
+            "castle_indexes": [
+              48,
+              49,
+              71
+            ],
+            "total_commanders": 108,
+            "blood_moon_castles": 0,
+            "under_attack_castles": 0,
+            "latest_capture": "2027-01-02T11:13:54Z"
+          },
           {
             "account": "Tetri0n#1139",
             "faction": "Maraketh",
@@ -114,7 +128,7 @@
               15,
               80
             ],
-            "total_commanders": 56,
+            "total_commanders": 57,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T22:45:14Z"
@@ -127,7 +141,7 @@
               2,
               24
             ],
-            "total_commanders": 977,
+            "total_commanders": 985,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-28T19:23:11Z"
@@ -153,7 +167,7 @@
               3,
               90
             ],
-            "total_commanders": 271,
+            "total_commanders": 268,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-21T13:21:35Z"
@@ -179,23 +193,10 @@
               13,
               27
             ],
-            "total_commanders": 127,
+            "total_commanders": 126,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-02T06:21:07Z"
-          },
-          {
-            "account": "bagdadiraq#2863",
-            "faction": "Ezomyte",
-            "castles_held": 2,
-            "castle_indexes": [
-              49,
-              71
-            ],
-            "total_commanders": 107,
-            "blood_moon_castles": 0,
-            "under_attack_castles": 0,
-            "latest_capture": "2027-01-01T18:02:39Z"
           },
           {
             "account": "NZNathan#2004",
@@ -217,9 +218,9 @@
             "castle_indexes": [
               68
             ],
-            "total_commanders": 3256,
+            "total_commanders": 3273,
             "blood_moon_castles": 0,
-            "under_attack_castles": 1,
+            "under_attack_castles": 0,
             "latest_capture": "2027-01-01T03:55:04Z"
           },
           {
@@ -229,7 +230,7 @@
             "castle_indexes": [
               18
             ],
-            "total_commanders": 1993,
+            "total_commanders": 2001,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-31T17:53:00Z"
@@ -253,7 +254,7 @@
             "castle_indexes": [
               55
             ],
-            "total_commanders": 558,
+            "total_commanders": 561,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T11:44:25Z"
@@ -265,7 +266,7 @@
             "castle_indexes": [
               8
             ],
-            "total_commanders": 447,
+            "total_commanders": 450,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T08:35:13Z"
@@ -277,7 +278,7 @@
             "castle_indexes": [
               1
             ],
-            "total_commanders": 444,
+            "total_commanders": 447,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T13:04:07Z"
@@ -289,9 +290,9 @@
             "castle_indexes": [
               75
             ],
-            "total_commanders": 432,
+            "total_commanders": 435,
             "blood_moon_castles": 0,
-            "under_attack_castles": 0,
+            "under_attack_castles": 1,
             "latest_capture": "2027-01-01T23:57:54Z"
           },
           {
@@ -301,7 +302,7 @@
             "castle_indexes": [
               0
             ],
-            "total_commanders": 359,
+            "total_commanders": 375,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-02T01:25:56Z"
@@ -313,7 +314,7 @@
             "castle_indexes": [
               30
             ],
-            "total_commanders": 305,
+            "total_commanders": 306,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-30T21:24:43Z"
@@ -325,7 +326,7 @@
             "castle_indexes": [
               6
             ],
-            "total_commanders": 279,
+            "total_commanders": 281,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T05:58:45Z"
@@ -349,10 +350,22 @@
             "castle_indexes": [
               93
             ],
-            "total_commanders": 199,
+            "total_commanders": 200,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-31T21:05:17Z"
+          },
+          {
+            "account": "PrimoOfficial#0933",
+            "faction": "Maraketh",
+            "castles_held": 1,
+            "castle_indexes": [
+              10
+            ],
+            "total_commanders": 185,
+            "blood_moon_castles": 0,
+            "under_attack_castles": 0,
+            "latest_capture": "2027-01-01T16:29:00Z"
           },
           {
             "account": "dfgw0w#2967",
@@ -361,7 +374,7 @@
             "castle_indexes": [
               39
             ],
-            "total_commanders": 186,
+            "total_commanders": 184,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-27T18:00:16Z"
@@ -375,20 +388,8 @@
             ],
             "total_commanders": 181,
             "blood_moon_castles": 0,
-            "under_attack_castles": 1,
-            "latest_capture": "2026-12-27T20:29:35Z"
-          },
-          {
-            "account": "PrimoOfficial#0933",
-            "faction": "Maraketh",
-            "castles_held": 1,
-            "castle_indexes": [
-              10
-            ],
-            "total_commanders": 181,
-            "blood_moon_castles": 0,
             "under_attack_castles": 0,
-            "latest_capture": "2027-01-01T16:29:00Z"
+            "latest_capture": "2026-12-27T20:29:35Z"
           },
           {
             "account": "TheRage17#5526",
@@ -397,7 +398,7 @@
             "castle_indexes": [
               34
             ],
-            "total_commanders": 167,
+            "total_commanders": 170,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T19:00:17Z"
@@ -409,7 +410,7 @@
             "castle_indexes": [
               73
             ],
-            "total_commanders": 166,
+            "total_commanders": 164,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-31T02:12:32Z"
@@ -421,7 +422,7 @@
             "castle_indexes": [
               21
             ],
-            "total_commanders": 147,
+            "total_commanders": 149,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T22:15:14Z"
@@ -433,7 +434,7 @@
             "castle_indexes": [
               16
             ],
-            "total_commanders": 142,
+            "total_commanders": 143,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-30T22:37:17Z"
@@ -445,7 +446,7 @@
             "castle_indexes": [
               44
             ],
-            "total_commanders": 132,
+            "total_commanders": 133,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-30T00:08:07Z"
@@ -457,7 +458,7 @@
             "castle_indexes": [
               60
             ],
-            "total_commanders": 121,
+            "total_commanders": 122,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T16:52:48Z"
@@ -469,7 +470,7 @@
             "castle_indexes": [
               86
             ],
-            "total_commanders": 120,
+            "total_commanders": 121,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-20T13:33:24Z"
@@ -517,7 +518,7 @@
             "castle_indexes": [
               33
             ],
-            "total_commanders": 90,
+            "total_commanders": 89,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-20T12:52:27Z"
@@ -529,7 +530,7 @@
             "castle_indexes": [
               59
             ],
-            "total_commanders": 86,
+            "total_commanders": 87,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2026-12-13T12:44:28Z"
@@ -577,7 +578,7 @@
             "castle_indexes": [
               50
             ],
-            "total_commanders": 81,
+            "total_commanders": 82,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T05:14:46Z"
@@ -589,19 +590,19 @@
             "name": "Castle #68",
             "faction": "Ezomyte",
             "owner": "NotTyke#5899",
-            "commanders": 3256,
+            "commanders": 3273,
             "strength_pct": 100.0,
-            "is_border": true,
-            "hostile_count": 1,
-            "hourly_rate_pp": 161.35,
-            "status": "Under Attack"
+            "is_border": false,
+            "hostile_count": 0,
+            "hourly_rate_pp": 0.5,
+            "status": "Safe Interior"
           },
           {
             "index": 18,
             "name": "Castle #18",
             "faction": "Karui",
             "owner": "Torofu#4762",
-            "commanders": 1993,
+            "commanders": 2001,
             "strength_pct": 100.0,
             "is_border": false,
             "hostile_count": 0,
@@ -613,11 +614,11 @@
             "name": "Castle #2",
             "faction": "Maraketh",
             "owner": "Endalay#2304",
-            "commanders": 922,
+            "commanders": 930,
             "strength_pct": 100.0,
             "is_border": true,
             "hostile_count": 1,
-            "hourly_rate_pp": 45.55,
+            "hourly_rate_pp": 45.9,
             "status": "Fortifying"
           },
           {
@@ -637,11 +638,11 @@
             "name": "Castle #55",
             "faction": "Ezomyte",
             "owner": "Levelcoop#1792",
-            "commanders": 558,
+            "commanders": 561,
             "strength_pct": 100.0,
             "is_border": true,
-            "hostile_count": 2,
-            "hourly_rate_pp": 25.4,
+            "hostile_count": 1,
+            "hourly_rate_pp": 27.5,
             "status": "Fortifying"
           },
           {
@@ -649,11 +650,11 @@
             "name": "Castle #8",
             "faction": "Karui",
             "owner": "coznix#3255",
-            "commanders": 447,
+            "commanders": 450,
             "strength_pct": 100.0,
             "is_border": true,
             "hostile_count": 1,
-            "hourly_rate_pp": 20.35,
+            "hourly_rate_pp": 20.45,
             "status": "Fortifying"
           },
           {
@@ -661,7 +662,7 @@
             "name": "Castle #1",
             "faction": "Ezomyte",
             "owner": "SyiniT#4375",
-            "commanders": 444,
+            "commanders": 447,
             "strength_pct": 100.0,
             "is_border": false,
             "hostile_count": 0,
@@ -673,19 +674,19 @@
             "name": "Castle #75",
             "faction": "Maraketh",
             "owner": "nitscheeeee#8102",
-            "commanders": 432,
+            "commanders": 435,
             "strength_pct": 100.0,
-            "is_border": false,
-            "hostile_count": 0,
-            "hourly_rate_pp": 0.5,
-            "status": "Safe Interior"
+            "is_border": true,
+            "hostile_count": 1,
+            "hourly_rate_pp": 21.2,
+            "status": "Under Attack"
           },
           {
             "index": 0,
             "name": "Castle #0",
             "faction": "Ezomyte",
             "owner": "dogfamous#2656",
-            "commanders": 359,
+            "commanders": 375,
             "strength_pct": 100.0,
             "is_border": false,
             "hostile_count": 0,
@@ -697,7 +698,7 @@
             "name": "Castle #30",
             "faction": "Karui",
             "owner": "ICEWIND#8771",
-            "commanders": 305,
+            "commanders": 306,
             "strength_pct": 100.0,
             "is_border": false,
             "hostile_count": 0,
@@ -721,11 +722,11 @@
             "name": "Castle #6",
             "faction": "Ezomyte",
             "owner": "antz#8140",
-            "commanders": 279,
+            "commanders": 281,
             "strength_pct": 100.0,
             "is_border": true,
             "hostile_count": 1,
-            "hourly_rate_pp": 12.9,
+            "hourly_rate_pp": 13.0,
             "status": "Fortifying"
           },
           {
@@ -745,7 +746,7 @@
             "name": "Castle #3",
             "faction": "Karui",
             "owner": "zhenya_unbegaun#4090",
-            "commanders": 233,
+            "commanders": 230,
             "strength_pct": 100.0,
             "is_border": false,
             "hostile_count": 0,
@@ -757,7 +758,7 @@
             "name": "Castle #93",
             "faction": "Maraketh",
             "owner": "Pawuloniarz#7206",
-            "commanders": 199,
+            "commanders": 200,
             "strength_pct": 100.0,
             "is_border": false,
             "hostile_count": 0,
@@ -765,27 +766,27 @@
             "status": "Safe Interior"
           },
           {
-            "index": 39,
-            "name": "Castle #39",
-            "faction": "Ezomyte",
-            "owner": "dfgw0w#2967",
-            "commanders": 186,
-            "strength_pct": 100.0,
-            "is_border": true,
-            "hostile_count": 2,
-            "hourly_rate_pp": 7.6,
-            "status": "Fortifying"
-          },
-          {
             "index": 10,
             "name": "Castle #10",
             "faction": "Maraketh",
             "owner": "PrimoOfficial#0933",
-            "commanders": 181,
+            "commanders": 185,
             "strength_pct": 100.0,
             "is_border": true,
             "hostile_count": 1,
-            "hourly_rate_pp": 8.5,
+            "hourly_rate_pp": 8.65,
+            "status": "Fortifying"
+          },
+          {
+            "index": 39,
+            "name": "Castle #39",
+            "faction": "Ezomyte",
+            "owner": "dfgw0w#2967",
+            "commanders": 184,
+            "strength_pct": 100.0,
+            "is_border": true,
+            "hostile_count": 2,
+            "hourly_rate_pp": 7.5,
             "status": "Fortifying"
           },
           {
@@ -798,7 +799,19 @@
             "is_border": false,
             "hostile_count": 0,
             "hourly_rate_pp": 0.5,
-            "status": "Under Attack"
+            "status": "Safe Interior"
+          },
+          {
+            "index": 34,
+            "name": "Castle #34",
+            "faction": "Ezomyte",
+            "owner": "TheRage17#5526",
+            "commanders": 170,
+            "strength_pct": 100.0,
+            "is_border": false,
+            "hostile_count": 0,
+            "hourly_rate_pp": 0.5,
+            "status": "Safe Interior"
           },
           {
             "index": 62,
@@ -811,73 +824,61 @@
             "hostile_count": 0,
             "hourly_rate_pp": 0.5,
             "status": "Safe Interior"
-          },
-          {
-            "index": 34,
-            "name": "Castle #34",
-            "faction": "Ezomyte",
-            "owner": "TheRage17#5526",
-            "commanders": 167,
-            "strength_pct": 100.0,
-            "is_border": false,
-            "hostile_count": 0,
-            "hourly_rate_pp": 0.5,
-            "status": "Safe Interior"
           }
         ],
         "flashpoints": [
-          {
-            "index": 51,
-            "name": "Castle #51",
-            "faction": "Maraketh",
-            "owner": "BossSmiles#6805",
-            "castle_type": "Standard",
-            "strength_pct": 84.1,
-            "commanders": 4,
-            "hostile_count": 6,
-            "hourly_rate_pp": -5.5,
-            "blood_moon": false,
-            "under_attack": true,
-            "status": "Under Attack"
-          },
-          {
-            "index": 11,
-            "name": "Castle #11",
-            "faction": "Ezomyte",
-            "owner": "udifog#4855",
-            "castle_type": "Standard",
-            "strength_pct": 100.0,
-            "commanders": 181,
-            "hostile_count": 0,
-            "hourly_rate_pp": 0.5,
-            "blood_moon": false,
-            "under_attack": true,
-            "status": "Under Attack"
-          },
-          {
-            "index": 68,
-            "name": "Castle #68",
-            "faction": "Ezomyte",
-            "owner": "NotTyke#5899",
-            "castle_type": "Standard",
-            "strength_pct": 100.0,
-            "commanders": 3256,
-            "hostile_count": 1,
-            "hourly_rate_pp": 161.35,
-            "blood_moon": false,
-            "under_attack": true,
-            "status": "Under Attack"
-          },
           {
             "index": 9,
             "name": "Castle #9",
             "faction": "Ezomyte",
             "owner": "monkey_D_lufy#1111",
             "castle_type": "Standard",
-            "strength_pct": 98.3,
-            "commanders": 1,
+            "strength_pct": 97.9,
+            "commanders": 2,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
+            "blood_moon": false,
+            "under_attack": true,
+            "status": "Under Attack"
+          },
+          {
+            "index": 26,
+            "name": "Castle #26",
+            "faction": "Maraketh",
+            "owner": "OvercastJewel13#4909",
+            "castle_type": "Standard",
+            "strength_pct": 99.5,
+            "commanders": 1,
+            "hostile_count": 2,
+            "hourly_rate_pp": -1.5,
+            "blood_moon": false,
+            "under_attack": true,
+            "status": "Under Attack"
+          },
+          {
+            "index": 75,
+            "name": "Castle #75",
+            "faction": "Maraketh",
+            "owner": "nitscheeeee#8102",
+            "castle_type": "Standard",
+            "strength_pct": 100.0,
+            "commanders": 435,
+            "hostile_count": 1,
+            "hourly_rate_pp": 21.2,
+            "blood_moon": false,
+            "under_attack": true,
+            "status": "Under Attack"
+          },
+          {
+            "index": 51,
+            "name": "Castle #51",
+            "faction": "Maraketh",
+            "owner": "BossSmiles#6805",
+            "castle_type": "Standard",
+            "strength_pct": 83.3,
+            "commanders": 4,
+            "hostile_count": 6,
+            "hourly_rate_pp": -5.5,
             "blood_moon": false,
             "under_attack": false,
             "status": "Bleeding"
@@ -888,8 +889,8 @@
             "faction": "Karui",
             "owner": "7036#6544",
             "castle_type": "Standard",
-            "strength_pct": 81.4,
-            "commanders": 41,
+            "strength_pct": 81.1,
+            "commanders": 42,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
             "blood_moon": false,
@@ -902,22 +903,8 @@
             "faction": "Karui",
             "owner": "Jomothy#4204",
             "castle_type": "Standard",
-            "strength_pct": 95.0,
+            "strength_pct": 94.8,
             "commanders": 6,
-            "hostile_count": 2,
-            "hourly_rate_pp": -1.5,
-            "blood_moon": false,
-            "under_attack": false,
-            "status": "Bleeding"
-          },
-          {
-            "index": 48,
-            "name": "Castle #48",
-            "faction": "Maraketh",
-            "owner": "souldown1#6851",
-            "castle_type": "Standard",
-            "strength_pct": 97.0,
-            "commanders": 19,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
             "blood_moon": false,
@@ -930,22 +917,8 @@
             "faction": "Karui",
             "owner": "Sheba1#3898",
             "castle_type": "Standard",
-            "strength_pct": 99.7,
+            "strength_pct": 99.5,
             "commanders": 0,
-            "hostile_count": 2,
-            "hourly_rate_pp": -1.5,
-            "blood_moon": false,
-            "under_attack": false,
-            "status": "Bleeding"
-          },
-          {
-            "index": 26,
-            "name": "Castle #26",
-            "faction": "Maraketh",
-            "owner": "OvercastJewel13#4909",
-            "castle_type": "Standard",
-            "strength_pct": 99.8,
-            "commanders": 1,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
             "blood_moon": false,
@@ -958,10 +931,10 @@
             "faction": "Ezomyte",
             "owner": "Azimov25#4079",
             "castle_type": "Standard",
-            "strength_pct": 89.7,
+            "strength_pct": 89.5,
             "commanders": 69,
             "hostile_count": 3,
-            "hourly_rate_pp": -1.3,
+            "hourly_rate_pp": -1.35,
             "blood_moon": false,
             "under_attack": false,
             "status": "Bleeding"
@@ -972,8 +945,8 @@
             "faction": "Karui",
             "owner": "Tim#8163",
             "castle_type": "Standard",
-            "strength_pct": 93.3,
-            "commanders": 21,
+            "strength_pct": 93.2,
+            "commanders": 22,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
             "blood_moon": false,
@@ -986,7 +959,7 @@
             "faction": "Karui",
             "owner": "NZNathan#2004",
             "castle_type": "Standard",
-            "strength_pct": 96.8,
+            "strength_pct": 96.7,
             "commanders": 11,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
@@ -1000,8 +973,8 @@
             "faction": "Maraketh",
             "owner": "Chuunghole",
             "castle_type": "Standard",
-            "strength_pct": 98.6,
-            "commanders": 30,
+            "strength_pct": 98.5,
+            "commanders": 31,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
             "blood_moon": false,
@@ -1014,7 +987,7 @@
             "faction": "Ezomyte",
             "owner": "DyrusNar#0791",
             "castle_type": "Standard",
-            "strength_pct": 99.1,
+            "strength_pct": 99.0,
             "commanders": 1,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
@@ -1028,8 +1001,22 @@
             "faction": "Maraketh",
             "owner": "Disarh#4310",
             "castle_type": "Standard",
-            "strength_pct": 99.9,
+            "strength_pct": 99.8,
             "commanders": 0,
+            "hostile_count": 1,
+            "hourly_rate_pp": -0.5,
+            "blood_moon": false,
+            "under_attack": false,
+            "status": "Bleeding"
+          },
+          {
+            "index": 48,
+            "name": "Castle #48",
+            "faction": "Ezomyte",
+            "owner": "bagdadiraq#2863",
+            "castle_type": "Standard",
+            "strength_pct": 100.0,
+            "commanders": 1,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
             "blood_moon": false,
@@ -2885,15 +2872,15 @@
           "cmd_Karui": 4230
         },
         {
-          "ts": "2027-01-02T11:09:57Z",
-          "label": "Jan 02 11:09",
-          "Ezomyte": 31,
-          "Maraketh": 38,
+          "ts": "2027-01-02T11:20:00Z",
+          "label": "Jan 02 11:20",
+          "Ezomyte": 32,
+          "Maraketh": 37,
           "Karui": 30,
           "Destroyed": 1,
-          "cmd_Ezomyte": 7310,
-          "cmd_Maraketh": 3785,
-          "cmd_Karui": 4238
+          "cmd_Ezomyte": 7360,
+          "cmd_Maraketh": 3784,
+          "cmd_Karui": 4256
         }
       ],
       "castles": [
@@ -2905,7 +2892,7 @@
           "block": "-2, 12",
           "owner": "dogfamous#2656",
           "captured_at": "2027-01-02T01:25:56Z",
-          "commanders": 359,
+          "commanders": 375,
           "adjacent": [
             34,
             68,
@@ -2930,8 +2917,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 1,
@@ -2941,7 +2928,7 @@
           "block": "-8, 14",
           "owner": "SyiniT#4375",
           "captured_at": "2027-01-01T13:04:07Z",
-          "commanders": 444,
+          "commanders": 447,
           "adjacent": [
             50,
             91
@@ -2964,8 +2951,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 2,
@@ -2975,7 +2962,7 @@
           "block": "7, 10",
           "owner": "Endalay#2304",
           "captured_at": "2026-12-28T19:23:11Z",
-          "commanders": 922,
+          "commanders": 930,
           "adjacent": [
             9,
             22,
@@ -3000,13 +2987,13 @@
             85
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 1,
-          "net_extra_commanders": 921,
-          "hourly_rate_pp": 45.55,
+          "enemy_neighbor_commanders": 2,
+          "net_extra_commanders": 928,
+          "hourly_rate_pp": 45.9,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 3,
@@ -3016,7 +3003,7 @@
           "block": "-14, 3",
           "owner": "zhenya_unbegaun#4090",
           "captured_at": "2026-12-21T13:21:35Z",
-          "commanders": 233,
+          "commanders": 230,
           "adjacent": [
             23,
             28,
@@ -3085,8 +3072,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 5,
@@ -3127,8 +3114,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 6,
@@ -3138,7 +3125,7 @@
           "block": "-12, 10",
           "owner": "antz#8140",
           "captured_at": "2027-01-01T05:58:45Z",
-          "commanders": 279,
+          "commanders": 281,
           "adjacent": [
             12,
             40,
@@ -3162,12 +3149,12 @@
           ],
           "hostile_count": 1,
           "enemy_neighbor_commanders": 11,
-          "net_extra_commanders": 268,
-          "hourly_rate_pp": 12.9,
+          "net_extra_commanders": 270,
+          "hourly_rate_pp": 13.0,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 7,
@@ -3177,7 +3164,7 @@
           "block": "7, 4",
           "owner": "Chuunghole",
           "captured_at": "2027-01-02T08:14:27Z",
-          "commanders": 30,
+          "commanders": 31,
           "adjacent": [
             4,
             8,
@@ -3190,7 +3177,7 @@
           "extra_flags": [],
           "block_x": 7,
           "block_y": 4,
-          "strength_pct": 98.6,
+          "strength_pct": 98.5,
           "hostile_neighbors": [
             8
           ],
@@ -3200,13 +3187,13 @@
             93
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 447,
+          "enemy_neighbor_commanders": 450,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 750424,
-          "est_required_power": 500283
+          "est_enemy_power": 779335,
+          "est_required_power": 519557
         },
         {
           "index": 8,
@@ -3216,7 +3203,7 @@
           "block": "6, 1",
           "owner": "coznix#3255",
           "captured_at": "2027-01-01T08:35:13Z",
-          "commanders": 447,
+          "commanders": 450,
           "adjacent": [
             7,
             18
@@ -3235,9 +3222,9 @@
             18
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 30,
-          "net_extra_commanders": 417,
-          "hourly_rate_pp": 20.35,
+          "enemy_neighbor_commanders": 31,
+          "net_extra_commanders": 419,
+          "hourly_rate_pp": 20.45,
           "is_border": true,
           "status": "Fortifying",
           "est_enemy_power": 1000000,
@@ -3251,19 +3238,19 @@
           "block": "6, 8",
           "owner": "monkey_D_lufy#1111",
           "captured_at": "2027-01-02T10:03:32Z",
-          "commanders": 1,
+          "commanders": 2,
           "adjacent": [
             2,
             10,
             26
           ],
           "blood_moon": false,
-          "under_attack": false,
+          "under_attack": true,
           "destroyed": false,
           "extra_flags": [],
           "block_x": 6,
           "block_y": 8,
-          "strength_pct": 98.3,
+          "strength_pct": 97.9,
           "hostile_neighbors": [
             2,
             10,
@@ -3271,13 +3258,13 @@
           ],
           "allied_neighbors": [],
           "hostile_count": 3,
-          "enemy_neighbor_commanders": 1104,
+          "enemy_neighbor_commanders": 1116,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -2.5,
           "is_border": true,
-          "status": "Bleeding",
-          "est_enemy_power": 955159,
-          "est_required_power": 636773
+          "status": "Under Attack",
+          "est_enemy_power": 922234,
+          "est_required_power": 614823
         },
         {
           "index": 10,
@@ -3287,7 +3274,7 @@
           "block": "6, 6",
           "owner": "PrimoOfficial#0933",
           "captured_at": "2027-01-01T16:29:00Z",
-          "commanders": 181,
+          "commanders": 185,
           "adjacent": [
             4,
             7,
@@ -3310,13 +3297,13 @@
             75
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 1,
-          "net_extra_commanders": 180,
-          "hourly_rate_pp": 8.5,
+          "enemy_neighbor_commanders": 2,
+          "net_extra_commanders": 183,
+          "hourly_rate_pp": 8.65,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 11,
@@ -3333,7 +3320,7 @@
             91
           ],
           "blood_moon": false,
-          "under_attack": true,
+          "under_attack": false,
           "destroyed": false,
           "extra_flags": [],
           "block_x": -12,
@@ -3350,9 +3337,9 @@
           "net_extra_commanders": 0,
           "hourly_rate_pp": 0.5,
           "is_border": false,
-          "status": "Under Attack",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "status": "Safe Interior",
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 12,
@@ -3387,8 +3374,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 13,
@@ -3398,7 +3385,7 @@
           "block": "12, 9",
           "owner": "zellddo#4704",
           "captured_at": "2026-12-31T11:31:03Z",
-          "commanders": 108,
+          "commanders": 107,
           "adjacent": [
             22,
             24,
@@ -3429,8 +3416,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 14,
@@ -3472,7 +3459,7 @@
           "block": "14, 0",
           "owner": "dreamingfly32#4090",
           "captured_at": "2027-01-01T22:45:14Z",
-          "commanders": 18,
+          "commanders": 19,
           "adjacent": [
             72
           ],
@@ -3504,7 +3491,7 @@
           "block": "-10, 18",
           "owner": "Merrathos#2114",
           "captured_at": "2026-12-30T22:37:17Z",
-          "commanders": 142,
+          "commanders": 143,
           "adjacent": [
             32,
             50,
@@ -3529,8 +3516,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 17,
@@ -3572,7 +3559,7 @@
           "block": "4, 2",
           "owner": "Torofu#4762",
           "captured_at": "2026-12-31T17:53:00Z",
-          "commanders": 1993,
+          "commanders": 2001,
           "adjacent": [
             8
           ],
@@ -3652,7 +3639,7 @@
           "extra_flags": [],
           "block_x": -22,
           "block_y": 2,
-          "strength_pct": 99.1,
+          "strength_pct": 99.0,
           "hostile_neighbors": [
             51
           ],
@@ -3667,8 +3654,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 962143,
-          "est_required_power": 641429
+          "est_enemy_power": 931540,
+          "est_required_power": 621027
         },
         {
           "index": 21,
@@ -3678,7 +3665,7 @@
           "block": "-5, 10",
           "owner": "Gelkin#6735",
           "captured_at": "2027-01-01T22:15:14Z",
-          "commanders": 147,
+          "commanders": 149,
           "adjacent": [
             34,
             56,
@@ -3703,8 +3690,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 22,
@@ -3743,8 +3730,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 23,
@@ -3825,8 +3812,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 25,
@@ -3865,8 +3852,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 26,
@@ -3883,12 +3870,12 @@
             55
           ],
           "blood_moon": false,
-          "under_attack": false,
+          "under_attack": true,
           "destroyed": false,
           "extra_flags": [],
           "block_x": 4,
           "block_y": 10,
-          "strength_pct": 99.8,
+          "strength_pct": 99.5,
           "hostile_neighbors": [
             9,
             55
@@ -3897,13 +3884,13 @@
             2
           ],
           "hostile_count": 2,
-          "enemy_neighbor_commanders": 559,
+          "enemy_neighbor_commanders": 563,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -1.5,
           "is_border": true,
-          "status": "Bleeding",
-          "est_enemy_power": 758632,
-          "est_required_power": 505755
+          "status": "Under Attack",
+          "est_enemy_power": 786445,
+          "est_required_power": 524297
         },
         {
           "index": 27,
@@ -3944,8 +3931,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 28,
@@ -3955,7 +3942,7 @@
           "block": "-16, 5",
           "owner": "_r3v3nant_#1079",
           "captured_at": "2026-12-29T14:52:22Z",
-          "commanders": 41,
+          "commanders": 42,
           "adjacent": [
             3,
             45,
@@ -4020,8 +4007,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 30,
@@ -4031,7 +4018,7 @@
           "block": "-6, 4",
           "owner": "ICEWIND#8771",
           "captured_at": "2026-12-30T21:24:43Z",
-          "commanders": 305,
+          "commanders": 306,
           "adjacent": [
             57,
             59,
@@ -4096,8 +4083,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 32,
@@ -4130,8 +4117,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 33,
@@ -4141,7 +4128,7 @@
           "block": "-5, 18",
           "owner": "Khardor#5544",
           "captured_at": "2026-12-20T12:52:27Z",
-          "commanders": 90,
+          "commanders": 89,
           "adjacent": [
             25,
             49,
@@ -4168,8 +4155,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 34,
@@ -4179,7 +4166,7 @@
           "block": "-4, 12",
           "owner": "TheRage17#5526",
           "captured_at": "2027-01-01T19:00:17Z",
-          "commanders": 167,
+          "commanders": 170,
           "adjacent": [
             0,
             21
@@ -4202,8 +4189,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 35,
@@ -4242,8 +4229,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 36,
@@ -4278,8 +4265,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 37,
@@ -4314,8 +4301,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 38,
@@ -4354,8 +4341,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 39,
@@ -4365,7 +4352,7 @@
           "block": "-21, 4",
           "owner": "dfgw0w#2967",
           "captured_at": "2026-12-27T18:00:16Z",
-          "commanders": 186,
+          "commanders": 184,
           "adjacent": [
             20,
             51,
@@ -4389,12 +4376,12 @@
           ],
           "hostile_count": 2,
           "enemy_neighbor_commanders": 4,
-          "net_extra_commanders": 182,
-          "hourly_rate_pp": 7.6,
+          "net_extra_commanders": 180,
+          "hourly_rate_pp": 7.5,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 40,
@@ -4416,7 +4403,7 @@
           "extra_flags": [],
           "block_x": -15,
           "block_y": 9,
-          "strength_pct": 96.8,
+          "strength_pct": 96.7,
           "hostile_neighbors": [
             6
           ],
@@ -4425,13 +4412,13 @@
             58
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 279,
+          "enemy_neighbor_commanders": 281,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 971200,
-          "est_required_power": 647467
+          "est_enemy_power": 970300,
+          "est_required_power": 646867
         },
         {
           "index": 41,
@@ -4468,8 +4455,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 42,
@@ -4512,8 +4499,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 43,
@@ -4551,7 +4538,7 @@
           "block": "0, 19",
           "owner": "ninjagod#6931",
           "captured_at": "2026-12-30T00:08:07Z",
-          "commanders": 132,
+          "commanders": 133,
           "adjacent": [
             37,
             49,
@@ -4577,12 +4564,12 @@
           ],
           "hostile_count": 1,
           "enemy_neighbor_commanders": 0,
-          "net_extra_commanders": 132,
-          "hourly_rate_pp": 6.1,
+          "net_extra_commanders": 133,
+          "hourly_rate_pp": 6.15,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 45,
@@ -4592,7 +4579,7 @@
           "block": "-17, 3",
           "owner": "7036#6544",
           "captured_at": "2027-01-01T15:46:01Z",
-          "commanders": 41,
+          "commanders": 42,
           "adjacent": [
             3,
             19,
@@ -4607,7 +4594,7 @@
           "extra_flags": [],
           "block_x": -17,
           "block_y": 3,
-          "strength_pct": 81.4,
+          "strength_pct": 81.1,
           "hostile_neighbors": [
             51,
             78
@@ -4624,8 +4611,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 832600,
-          "est_required_power": 555067
+          "est_enemy_power": 829900,
+          "est_required_power": 553267
         },
         {
           "index": 46,
@@ -4660,8 +4647,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 47,
@@ -4700,12 +4687,12 @@
         {
           "index": 48,
           "name": "Castle #48",
-          "faction": "Maraketh",
+          "faction": "Ezomyte",
           "castle_type": "Standard",
           "block": "1, 8",
-          "owner": "souldown1#6851",
-          "captured_at": "2027-01-02T09:06:04Z",
-          "commanders": 19,
+          "owner": "bagdadiraq#2863",
+          "captured_at": "2027-01-02T11:13:54Z",
+          "commanders": 1,
           "adjacent": [
             55,
             68,
@@ -4717,22 +4704,22 @@
           "extra_flags": [],
           "block_x": 1,
           "block_y": 8,
-          "strength_pct": 97.0,
+          "strength_pct": 100.0,
           "hostile_neighbors": [
+            75
+          ],
+          "allied_neighbors": [
             55,
             68
           ],
-          "allied_neighbors": [
-            75
-          ],
-          "hostile_count": 2,
-          "enemy_neighbor_commanders": 3814,
+          "hostile_count": 1,
+          "enemy_neighbor_commanders": 435,
           "net_extra_commanders": 0,
-          "hourly_rate_pp": -1.5,
+          "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 739480,
-          "est_required_power": 492987
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 49,
@@ -4773,8 +4760,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 50,
@@ -4784,7 +4771,7 @@
           "block": "-9, 17",
           "owner": "Kajean#2088",
           "captured_at": "2027-01-01T05:14:46Z",
-          "commanders": 81,
+          "commanders": 82,
           "adjacent": [
             1,
             16,
@@ -4813,8 +4800,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 51,
@@ -4834,12 +4821,12 @@
             78
           ],
           "blood_moon": false,
-          "under_attack": true,
+          "under_attack": false,
           "destroyed": false,
           "extra_flags": [],
           "block_x": -20,
           "block_y": 1,
-          "strength_pct": 84.1,
+          "strength_pct": 83.3,
           "hostile_neighbors": [
             19,
             20,
@@ -4850,13 +4837,13 @@
           ],
           "allied_neighbors": [],
           "hostile_count": 6,
-          "enemy_neighbor_commanders": 424,
+          "enemy_neighbor_commanders": 423,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -5.5,
           "is_border": true,
-          "status": "Under Attack",
-          "est_enemy_power": 651244,
-          "est_required_power": 434163
+          "status": "Bleeding",
+          "est_enemy_power": 671263,
+          "est_required_power": 447509
         },
         {
           "index": 52,
@@ -4866,7 +4853,7 @@
           "block": "14, 7",
           "owner": "IIIEBAJIbE#2949",
           "captured_at": "2026-12-22T18:30:07Z",
-          "commanders": 52,
+          "commanders": 54,
           "adjacent": [
             13,
             24,
@@ -4899,8 +4886,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 53,
@@ -4937,8 +4924,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 54,
@@ -4974,8 +4961,8 @@
           "hourly_rate_pp": 3.6,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 55,
@@ -4985,7 +4972,7 @@
           "block": "1, 10",
           "owner": "Levelcoop#1792",
           "captured_at": "2027-01-01T11:44:25Z",
-          "commanders": 558,
+          "commanders": 561,
           "adjacent": [
             26,
             48,
@@ -4999,20 +4986,20 @@
           "block_y": 10,
           "strength_pct": 100.0,
           "hostile_neighbors": [
-            26,
-            48
+            26
           ],
           "allied_neighbors": [
+            48,
             68
           ],
-          "hostile_count": 2,
-          "enemy_neighbor_commanders": 20,
-          "net_extra_commanders": 538,
-          "hourly_rate_pp": 25.4,
+          "hostile_count": 1,
+          "enemy_neighbor_commanders": 1,
+          "net_extra_commanders": 560,
+          "hourly_rate_pp": 27.5,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 56,
@@ -5022,7 +5009,7 @@
           "block": "-6, 9",
           "owner": "poeHAKU#1178",
           "captured_at": "2027-01-02T07:11:30Z",
-          "commanders": 27,
+          "commanders": 29,
           "adjacent": [
             21,
             57,
@@ -5034,7 +5021,7 @@
           "extra_flags": [],
           "block_x": -6,
           "block_y": 9,
-          "strength_pct": 99.9,
+          "strength_pct": 100.0,
           "hostile_neighbors": [
             57
           ],
@@ -5044,12 +5031,12 @@
           ],
           "hostile_count": 1,
           "enemy_neighbor_commanders": 6,
-          "net_extra_commanders": 21,
-          "hourly_rate_pp": 0.55,
+          "net_extra_commanders": 23,
+          "hourly_rate_pp": 0.65,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 969127,
-          "est_required_power": 646085
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 57,
@@ -5073,7 +5060,7 @@
           "extra_flags": [],
           "block_x": -7,
           "block_y": 7,
-          "strength_pct": 95.0,
+          "strength_pct": 94.8,
           "hostile_neighbors": [
             56,
             60
@@ -5084,13 +5071,13 @@
             64
           ],
           "hostile_count": 2,
-          "enemy_neighbor_commanders": 148,
+          "enemy_neighbor_commanders": 151,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 955000,
-          "est_required_power": 636667
+          "est_enemy_power": 953200,
+          "est_required_power": 635467
         },
         {
           "index": 58,
@@ -5140,7 +5127,7 @@
           "block": "-8, 5",
           "owner": "SensaçãoDeDesespero#4682",
           "captured_at": "2026-12-13T12:44:28Z",
-          "commanders": 86,
+          "commanders": 87,
           "adjacent": [
             30,
             57,
@@ -5182,7 +5169,7 @@
           "block": "-8, 10",
           "owner": "夜煮雨#5206",
           "captured_at": "2027-01-01T16:52:48Z",
-          "commanders": 121,
+          "commanders": 122,
           "adjacent": [
             21,
             56,
@@ -5206,12 +5193,12 @@
           ],
           "hostile_count": 1,
           "enemy_neighbor_commanders": 6,
-          "net_extra_commanders": 115,
-          "hourly_rate_pp": 5.25,
+          "net_extra_commanders": 116,
+          "hourly_rate_pp": 5.3,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 61,
@@ -5341,7 +5328,7 @@
           "block": "-9, 6",
           "owner": "Tim#8163",
           "captured_at": "2027-01-02T00:14:00Z",
-          "commanders": 21,
+          "commanders": 22,
           "adjacent": [
             57,
             59,
@@ -5356,7 +5343,7 @@
           "extra_flags": [],
           "block_x": -9,
           "block_y": 6,
-          "strength_pct": 93.3,
+          "strength_pct": 93.2,
           "hostile_neighbors": [
             73
           ],
@@ -5368,13 +5355,13 @@
             95
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 166,
+          "enemy_neighbor_commanders": 164,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 939700,
-          "est_required_power": 626467
+          "est_enemy_power": 938800,
+          "est_required_power": 625867
         },
         {
           "index": 65,
@@ -5413,8 +5400,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 66,
@@ -5460,7 +5447,7 @@
           "block": "10, 11",
           "owner": "Verbdarkee#5798",
           "captured_at": "2027-01-01T20:34:04Z",
-          "commanders": 27,
+          "commanders": 25,
           "adjacent": [
             2,
             5,
@@ -5493,8 +5480,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 68,
@@ -5504,34 +5491,33 @@
           "block": "-1, 9",
           "owner": "NotTyke#5899",
           "captured_at": "2027-01-01T03:55:04Z",
-          "commanders": 3256,
+          "commanders": 3273,
           "adjacent": [
             0,
             48,
             55
           ],
           "blood_moon": false,
-          "under_attack": true,
+          "under_attack": false,
           "destroyed": false,
           "extra_flags": [],
           "block_x": -1,
           "block_y": 9,
           "strength_pct": 100.0,
-          "hostile_neighbors": [
-            48
-          ],
+          "hostile_neighbors": [],
           "allied_neighbors": [
             0,
+            48,
             55
           ],
-          "hostile_count": 1,
-          "enemy_neighbor_commanders": 19,
-          "net_extra_commanders": 3237,
-          "hourly_rate_pp": 161.35,
-          "is_border": true,
-          "status": "Under Attack",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "hostile_count": 0,
+          "enemy_neighbor_commanders": 0,
+          "net_extra_commanders": 0,
+          "hourly_rate_pp": 0.5,
+          "is_border": false,
+          "status": "Safe Interior",
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 69,
@@ -5551,19 +5537,19 @@
           "extra_flags": [],
           "block_x": 3,
           "block_y": 19,
-          "strength_pct": 99.9,
+          "strength_pct": 99.8,
           "hostile_neighbors": [
             44
           ],
           "allied_neighbors": [],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 132,
+          "enemy_neighbor_commanders": 133,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 759316,
-          "est_required_power": 506211
+          "est_enemy_power": 788578,
+          "est_required_power": 525719
         },
         {
           "index": 70,
@@ -5587,7 +5573,7 @@
           "extra_flags": [],
           "block_x": -17,
           "block_y": 5,
-          "strength_pct": 93.2,
+          "strength_pct": 93.6,
           "hostile_neighbors": [],
           "allied_neighbors": [
             28,
@@ -5602,8 +5588,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 938800,
-          "est_required_power": 625867
+          "est_enemy_power": 942400,
+          "est_required_power": 628267
         },
         {
           "index": 71,
@@ -5642,8 +5628,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 72,
@@ -5653,7 +5639,7 @@
           "block": "15, 3",
           "owner": "Realyn#1392",
           "captured_at": "2027-01-01T16:04:42Z",
-          "commanders": 17,
+          "commanders": 18,
           "adjacent": [
             15
           ],
@@ -5685,7 +5671,7 @@
           "block": "-10, 9",
           "owner": "Shlaydan#3734",
           "captured_at": "2026-12-31T02:12:32Z",
-          "commanders": 166,
+          "commanders": 164,
           "adjacent": [
             6,
             60,
@@ -5706,13 +5692,13 @@
             60
           ],
           "hostile_count": 1,
-          "enemy_neighbor_commanders": 21,
-          "net_extra_commanders": 145,
-          "hourly_rate_pp": 6.75,
+          "enemy_neighbor_commanders": 22,
+          "net_extra_commanders": 142,
+          "hourly_rate_pp": 6.6,
           "is_border": true,
           "status": "Fortifying",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 74,
@@ -5722,7 +5708,7 @@
           "block": "5, 15",
           "owner": "rizsfuj",
           "captured_at": "2027-01-02T09:10:14Z",
-          "commanders": 2,
+          "commanders": 3,
           "adjacent": [
             35,
             83,
@@ -5747,8 +5733,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 75,
@@ -5758,31 +5744,32 @@
           "block": "3, 6",
           "owner": "nitscheeeee#8102",
           "captured_at": "2027-01-01T23:57:54Z",
-          "commanders": 432,
+          "commanders": 435,
           "adjacent": [
             10,
             48
           ],
           "blood_moon": false,
-          "under_attack": false,
+          "under_attack": true,
           "destroyed": false,
           "extra_flags": [],
           "block_x": 3,
           "block_y": 6,
           "strength_pct": 100.0,
-          "hostile_neighbors": [],
-          "allied_neighbors": [
-            10,
+          "hostile_neighbors": [
             48
           ],
-          "hostile_count": 0,
-          "enemy_neighbor_commanders": 0,
-          "net_extra_commanders": 0,
-          "hourly_rate_pp": 0.5,
-          "is_border": false,
-          "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "allied_neighbors": [
+            10
+          ],
+          "hostile_count": 1,
+          "enemy_neighbor_commanders": 1,
+          "net_extra_commanders": 434,
+          "hourly_rate_pp": 21.2,
+          "is_border": true,
+          "status": "Under Attack",
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 76,
@@ -5792,7 +5779,7 @@
           "block": "11, 14",
           "owner": "HayyIIII#3990",
           "captured_at": "2027-01-01T19:55:55Z",
-          "commanders": 27,
+          "commanders": 29,
           "adjacent": [
             5,
             36,
@@ -5825,8 +5812,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 77,
@@ -5859,8 +5846,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 78,
@@ -5885,7 +5872,7 @@
           "extra_flags": [],
           "block_x": -20,
           "block_y": 3,
-          "strength_pct": 89.7,
+          "strength_pct": 89.5,
           "hostile_neighbors": [
             45,
             51,
@@ -5897,13 +5884,13 @@
             54
           ],
           "hostile_count": 3,
-          "enemy_neighbor_commanders": 45,
-          "net_extra_commanders": 24,
-          "hourly_rate_pp": -1.3,
+          "enemy_neighbor_commanders": 46,
+          "net_extra_commanders": 23,
+          "hourly_rate_pp": -1.35,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 880081,
-          "est_required_power": 586721
+          "est_enemy_power": 851170,
+          "est_required_power": 567447
         },
         {
           "index": 79,
@@ -5913,7 +5900,7 @@
           "block": "11, 19",
           "owner": "alen19900307#3457",
           "captured_at": "2026-12-31T04:45:30Z",
-          "commanders": 62,
+          "commanders": 60,
           "adjacent": [
             36,
             65,
@@ -5938,8 +5925,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 80,
@@ -6008,8 +5995,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 82,
@@ -6050,8 +6037,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 83,
@@ -6094,8 +6081,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 84,
@@ -6128,8 +6115,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 85,
@@ -6172,8 +6159,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 86,
@@ -6183,7 +6170,7 @@
           "block": "-2, 21",
           "owner": "LightningNorth#4664",
           "captured_at": "2026-12-20T13:33:24Z",
-          "commanders": 120,
+          "commanders": 121,
           "adjacent": [
             25,
             44,
@@ -6210,8 +6197,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 87,
@@ -6221,7 +6208,7 @@
           "block": "7, 17",
           "owner": "Dyceer#1847",
           "captured_at": "2027-01-01T19:44:01Z",
-          "commanders": 37,
+          "commanders": 38,
           "adjacent": [
             35,
             65,
@@ -6250,8 +6237,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 88,
@@ -6294,8 +6281,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 89,
@@ -6330,8 +6317,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 90,
@@ -6400,8 +6387,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 970000,
-          "est_required_power": 646667
+          "est_enemy_power": 940000,
+          "est_required_power": 626667
         },
         {
           "index": 92,
@@ -6411,7 +6398,7 @@
           "block": "-5, 0",
           "owner": "FitnessQ#7765",
           "captured_at": "2027-01-02T09:57:15Z",
-          "commanders": 11,
+          "commanders": 14,
           "adjacent": [
             62,
             98
@@ -6445,7 +6432,7 @@
           "block": "9, 3",
           "owner": "Pawuloniarz#7206",
           "captured_at": "2026-12-31T21:05:17Z",
-          "commanders": 199,
+          "commanders": 200,
           "adjacent": [
             4,
             7,
@@ -6472,8 +6459,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 94,
@@ -6496,7 +6483,7 @@
           "extra_flags": [],
           "block_x": -20,
           "block_y": 5,
-          "strength_pct": 99.7,
+          "strength_pct": 99.5,
           "hostile_neighbors": [
             39,
             78
@@ -6506,13 +6493,13 @@
             97
           ],
           "hostile_count": 2,
-          "enemy_neighbor_commanders": 255,
+          "enemy_neighbor_commanders": 253,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 997300,
-          "est_required_power": 664867
+          "est_enemy_power": 995500,
+          "est_required_power": 663667
         },
         {
           "index": 95,
@@ -6595,8 +6582,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         },
         {
           "index": 97,
@@ -6618,7 +6605,7 @@
           "extra_flags": [],
           "block_x": -18,
           "block_y": 7,
-          "strength_pct": 93.7,
+          "strength_pct": 94.2,
           "hostile_neighbors": [],
           "allied_neighbors": [
             28,
@@ -6631,8 +6618,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 943300,
-          "est_required_power": 628867
+          "est_enemy_power": 947800,
+          "est_required_power": 631867
         },
         {
           "index": 98,
@@ -6703,8 +6690,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 760000,
-          "est_required_power": 506667
+          "est_enemy_power": 790000,
+          "est_required_power": 526667
         }
       ]
     },
@@ -6712,7 +6699,7 @@
       "id": "HC Conquerors of Wraeclast",
       "label": "Hardcore Trade",
       "source_url": "https://web.poecdn.com/api/endgame-castles/HC%20Conquerors%20of%20Wraeclast",
-      "updated_utc": "2027-01-02T11:09:57Z",
+      "updated_utc": "2027-01-02T11:20:00Z",
       "detected_fields": [
         "account",
         "adjacent_castle_indices",
@@ -6731,22 +6718,22 @@
         "destroyed_indices": [
           7
         ],
-        "total_commanders": 131,
+        "total_commanders": 130,
         "unique_owners": 55,
         "total_blood_moons": 0,
-        "total_under_attack": 1,
+        "total_under_attack": 0,
         "factions": {
           "Ezomyte": {
             "castles": 36,
             "castle_share_pct": 36.4,
             "iir_bonus_pct": 36,
             "commanders": 59,
-            "commander_share_pct": 45.0,
+            "commander_share_pct": 45.4,
             "border_castles": 16,
             "interior_castles": 20,
             "border_commanders": 26,
             "interior_commanders": 33,
-            "avg_strength_pct": 92.7,
+            "avg_strength_pct": 92.6,
             "blood_moons": 0,
             "under_attack": 0,
             "bleeding_castles": 16,
@@ -6759,7 +6746,7 @@
             "castle_share_pct": 34.3,
             "iir_bonus_pct": 34,
             "commanders": 39,
-            "commander_share_pct": 29.8,
+            "commander_share_pct": 30.0,
             "border_castles": 8,
             "interior_castles": 26,
             "border_commanders": 21,
@@ -6776,16 +6763,16 @@
             "castles": 29,
             "castle_share_pct": 29.3,
             "iir_bonus_pct": 29,
-            "commanders": 33,
-            "commander_share_pct": 25.2,
+            "commanders": 32,
+            "commander_share_pct": 24.6,
             "border_castles": 19,
             "interior_castles": 10,
-            "border_commanders": 29,
+            "border_commanders": 28,
             "interior_commanders": 4,
-            "avg_strength_pct": 78.3,
+            "avg_strength_pct": 78.2,
             "blood_moons": 0,
-            "under_attack": 1,
-            "bleeding_castles": 18,
+            "under_attack": 0,
+            "bleeding_castles": 19,
             "castle_types": {
               "Standard": 29
             }
@@ -6910,9 +6897,9 @@
               30,
               38
             ],
-            "total_commanders": 4,
+            "total_commanders": 3,
             "blood_moon_castles": 0,
-            "under_attack_castles": 1,
+            "under_attack_castles": 0,
             "latest_capture": "2026-12-30T14:54:00Z"
           },
           {
@@ -7360,7 +7347,7 @@
             "faction": "Ezomyte",
             "owner": "burynerds#4463",
             "commanders": 6,
-            "strength_pct": 95.4,
+            "strength_pct": 95.1,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.45,
@@ -7372,7 +7359,7 @@
             "faction": "Ezomyte",
             "owner": "xAggRx#2816",
             "commanders": 6,
-            "strength_pct": 71.4,
+            "strength_pct": 71.3,
             "is_border": true,
             "hostile_count": 1,
             "hourly_rate_pp": -0.3,
@@ -7384,7 +7371,7 @@
             "faction": "Ezomyte",
             "owner": "Wolktrololo#5112",
             "commanders": 5,
-            "strength_pct": 98.8,
+            "strength_pct": 98.7,
             "is_border": true,
             "hostile_count": 1,
             "hourly_rate_pp": -0.4,
@@ -7396,7 +7383,7 @@
             "faction": "Ezomyte",
             "owner": "Devlin399#0466",
             "commanders": 5,
-            "strength_pct": 97.9,
+            "strength_pct": 98.1,
             "is_border": false,
             "hostile_count": 0,
             "hourly_rate_pp": 0.5,
@@ -7432,7 +7419,7 @@
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "commanders": 3,
-            "strength_pct": 92.0,
+            "strength_pct": 91.5,
             "is_border": true,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -7444,7 +7431,7 @@
             "faction": "Maraketh",
             "owner": "Deadmanza#6086",
             "commanders": 3,
-            "strength_pct": 88.7,
+            "strength_pct": 88.4,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.45,
@@ -7456,7 +7443,7 @@
             "faction": "Karui",
             "owner": "LuckyTony98#1329",
             "commanders": 3,
-            "strength_pct": 66.7,
+            "strength_pct": 66.6,
             "is_border": true,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
@@ -7492,7 +7479,7 @@
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "commanders": 2,
-            "strength_pct": 85.6,
+            "strength_pct": 84.7,
             "is_border": true,
             "hostile_count": 5,
             "hourly_rate_pp": -4.5,
@@ -7504,7 +7491,7 @@
             "faction": "Ezomyte",
             "owner": "coaf#9693",
             "commanders": 2,
-            "strength_pct": 82.0,
+            "strength_pct": 81.5,
             "is_border": true,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -7516,7 +7503,7 @@
             "faction": "Ezomyte",
             "owner": "Naxan#8017",
             "commanders": 2,
-            "strength_pct": 53.5,
+            "strength_pct": 53.2,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7528,7 +7515,7 @@
             "faction": "Maraketh",
             "owner": "Beep_I_Beep#3068",
             "commanders": 2,
-            "strength_pct": 57.4,
+            "strength_pct": 57.1,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7540,47 +7527,33 @@
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "commanders": 2,
-            "strength_pct": 95.2,
+            "strength_pct": 94.9,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
             "status": "Bleeding"
           },
           {
-            "index": 16,
-            "name": "Castle #16",
+            "index": 29,
+            "name": "Castle #29",
             "faction": "Karui",
-            "owner": "Stauderbear#9307",
+            "owner": "Rakin7#2755",
             "commanders": 2,
-            "strength_pct": 28.0,
+            "strength_pct": 26.4,
             "is_border": true,
             "hostile_count": 1,
-            "hourly_rate_pp": -0.4,
-            "status": "Under Attack"
+            "hourly_rate_pp": -0.5,
+            "status": "Bleeding"
           }
         ],
         "flashpoints": [
-          {
-            "index": 16,
-            "name": "Castle #16",
-            "faction": "Karui",
-            "owner": "Stauderbear#9307",
-            "castle_type": "Standard",
-            "strength_pct": 28.0,
-            "commanders": 2,
-            "hostile_count": 1,
-            "hourly_rate_pp": -0.4,
-            "blood_moon": false,
-            "under_attack": true,
-            "status": "Under Attack"
-          },
           {
             "index": 18,
             "name": "Castle #18",
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "castle_type": "Standard",
-            "strength_pct": 85.6,
+            "strength_pct": 84.7,
             "commanders": 2,
             "hostile_count": 5,
             "hourly_rate_pp": -4.5,
@@ -7594,7 +7567,7 @@
             "faction": "Ezomyte",
             "owner": "fpsthirty#6961",
             "castle_type": "Standard",
-            "strength_pct": 95.3,
+            "strength_pct": 94.4,
             "commanders": 0,
             "hostile_count": 5,
             "hourly_rate_pp": -4.5,
@@ -7608,7 +7581,7 @@
             "faction": "Ezomyte",
             "owner": "PinkApple#1905",
             "castle_type": "Standard",
-            "strength_pct": 64.9,
+            "strength_pct": 64.2,
             "commanders": 0,
             "hostile_count": 4,
             "hourly_rate_pp": -3.5,
@@ -7622,7 +7595,7 @@
             "faction": "Maraketh",
             "owner": "pmperf#4491",
             "castle_type": "Standard",
-            "strength_pct": 62.0,
+            "strength_pct": 61.5,
             "commanders": 0,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -7636,7 +7609,7 @@
             "faction": "Ezomyte",
             "owner": "coaf#9693",
             "castle_type": "Standard",
-            "strength_pct": 82.0,
+            "strength_pct": 81.5,
             "commanders": 2,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -7650,7 +7623,7 @@
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "castle_type": "Standard",
-            "strength_pct": 92.0,
+            "strength_pct": 91.5,
             "commanders": 3,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -7664,7 +7637,7 @@
             "faction": "Ezomyte",
             "owner": "Naxan#8017",
             "castle_type": "Standard",
-            "strength_pct": 53.5,
+            "strength_pct": 53.2,
             "commanders": 2,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7678,7 +7651,7 @@
             "faction": "Ezomyte",
             "owner": "Naxan#8017",
             "castle_type": "Standard",
-            "strength_pct": 56.8,
+            "strength_pct": 56.5,
             "commanders": 0,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7692,7 +7665,7 @@
             "faction": "Maraketh",
             "owner": "Beep_I_Beep#3068",
             "castle_type": "Standard",
-            "strength_pct": 57.4,
+            "strength_pct": 57.1,
             "commanders": 2,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7706,7 +7679,7 @@
             "faction": "Ezomyte",
             "owner": "Petro2000#5553",
             "castle_type": "Standard",
-            "strength_pct": 86.6,
+            "strength_pct": 86.3,
             "commanders": 1,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7720,7 +7693,7 @@
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "castle_type": "Standard",
-            "strength_pct": 95.2,
+            "strength_pct": 94.9,
             "commanders": 0,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7734,7 +7707,7 @@
             "faction": "Karui",
             "owner": "DrawWind#0837",
             "castle_type": "Standard",
-            "strength_pct": 95.2,
+            "strength_pct": 94.9,
             "commanders": 2,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7748,7 +7721,7 @@
             "faction": "Karui",
             "owner": "dilbA#0971",
             "castle_type": "Standard",
-            "strength_pct": 96.1,
+            "strength_pct": 95.8,
             "commanders": 0,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -7762,7 +7735,7 @@
             "faction": "Karui",
             "owner": "dilbA#0971",
             "castle_type": "Standard",
-            "strength_pct": 48.2,
+            "strength_pct": 47.9,
             "commanders": 1,
             "hostile_count": 2,
             "hourly_rate_pp": -1.45,
@@ -7776,7 +7749,7 @@
             "faction": "Maraketh",
             "owner": "Deadmanza#6086",
             "castle_type": "Standard",
-            "strength_pct": 88.7,
+            "strength_pct": 88.4,
             "commanders": 3,
             "hostile_count": 2,
             "hourly_rate_pp": -1.45,
@@ -7790,7 +7763,7 @@
             "faction": "Ezomyte",
             "owner": "burynerds#4463",
             "castle_type": "Standard",
-            "strength_pct": 95.4,
+            "strength_pct": 95.1,
             "commanders": 6,
             "hostile_count": 2,
             "hourly_rate_pp": -1.45,
@@ -7804,7 +7777,7 @@
             "faction": "Maraketh",
             "owner": "TooLegitToQuit#7007",
             "castle_type": "Standard",
-            "strength_pct": 24.4,
+            "strength_pct": 24.3,
             "commanders": 1,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
@@ -7818,7 +7791,7 @@
             "faction": "Karui",
             "owner": "Rakin7#2755",
             "castle_type": "Standard",
-            "strength_pct": 26.5,
+            "strength_pct": 26.4,
             "commanders": 2,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
@@ -7832,7 +7805,21 @@
             "faction": "Maraketh",
             "owner": "아담스미스#7444",
             "castle_type": "Standard",
-            "strength_pct": 47.5,
+            "strength_pct": 47.4,
+            "commanders": 0,
+            "hostile_count": 1,
+            "hourly_rate_pp": -0.5,
+            "blood_moon": false,
+            "under_attack": false,
+            "status": "Bleeding"
+          },
+          {
+            "index": 11,
+            "name": "Castle #11",
+            "faction": "Maraketh",
+            "owner": "TooLegitToQuit#7007",
+            "castle_type": "Standard",
+            "strength_pct": 65.9,
             "commanders": 0,
             "hostile_count": 1,
             "hourly_rate_pp": -0.5,
@@ -9689,15 +9676,15 @@
           "cmd_Karui": 32
         },
         {
-          "ts": "2027-01-02T11:09:57Z",
-          "label": "Jan 02 11:09",
+          "ts": "2027-01-02T11:20:00Z",
+          "label": "Jan 02 11:20",
           "Ezomyte": 36,
           "Maraketh": 34,
           "Karui": 29,
           "Destroyed": 1,
           "cmd_Ezomyte": 59,
           "cmd_Maraketh": 39,
-          "cmd_Karui": 33
+          "cmd_Karui": 32
         }
       ],
       "castles": [
@@ -9723,7 +9710,7 @@
           "extra_flags": [],
           "block_x": 8,
           "block_y": 10,
-          "strength_pct": 88.7,
+          "strength_pct": 88.4,
           "hostile_neighbors": [
             40,
             76
@@ -9739,8 +9726,8 @@
           "hourly_rate_pp": -1.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 790504,
-          "est_required_power": 527003
+          "est_enemy_power": 788128,
+          "est_required_power": 525419
         },
         {
           "index": 1,
@@ -9802,7 +9789,7 @@
           "extra_flags": [],
           "block_x": -1,
           "block_y": 11,
-          "strength_pct": 95.4,
+          "strength_pct": 95.1,
           "hostile_neighbors": [
             18,
             69
@@ -9818,8 +9805,8 @@
           "hourly_rate_pp": -1.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 786052,
-          "est_required_power": 524035
+          "est_enemy_power": 783838,
+          "est_required_power": 522559
         },
         {
           "index": 3,
@@ -9883,7 +9870,7 @@
           "extra_flags": [],
           "block_x": 18,
           "block_y": 3,
-          "strength_pct": 91.0,
+          "strength_pct": 90.9,
           "hostile_neighbors": [
             28
           ],
@@ -9897,8 +9884,8 @@
           "hourly_rate_pp": -0.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 808720,
-          "est_required_power": 539147
+          "est_enemy_power": 807928,
+          "est_required_power": 538619
         },
         {
           "index": 5,
@@ -10028,7 +10015,7 @@
           "extra_flags": [],
           "block_x": 14,
           "block_y": 15,
-          "strength_pct": 42.1,
+          "strength_pct": 42.0,
           "hostile_neighbors": [
             45
           ],
@@ -10042,8 +10029,8 @@
           "hourly_rate_pp": -0.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 622570,
-          "est_required_power": 415047
+          "est_enemy_power": 621400,
+          "est_required_power": 414267
         },
         {
           "index": 9,
@@ -10065,7 +10052,7 @@
           "extra_flags": [],
           "block_x": -14,
           "block_y": 16,
-          "strength_pct": 87.2,
+          "strength_pct": 87.1,
           "hostile_neighbors": [
             11
           ],
@@ -10079,8 +10066,8 @@
           "hourly_rate_pp": -0.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1150240,
-          "est_required_power": 766827
+          "est_enemy_power": 1149070,
+          "est_required_power": 766047
         },
         {
           "index": 10,
@@ -10106,7 +10093,7 @@
           "extra_flags": [],
           "block_x": -4,
           "block_y": 11,
-          "strength_pct": 97.9,
+          "strength_pct": 98.1,
           "hostile_neighbors": [],
           "allied_neighbors": [
             2,
@@ -10123,8 +10110,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 804502,
-          "est_required_power": 536335
+          "est_enemy_power": 805978,
+          "est_required_power": 537319
         },
         {
           "index": 11,
@@ -10146,7 +10133,7 @@
           "extra_flags": [],
           "block_x": -12,
           "block_y": 17,
-          "strength_pct": 66.0,
+          "strength_pct": 65.9,
           "hostile_neighbors": [
             9
           ],
@@ -10160,8 +10147,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 610720,
-          "est_required_power": 407147
+          "est_enemy_power": 609928,
+          "est_required_power": 406619
         },
         {
           "index": 12,
@@ -10218,7 +10205,7 @@
           "extra_flags": [],
           "block_x": 3,
           "block_y": 12,
-          "strength_pct": 98.4,
+          "strength_pct": 98.3,
           "hostile_neighbors": [
             18
           ],
@@ -10235,8 +10222,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 808192,
-          "est_required_power": 538795
+          "est_enemy_power": 807454,
+          "est_required_power": 538303
         },
         {
           "index": 14,
@@ -10258,7 +10245,7 @@
           "extra_flags": [],
           "block_x": -22,
           "block_y": 3,
-          "strength_pct": 56.8,
+          "strength_pct": 56.5,
           "hostile_neighbors": [
             39,
             95
@@ -10272,8 +10259,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 501184,
-          "est_required_power": 334123
+          "est_enemy_power": 498970,
+          "est_required_power": 332647
         },
         {
           "index": 15,
@@ -10323,19 +10310,19 @@
           "block": "-16, 8",
           "owner": "Stauderbear#9307",
           "captured_at": "2026-12-28T09:10:35Z",
-          "commanders": 2,
+          "commanders": 1,
           "adjacent": [
             30,
             42,
             86
           ],
           "blood_moon": false,
-          "under_attack": true,
+          "under_attack": false,
           "destroyed": false,
           "extra_flags": [],
           "block_x": -16,
           "block_y": 8,
-          "strength_pct": 28.0,
+          "strength_pct": 27.9,
           "hostile_neighbors": [
             86
           ],
@@ -10345,12 +10332,12 @@
           ],
           "hostile_count": 1,
           "enemy_neighbor_commanders": 0,
-          "net_extra_commanders": 2,
-          "hourly_rate_pp": -0.4,
+          "net_extra_commanders": 1,
+          "hourly_rate_pp": -0.45,
           "is_border": true,
-          "status": "Under Attack",
-          "est_enemy_power": 457600,
-          "est_required_power": 305067
+          "status": "Bleeding",
+          "est_enemy_power": 456430,
+          "est_required_power": 304287
         },
         {
           "index": 17,
@@ -10372,7 +10359,7 @@
           "extra_flags": [],
           "block_x": 9,
           "block_y": 17,
-          "strength_pct": 85.8,
+          "strength_pct": 85.7,
           "hostile_neighbors": [
             83
           ],
@@ -10386,8 +10373,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1133860,
-          "est_required_power": 755907
+          "est_enemy_power": 1132690,
+          "est_required_power": 755127
         },
         {
           "index": 18,
@@ -10412,7 +10399,7 @@
           "extra_flags": [],
           "block_x": 0,
           "block_y": 12,
-          "strength_pct": 85.6,
+          "strength_pct": 84.7,
           "hostile_neighbors": [
             2,
             13,
@@ -10429,8 +10416,8 @@
           "hourly_rate_pp": -4.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1131520,
-          "est_required_power": 754347
+          "est_enemy_power": 1120990,
+          "est_required_power": 747327
         },
         {
           "index": 19,
@@ -10522,7 +10509,7 @@
           "extra_flags": [],
           "block_x": -20,
           "block_y": 3,
-          "strength_pct": 53.5,
+          "strength_pct": 53.2,
           "hostile_neighbors": [
             39,
             95
@@ -10536,8 +10523,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 476830,
-          "est_required_power": 317887
+          "est_enemy_power": 474616,
+          "est_required_power": 316411
         },
         {
           "index": 22,
@@ -10563,7 +10550,7 @@
           "extra_flags": [],
           "block_x": -5,
           "block_y": 15,
-          "strength_pct": 98.5,
+          "strength_pct": 98.6,
           "hostile_neighbors": [],
           "allied_neighbors": [
             3,
@@ -10580,8 +10567,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 808930,
-          "est_required_power": 539287
+          "est_enemy_power": 809668,
+          "est_required_power": 539779
         },
         {
           "index": 23,
@@ -10683,7 +10670,7 @@
           "extra_flags": [],
           "block_x": 9,
           "block_y": 8,
-          "strength_pct": 57.4,
+          "strength_pct": 57.1,
           "hostile_neighbors": [
             40,
             76
@@ -10701,8 +10688,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 542608,
-          "est_required_power": 361739
+          "est_enemy_power": 540232,
+          "est_required_power": 360155
         },
         {
           "index": 26,
@@ -10795,7 +10782,7 @@
           "extra_flags": [],
           "block_x": 21,
           "block_y": 3,
-          "strength_pct": 90.3,
+          "strength_pct": 90.2,
           "hostile_neighbors": [
             4
           ],
@@ -10808,8 +10795,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1186510,
-          "est_required_power": 791007
+          "est_enemy_power": 1185340,
+          "est_required_power": 790227
         },
         {
           "index": 29,
@@ -10830,7 +10817,7 @@
           "extra_flags": [],
           "block_x": -10,
           "block_y": 4,
-          "strength_pct": 26.5,
+          "strength_pct": 26.4,
           "hostile_neighbors": [
             97
           ],
@@ -10843,8 +10830,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 440050,
-          "est_required_power": 293367
+          "est_enemy_power": 438880,
+          "est_required_power": 292587
         },
         {
           "index": 30,
@@ -10976,7 +10963,7 @@
           "extra_flags": [],
           "block_x": 6,
           "block_y": 15,
-          "strength_pct": 78.2,
+          "strength_pct": 78.1,
           "hostile_neighbors": [
             84
           ],
@@ -10990,8 +10977,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 659116,
-          "est_required_power": 439411
+          "est_enemy_power": 658378,
+          "est_required_power": 438919
         },
         {
           "index": 34,
@@ -11057,7 +11044,7 @@
           "extra_flags": [],
           "block_x": -11,
           "block_y": 12,
-          "strength_pct": 87.5,
+          "strength_pct": 87.6,
           "hostile_neighbors": [],
           "allied_neighbors": [
             26,
@@ -11072,8 +11059,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 781000,
-          "est_required_power": 520667
+          "est_enemy_power": 781792,
+          "est_required_power": 521195
         },
         {
           "index": 36,
@@ -11095,7 +11082,7 @@
           "extra_flags": [],
           "block_x": -9,
           "block_y": 12,
-          "strength_pct": 47.5,
+          "strength_pct": 47.4,
           "hostile_neighbors": [
             53
           ],
@@ -11109,8 +11096,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 464200,
-          "est_required_power": 309467
+          "est_enemy_power": 463408,
+          "est_required_power": 308939
         },
         {
           "index": 37,
@@ -11204,7 +11191,7 @@
           "extra_flags": [],
           "block_x": -19,
           "block_y": 4,
-          "strength_pct": 95.2,
+          "strength_pct": 94.9,
           "hostile_neighbors": [
             14,
             21
@@ -11218,8 +11205,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1243840,
-          "est_required_power": 829227
+          "est_enemy_power": 1240330,
+          "est_required_power": 826887
         },
         {
           "index": 40,
@@ -11242,7 +11229,7 @@
           "extra_flags": [],
           "block_x": 11,
           "block_y": 9,
-          "strength_pct": 82.0,
+          "strength_pct": 81.5,
           "hostile_neighbors": [
             0,
             25,
@@ -11257,8 +11244,8 @@
           "hourly_rate_pp": -2.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 687160,
-          "est_required_power": 458107
+          "est_enemy_power": 683470,
+          "est_required_power": 455647
         },
         {
           "index": 41,
@@ -11278,7 +11265,7 @@
           "extra_flags": [],
           "block_x": 21,
           "block_y": 0,
-          "strength_pct": 58.5,
+          "strength_pct": 58.6,
           "hostile_neighbors": [],
           "allied_neighbors": [
             28
@@ -11289,8 +11276,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 814450,
-          "est_required_power": 542967
+          "est_enemy_power": 815620,
+          "est_required_power": 543747
         },
         {
           "index": 42,
@@ -11314,7 +11301,7 @@
           "extra_flags": [],
           "block_x": -17,
           "block_y": 11,
-          "strength_pct": 92.4,
+          "strength_pct": 92.3,
           "hostile_neighbors": [
             86
           ],
@@ -11330,8 +11317,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1211080,
-          "est_required_power": 807387
+          "est_enemy_power": 1209910,
+          "est_required_power": 806607
         },
         {
           "index": 43,
@@ -11355,7 +11342,7 @@
           "extra_flags": [],
           "block_x": -4,
           "block_y": 13,
-          "strength_pct": 85.3,
+          "strength_pct": 85.4,
           "hostile_neighbors": [],
           "allied_neighbors": [
             10,
@@ -11370,8 +11357,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 711514,
-          "est_required_power": 474343
+          "est_enemy_power": 712252,
+          "est_required_power": 474835
         },
         {
           "index": 44,
@@ -11397,7 +11384,7 @@
           "extra_flags": [],
           "block_x": -4,
           "block_y": 14,
-          "strength_pct": 97.3,
+          "strength_pct": 97.4,
           "hostile_neighbors": [],
           "allied_neighbors": [
             3,
@@ -11414,8 +11401,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 800074,
-          "est_required_power": 533383
+          "est_enemy_power": 800812,
+          "est_required_power": 533875
         },
         {
           "index": 45,
@@ -11439,7 +11426,7 @@
           "extra_flags": [],
           "block_x": 13,
           "block_y": 14,
-          "strength_pct": 95.3,
+          "strength_pct": 94.4,
           "hostile_neighbors": [
             8,
             50,
@@ -11454,8 +11441,8 @@
           "hourly_rate_pp": -4.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 785314,
-          "est_required_power": 523543
+          "est_enemy_power": 778672,
+          "est_required_power": 519115
         },
         {
           "index": 46,
@@ -11550,7 +11537,7 @@
           "extra_flags": [],
           "block_x": -2,
           "block_y": 7,
-          "strength_pct": 98.8,
+          "strength_pct": 98.7,
           "hostile_neighbors": [
             69
           ],
@@ -11565,8 +11552,8 @@
           "hourly_rate_pp": -0.4,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 811144,
-          "est_required_power": 540763
+          "est_enemy_power": 810406,
+          "est_required_power": 540271
         },
         {
           "index": 49,
@@ -11626,7 +11613,7 @@
           "extra_flags": [],
           "block_x": 13,
           "block_y": 13,
-          "strength_pct": 56.4,
+          "strength_pct": 56.3,
           "hostile_neighbors": [
             45
           ],
@@ -11642,8 +11629,8 @@
           "hourly_rate_pp": -0.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 789880,
-          "est_required_power": 526587
+          "est_enemy_power": 788710,
+          "est_required_power": 525807
         },
         {
           "index": 51,
@@ -11701,7 +11688,7 @@
           "extra_flags": [],
           "block_x": -12,
           "block_y": 10,
-          "strength_pct": 89.1,
+          "strength_pct": 89.2,
           "hostile_neighbors": [],
           "allied_neighbors": [
             26,
@@ -11714,8 +11701,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 793672,
-          "est_required_power": 529115
+          "est_enemy_power": 794464,
+          "est_required_power": 529643
         },
         {
           "index": 53,
@@ -11741,7 +11728,7 @@
           "extra_flags": [],
           "block_x": -6,
           "block_y": 12,
-          "strength_pct": 86.6,
+          "strength_pct": 86.3,
           "hostile_neighbors": [
             36,
             89
@@ -11759,8 +11746,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 721108,
-          "est_required_power": 480739
+          "est_enemy_power": 718894,
+          "est_required_power": 479263
         },
         {
           "index": 54,
@@ -11783,7 +11770,7 @@
           "extra_flags": [],
           "block_x": 1,
           "block_y": 14,
-          "strength_pct": 98.4,
+          "strength_pct": 98.3,
           "hostile_neighbors": [
             18
           ],
@@ -11798,8 +11785,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 808192,
-          "est_required_power": 538795
+          "est_enemy_power": 807454,
+          "est_required_power": 538303
         },
         {
           "index": 55,
@@ -11859,7 +11846,7 @@
           "extra_flags": [],
           "block_x": 9,
           "block_y": 6,
-          "strength_pct": 90.3,
+          "strength_pct": 90.4,
           "hostile_neighbors": [],
           "allied_neighbors": [
             25,
@@ -11874,8 +11861,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 803176,
-          "est_required_power": 535451
+          "est_enemy_power": 803968,
+          "est_required_power": 535979
         },
         {
           "index": 57,
@@ -11973,7 +11960,7 @@
           "extra_flags": [],
           "block_x": -8,
           "block_y": 0,
-          "strength_pct": 66.7,
+          "strength_pct": 66.6,
           "hostile_neighbors": [
             12
           ],
@@ -11984,8 +11971,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 910390,
-          "est_required_power": 606927
+          "est_enemy_power": 909220,
+          "est_required_power": 606147
         },
         {
           "index": 60,
@@ -12239,7 +12226,7 @@
           "extra_flags": [],
           "block_x": 13,
           "block_y": 17,
-          "strength_pct": 82.7,
+          "strength_pct": 82.6,
           "hostile_neighbors": [
             45
           ],
@@ -12252,8 +12239,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1097590,
-          "est_required_power": 731727
+          "est_enemy_power": 1096420,
+          "est_required_power": 730947
         },
         {
           "index": 67,
@@ -12275,7 +12262,7 @@
           "extra_flags": [],
           "block_x": -16,
           "block_y": 14,
-          "strength_pct": 81.1,
+          "strength_pct": 81.2,
           "hostile_neighbors": [],
           "allied_neighbors": [
             9,
@@ -12288,8 +12275,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 1078870,
-          "est_required_power": 719247
+          "est_enemy_power": 1080040,
+          "est_required_power": 720027
         },
         {
           "index": 68,
@@ -12352,7 +12339,7 @@
           "extra_flags": [],
           "block_x": -1,
           "block_y": 9,
-          "strength_pct": 92.0,
+          "strength_pct": 91.5,
           "hostile_neighbors": [
             2,
             48,
@@ -12367,8 +12354,8 @@
           "hourly_rate_pp": -2.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1206400,
-          "est_required_power": 804267
+          "est_enemy_power": 1200550,
+          "est_required_power": 800367
         },
         {
           "index": 70,
@@ -12436,7 +12423,7 @@
           "extra_flags": [],
           "block_x": 10,
           "block_y": 13,
-          "strength_pct": 48.2,
+          "strength_pct": 47.9,
           "hostile_neighbors": [
             45,
             76
@@ -12452,8 +12439,8 @@
           "hourly_rate_pp": -1.45,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 693940,
-          "est_required_power": 462627
+          "est_enemy_power": 690430,
+          "est_required_power": 460287
         },
         {
           "index": 72,
@@ -12577,7 +12564,7 @@
           "extra_flags": [],
           "block_x": 3,
           "block_y": 11,
-          "strength_pct": 98.4,
+          "strength_pct": 98.3,
           "hostile_neighbors": [
             18
           ],
@@ -12591,8 +12578,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 808192,
-          "est_required_power": 538795
+          "est_enemy_power": 807454,
+          "est_required_power": 538303
         },
         {
           "index": 76,
@@ -12616,7 +12603,7 @@
           "extra_flags": [],
           "block_x": 11,
           "block_y": 10,
-          "strength_pct": 64.9,
+          "strength_pct": 64.2,
           "hostile_neighbors": [
             0,
             25,
@@ -12632,8 +12619,8 @@
           "hourly_rate_pp": -3.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 560962,
-          "est_required_power": 373975
+          "est_enemy_power": 555796,
+          "est_required_power": 370531
         },
         {
           "index": 77,
@@ -12657,7 +12644,7 @@
           "extra_flags": [],
           "block_x": -3,
           "block_y": 9,
-          "strength_pct": 98.4,
+          "strength_pct": 98.3,
           "hostile_neighbors": [
             69
           ],
@@ -12673,8 +12660,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 808192,
-          "est_required_power": 538795
+          "est_enemy_power": 807454,
+          "est_required_power": 538303
         },
         {
           "index": 78,
@@ -12696,7 +12683,7 @@
           "extra_flags": [],
           "block_x": 12,
           "block_y": 10,
-          "strength_pct": 96.1,
+          "strength_pct": 95.8,
           "hostile_neighbors": [
             40,
             76
@@ -12710,8 +12697,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1254370,
-          "est_required_power": 836247
+          "est_enemy_power": 1250860,
+          "est_required_power": 833907
         },
         {
           "index": 79,
@@ -12766,7 +12753,7 @@
           "extra_flags": [],
           "block_x": 7,
           "block_y": 10,
-          "strength_pct": 89.6,
+          "strength_pct": 89.7,
           "hostile_neighbors": [],
           "allied_neighbors": [
             0,
@@ -12780,8 +12767,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 797632,
-          "est_required_power": 531755
+          "est_enemy_power": 798424,
+          "est_required_power": 532283
         },
         {
           "index": 81,
@@ -12877,7 +12864,7 @@
           "extra_flags": [],
           "block_x": 7,
           "block_y": 19,
-          "strength_pct": 86.3,
+          "strength_pct": 86.2,
           "hostile_neighbors": [
             17
           ],
@@ -12888,8 +12875,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 718894,
-          "est_required_power": 479263
+          "est_enemy_power": 718156,
+          "est_required_power": 478771
         },
         {
           "index": 84,
@@ -12912,7 +12899,7 @@
           "extra_flags": [],
           "block_x": 8,
           "block_y": 15,
-          "strength_pct": 86.5,
+          "strength_pct": 86.4,
           "hostile_neighbors": [
             33
           ],
@@ -12927,8 +12914,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1142050,
-          "est_required_power": 761367
+          "est_enemy_power": 1140880,
+          "est_required_power": 760587
         },
         {
           "index": 85,
@@ -12990,7 +12977,7 @@
           "extra_flags": [],
           "block_x": -14,
           "block_y": 11,
-          "strength_pct": 62.0,
+          "strength_pct": 61.5,
           "hostile_neighbors": [
             16,
             42,
@@ -13001,13 +12988,13 @@
             52
           ],
           "hostile_count": 3,
-          "enemy_neighbor_commanders": 4,
+          "enemy_neighbor_commanders": 3,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -2.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 579040,
-          "est_required_power": 386027
+          "est_enemy_power": 575080,
+          "est_required_power": 383387
         },
         {
           "index": 87,
@@ -13033,7 +13020,7 @@
           "extra_flags": [],
           "block_x": -2,
           "block_y": 13,
-          "strength_pct": 98.4,
+          "strength_pct": 98.3,
           "hostile_neighbors": [
             18
           ],
@@ -13051,8 +13038,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 808192,
-          "est_required_power": 538795
+          "est_enemy_power": 807454,
+          "est_required_power": 538303
         },
         {
           "index": 88,
@@ -13113,7 +13100,7 @@
           "extra_flags": [],
           "block_x": -9,
           "block_y": 14,
-          "strength_pct": 24.4,
+          "strength_pct": 24.3,
           "hostile_neighbors": [
             53
           ],
@@ -13128,8 +13115,8 @@
           "hourly_rate_pp": -0.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 281248,
-          "est_required_power": 187499
+          "est_enemy_power": 280456,
+          "est_required_power": 186971
         },
         {
           "index": 90,
@@ -13152,7 +13139,7 @@
           "extra_flags": [],
           "block_x": -16,
           "block_y": 13,
-          "strength_pct": 19.9,
+          "strength_pct": 19.8,
           "hostile_neighbors": [
             86
           ],
@@ -13167,8 +13154,8 @@
           "hourly_rate_pp": -0.4,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 362830,
-          "est_required_power": 241887
+          "est_enemy_power": 361660,
+          "est_required_power": 241107
         },
         {
           "index": 91,
@@ -13191,7 +13178,7 @@
           "extra_flags": [],
           "block_x": 7,
           "block_y": 9,
-          "strength_pct": 74.3,
+          "strength_pct": 74.4,
           "hostile_neighbors": [],
           "allied_neighbors": [
             0,
@@ -13205,8 +13192,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 676456,
-          "est_required_power": 450971
+          "est_enemy_power": 677248,
+          "est_required_power": 451499
         },
         {
           "index": 92,
@@ -13333,7 +13320,7 @@
           "extra_flags": [],
           "block_x": -22,
           "block_y": 1,
-          "strength_pct": 95.2,
+          "strength_pct": 94.9,
           "hostile_neighbors": [
             14,
             21
@@ -13345,8 +13332,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1243840,
-          "est_required_power": 829227
+          "est_enemy_power": 1240330,
+          "est_required_power": 826887
         },
         {
           "index": 96,
@@ -13408,7 +13395,7 @@
           "extra_flags": [],
           "block_x": -7,
           "block_y": 5,
-          "strength_pct": 71.4,
+          "strength_pct": 71.3,
           "hostile_neighbors": [
             29
           ],
@@ -13422,8 +13409,8 @@
           "hourly_rate_pp": -0.3,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 608932,
-          "est_required_power": 405955
+          "est_enemy_power": 608194,
+          "est_required_power": 405463
         },
         {
           "index": 98,
@@ -13446,7 +13433,7 @@
           "extra_flags": [],
           "block_x": -6,
           "block_y": 9,
-          "strength_pct": 98.1,
+          "strength_pct": 98.2,
           "hostile_neighbors": [],
           "allied_neighbors": [
             10,
@@ -13460,8 +13447,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 805978,
-          "est_required_power": 537319
+          "est_enemy_power": 806716,
+          "est_required_power": 537811
         },
         {
           "index": 99,
@@ -13503,7 +13490,7 @@
       "id": "SSF Conquerors of Wraeclast",
       "label": "SSF Softcore",
       "source_url": "https://web.poecdn.com/api/endgame-castles/SSF%20Conquerors%20of%20Wraeclast",
-      "updated_utc": "2027-01-02T11:09:57Z",
+      "updated_utc": "2027-01-02T11:20:00Z",
       "detected_fields": [
         "account",
         "adjacent_castle_indices",
@@ -13522,7 +13509,7 @@
         "destroyed_indices": [
           85
         ],
-        "total_commanders": 193,
+        "total_commanders": 192,
         "unique_owners": 58,
         "total_blood_moons": 0,
         "total_under_attack": 0,
@@ -13531,11 +13518,11 @@
             "castles": 41,
             "castle_share_pct": 41.4,
             "iir_bonus_pct": 41,
-            "commanders": 108,
-            "commander_share_pct": 56.0,
+            "commanders": 107,
+            "commander_share_pct": 55.7,
             "border_castles": 5,
             "interior_castles": 36,
-            "border_commanders": 25,
+            "border_commanders": 24,
             "interior_commanders": 83,
             "avg_strength_pct": 93.9,
             "blood_moons": 0,
@@ -13550,12 +13537,12 @@
             "castle_share_pct": 32.3,
             "iir_bonus_pct": 32,
             "commanders": 51,
-            "commander_share_pct": 26.4,
+            "commander_share_pct": 26.6,
             "border_castles": 4,
             "interior_castles": 28,
             "border_commanders": 21,
             "interior_commanders": 30,
-            "avg_strength_pct": 97.3,
+            "avg_strength_pct": 97.2,
             "blood_moons": 0,
             "under_attack": 0,
             "bleeding_castles": 4,
@@ -13568,7 +13555,7 @@
             "castle_share_pct": 26.3,
             "iir_bonus_pct": 26,
             "commanders": 34,
-            "commander_share_pct": 17.6,
+            "commander_share_pct": 17.7,
             "border_castles": 10,
             "interior_castles": 16,
             "border_commanders": 15,
@@ -13919,7 +13906,7 @@
             "castle_indexes": [
               3
             ],
-            "total_commanders": 10,
+            "total_commanders": 9,
             "blood_moon_castles": 0,
             "under_attack_castles": 0,
             "latest_capture": "2027-01-01T08:59:12Z"
@@ -14131,18 +14118,6 @@
             "status": "Bleeding"
           },
           {
-            "index": 3,
-            "name": "Castle #3",
-            "faction": "Ezomyte",
-            "owner": "Deftones_ftw#0016",
-            "commanders": 10,
-            "strength_pct": 26.4,
-            "is_border": true,
-            "hostile_count": 2,
-            "hourly_rate_pp": -1.15,
-            "status": "Bleeding"
-          },
-          {
             "index": 71,
             "name": "Castle #71",
             "faction": "Maraketh",
@@ -14152,6 +14127,18 @@
             "is_border": true,
             "hostile_count": 1,
             "hourly_rate_pp": -0.15,
+            "status": "Bleeding"
+          },
+          {
+            "index": 3,
+            "name": "Castle #3",
+            "faction": "Ezomyte",
+            "owner": "Deftones_ftw#0016",
+            "commanders": 9,
+            "strength_pct": 26.3,
+            "is_border": true,
+            "hostile_count": 2,
+            "hourly_rate_pp": -1.2,
             "status": "Bleeding"
           },
           {
@@ -14232,7 +14219,7 @@
             "faction": "Maraketh",
             "owner": "Pruonna#7014",
             "commanders": 5,
-            "strength_pct": 49.7,
+            "strength_pct": 49.6,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.35,
@@ -14280,7 +14267,7 @@
             "faction": "Ezomyte",
             "owner": "Fritus#6761",
             "commanders": 4,
-            "strength_pct": 56.4,
+            "strength_pct": 56.5,
             "is_border": false,
             "hostile_count": 0,
             "hourly_rate_pp": 0.5,
@@ -14316,7 +14303,7 @@
             "faction": "Karui",
             "owner": "rashanbashan#4981",
             "commanders": 3,
-            "strength_pct": 32.1,
+            "strength_pct": 32.0,
             "is_border": true,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -14354,7 +14341,7 @@
             "faction": "Ezomyte",
             "owner": "Esmat#7982",
             "castle_type": "Standard",
-            "strength_pct": 84.3,
+            "strength_pct": 84.0,
             "commanders": 1,
             "hostile_count": 5,
             "hourly_rate_pp": -4.5,
@@ -14368,7 +14355,7 @@
             "faction": "Karui",
             "owner": "kinda2hard#1547",
             "castle_type": "Standard",
-            "strength_pct": 33.5,
+            "strength_pct": 33.3,
             "commanders": 2,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -14382,7 +14369,7 @@
             "faction": "Karui",
             "owner": "BlackPhantom93#8741",
             "castle_type": "Standard",
-            "strength_pct": 89.2,
+            "strength_pct": 89.0,
             "commanders": 1,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -14396,7 +14383,7 @@
             "faction": "Ezomyte",
             "owner": "Adanir09#2932",
             "castle_type": "Standard",
-            "strength_pct": 97.4,
+            "strength_pct": 97.2,
             "commanders": 1,
             "hostile_count": 3,
             "hourly_rate_pp": -2.5,
@@ -14410,7 +14397,7 @@
             "faction": "Karui",
             "owner": "Evil Guardianz",
             "castle_type": "Standard",
-            "strength_pct": 27.8,
+            "strength_pct": 27.7,
             "commanders": 0,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -14424,7 +14411,7 @@
             "faction": "Karui",
             "owner": "rashanbashan#4981",
             "castle_type": "Standard",
-            "strength_pct": 32.1,
+            "strength_pct": 32.0,
             "commanders": 3,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -14438,7 +14425,7 @@
             "faction": "Karui",
             "owner": "spectat0r_#3834",
             "castle_type": "Standard",
-            "strength_pct": 97.7,
+            "strength_pct": 97.6,
             "commanders": 2,
             "hostile_count": 2,
             "hourly_rate_pp": -1.5,
@@ -14452,7 +14439,7 @@
             "faction": "Maraketh",
             "owner": "Pruonna#7014",
             "castle_type": "Standard",
-            "strength_pct": 49.7,
+            "strength_pct": 49.6,
             "commanders": 5,
             "hostile_count": 2,
             "hourly_rate_pp": -1.35,
@@ -14466,10 +14453,10 @@
             "faction": "Ezomyte",
             "owner": "Deftones_ftw#0016",
             "castle_type": "Standard",
-            "strength_pct": 26.4,
-            "commanders": 10,
+            "strength_pct": 26.3,
+            "commanders": 9,
             "hostile_count": 2,
-            "hourly_rate_pp": -1.15,
+            "hourly_rate_pp": -1.2,
             "blood_moon": false,
             "under_attack": false,
             "status": "Bleeding"
@@ -16463,13 +16450,13 @@
           "cmd_Karui": 34
         },
         {
-          "ts": "2027-01-02T11:09:57Z",
-          "label": "Jan 02 11:09",
+          "ts": "2027-01-02T11:20:00Z",
+          "label": "Jan 02 11:20",
           "Ezomyte": 41,
           "Maraketh": 32,
           "Karui": 26,
           "Destroyed": 1,
-          "cmd_Ezomyte": 108,
+          "cmd_Ezomyte": 107,
           "cmd_Maraketh": 51,
           "cmd_Karui": 34
         }
@@ -16602,7 +16589,7 @@
           "block": "-4, 15",
           "owner": "Deftones_ftw#0016",
           "captured_at": "2027-01-01T08:59:12Z",
-          "commanders": 10,
+          "commanders": 9,
           "adjacent": [
             9,
             24,
@@ -16618,7 +16605,7 @@
           "extra_flags": [],
           "block_x": -4,
           "block_y": 15,
-          "strength_pct": 26.4,
+          "strength_pct": 26.3,
           "hostile_neighbors": [
             81,
             98
@@ -16632,12 +16619,12 @@
           ],
           "hostile_count": 2,
           "enemy_neighbor_commanders": 3,
-          "net_extra_commanders": 7,
-          "hourly_rate_pp": -1.15,
+          "net_extra_commanders": 6,
+          "hourly_rate_pp": -1.2,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 226192,
-          "est_required_power": 150795
+          "est_enemy_power": 225589,
+          "est_required_power": 150393
         },
         {
           "index": 4,
@@ -16863,7 +16850,7 @@
           "extra_flags": [],
           "block_x": -7,
           "block_y": 16,
-          "strength_pct": 82.1,
+          "strength_pct": 82.2,
           "hostile_neighbors": [],
           "allied_neighbors": [
             3,
@@ -16880,8 +16867,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 562063,
-          "est_required_power": 374709
+          "est_enemy_power": 562666,
+          "est_required_power": 375111
         },
         {
           "index": 10,
@@ -17302,7 +17289,7 @@
           "extra_flags": [],
           "block_x": 5,
           "block_y": 12,
-          "strength_pct": 96.8,
+          "strength_pct": 96.9,
           "hostile_neighbors": [],
           "allied_neighbors": [
             22,
@@ -17316,8 +17303,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 2136640,
-          "est_required_power": 1424427
+          "est_enemy_power": 2138620,
+          "est_required_power": 1425747
         },
         {
           "index": 22,
@@ -17342,7 +17329,7 @@
           "extra_flags": [],
           "block_x": 8,
           "block_y": 13,
-          "strength_pct": 27.8,
+          "strength_pct": 27.7,
           "hostile_neighbors": [
             23,
             34
@@ -17359,8 +17346,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 770440,
-          "est_required_power": 513627
+          "est_enemy_power": 768460,
+          "est_required_power": 512307
         },
         {
           "index": 23,
@@ -17427,7 +17414,7 @@
           "extra_flags": [],
           "block_x": -2,
           "block_y": 16,
-          "strength_pct": 84.3,
+          "strength_pct": 84.0,
           "hostile_neighbors": [
             35,
             41,
@@ -17445,8 +17432,8 @@
           "hourly_rate_pp": -4.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 575329,
-          "est_required_power": 383553
+          "est_enemy_power": 573520,
+          "est_required_power": 382347
         },
         {
           "index": 25,
@@ -17793,7 +17780,7 @@
           "extra_flags": [],
           "block_x": 8,
           "block_y": 10,
-          "strength_pct": 49.7,
+          "strength_pct": 49.6,
           "hostile_neighbors": [
             22,
             51
@@ -17809,8 +17796,8 @@
           "hourly_rate_pp": -1.35,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 514462,
-          "est_required_power": 342975
+          "est_enemy_power": 513616,
+          "est_required_power": 342411
         },
         {
           "index": 35,
@@ -17835,7 +17822,7 @@
           "extra_flags": [],
           "block_x": -1,
           "block_y": 18,
-          "strength_pct": 97.7,
+          "strength_pct": 97.6,
           "hostile_neighbors": [
             24,
             99
@@ -17852,8 +17839,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 2154460,
-          "est_required_power": 1436307
+          "est_enemy_power": 2152480,
+          "est_required_power": 1434987
         },
         {
           "index": 36,
@@ -17996,7 +17983,7 @@
           "extra_flags": [],
           "block_x": 6,
           "block_y": 16,
-          "strength_pct": 92.1,
+          "strength_pct": 92.2,
           "hostile_neighbors": [],
           "allied_neighbors": [
             5,
@@ -18012,8 +17999,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 2043580,
-          "est_required_power": 1362387
+          "est_enemy_power": 2045560,
+          "est_required_power": 1363707
         },
         {
           "index": 40,
@@ -18315,7 +18302,7 @@
           "extra_flags": [],
           "block_x": -5,
           "block_y": 14,
-          "strength_pct": 56.4,
+          "strength_pct": 56.5,
           "hostile_neighbors": [],
           "allied_neighbors": [
             1,
@@ -18331,8 +18318,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 407092,
-          "est_required_power": 271395
+          "est_enemy_power": 407695,
+          "est_required_power": 271797
         },
         {
           "index": 48,
@@ -18575,7 +18562,7 @@
           "extra_flags": [],
           "block_x": 4,
           "block_y": 6,
-          "strength_pct": 32.1,
+          "strength_pct": 32.0,
           "hostile_neighbors": [
             53,
             71
@@ -18589,8 +18576,8 @@
           "hourly_rate_pp": -1.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 855580,
-          "est_required_power": 570387
+          "est_enemy_power": 853600,
+          "est_required_power": 569067
         },
         {
           "index": 55,
@@ -19608,7 +19595,7 @@
           "extra_flags": [],
           "block_x": -2,
           "block_y": 13,
-          "strength_pct": 89.2,
+          "strength_pct": 89.0,
           "hostile_neighbors": [
             3,
             24,
@@ -19621,13 +19608,13 @@
             98
           ],
           "hostile_count": 3,
-          "enemy_neighbor_commanders": 12,
+          "enemy_neighbor_commanders": 11,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -2.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 1986160,
-          "est_required_power": 1324107
+          "est_enemy_power": 1982200,
+          "est_required_power": 1321467
         },
         {
           "index": 82,
@@ -19933,7 +19920,7 @@
           "extra_flags": [],
           "block_x": -8,
           "block_y": 15,
-          "strength_pct": 92.0,
+          "strength_pct": 92.1,
           "hostile_neighbors": [],
           "allied_neighbors": [
             9,
@@ -19948,8 +19935,8 @@
           "hourly_rate_pp": 0.5,
           "is_border": false,
           "status": "Safe Interior",
-          "est_enemy_power": 621760,
-          "est_required_power": 414507
+          "est_enemy_power": 622363,
+          "est_required_power": 414909
         },
         {
           "index": 91,
@@ -20239,7 +20226,7 @@
           "extra_flags": [],
           "block_x": -1,
           "block_y": 14,
-          "strength_pct": 33.5,
+          "strength_pct": 33.3,
           "hostile_neighbors": [
             3,
             24,
@@ -20251,13 +20238,13 @@
             81
           ],
           "hostile_count": 3,
-          "enemy_neighbor_commanders": 12,
+          "enemy_neighbor_commanders": 11,
           "net_extra_commanders": 0,
           "hourly_rate_pp": -2.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 883300,
-          "est_required_power": 588867
+          "est_enemy_power": 879340,
+          "est_required_power": 586227
         },
         {
           "index": 99,
@@ -20283,7 +20270,7 @@
           "extra_flags": [],
           "block_x": -3,
           "block_y": 16,
-          "strength_pct": 97.4,
+          "strength_pct": 97.2,
           "hostile_neighbors": [
             35,
             81,
@@ -20301,8 +20288,8 @@
           "hourly_rate_pp": -2.5,
           "is_border": true,
           "status": "Bleeding",
-          "est_enemy_power": 654322,
-          "est_required_power": 436215
+          "est_enemy_power": 653116,
+          "est_required_power": 435411
         }
       ]
     },
@@ -20310,7 +20297,7 @@
       "id": "HC SSF Conquerors of Wraeclast",
       "label": "HC SSF",
       "source_url": "https://web.poecdn.com/api/endgame-castles/HC%20SSF%20Conquerors%20of%20Wraeclast",
-      "updated_utc": "2027-01-02T11:09:57Z",
+      "updated_utc": "2027-01-02T11:20:00Z",
       "detected_fields": [
         "account",
         "adjacent_castle_indices",
@@ -23299,8 +23286,8 @@
           "cmd_Karui": 4
         },
         {
-          "ts": "2027-01-02T11:09:57Z",
-          "label": "Jan 02 11:09",
+          "ts": "2027-01-02T11:20:00Z",
+          "label": "Jan 02 11:20",
           "Ezomyte": 44,
           "Maraketh": 28,
           "Karui": 26,
